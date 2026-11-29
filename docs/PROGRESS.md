@@ -71,3 +71,7 @@ axe-core e2e (`e2e/a11y.spec.ts`, WCAG 2.1 A/AA) on 11 routes × 2 themes × des
 
 ### Housekeeping (2026-11-28)
 Added `.nvmrc` (Node 20), `pnpm format:check`, `docs/DEPLOY.md` (Supabase + Vercel checklist, variable table), README links. Phase 17 will expand DEPLOY.md after final QA.
+
+### Housekeeping (2026-11-29)
+Added `.vscode/extensions.json`, `SECURITY.md`, package repository fields, DEPLOY.md troubleshooting.
+Known issue: `pnpm format:check` flags 122 files. Run `pnpm format` as its own commit before adding the check to CI.
