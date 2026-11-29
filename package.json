@@ -5,6 +5,14 @@
   "type": "module",
   "description": "ONE: a distraction-free, all-in-one lock-in app.",
   "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dhrma-tech/ONE.git"
+  },
+  "homepage": "https://github.com/dhrma-tech/ONE#readme",
+  "bugs": {
+    "url": "https://github.com/dhrma-tech/ONE/issues"
+  },
   "packageManager": "pnpm@10.32.1",
   "engines": {
     "node": ">=20"
