@@ -29,3 +29,12 @@ Missing a variable? That feature returns 409 and the UI falls back. Nothing brea
 
 ## 4. After deploy
 Install the PWAs (see `docs/TESTING.md`), connect integrations in Settings, then switch on public stats if you want the portfolio widget.
+
+## 5. Troubleshooting
+| Symptom | Fix |
+| --- | --- |
+| Calendar says "reconnect" | Refresh token revoked or expired. Reconnect in Settings > Integrations. |
+| Route returns 409 | That feature's env vars are missing. Add them and redeploy. |
+| Public stats blocked by CORS | `PORTFOLIO_ORIGIN` must match the portfolio URL exactly, no trailing slash. |
+| Cron never runs | Check `CRON_SECRET` is set and the cron shows under Vercel > Settings > Cron Jobs. |
+| Old UI after deploy | The service worker serves the cached shell. Reload twice or close all tabs. |
