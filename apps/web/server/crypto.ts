@@ -24,7 +24,9 @@ export function decrypt(box: { ciphertext: string; iv: string; tag: string }, k:
 
 /** Signed, expiring state for OAuth: base64url(json).base64url(hmac). */
 export function signState(payload: Record<string, unknown>, ttlSec = 600, k: Buffer = key()): string {
-  const body = Buffer.from(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSec, n: randomBytes(8).toString("hex") })).toString("base64url");
+  const body = Buffer.from(
+    JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + ttlSec, n: randomBytes(8).toString("hex") }),
+  ).toString("base64url");
   const sig = createHmac("sha256", k).update(body).digest("base64url");
   return `${body}.${sig}`;
 }
@@ -32,8 +34,10 @@ export function signState(payload: Record<string, unknown>, ttlSec = 600, k: Buf
 export function verifyState<T extends Record<string, unknown>>(state: string, k: Buffer = key()): T | null {
   const [body, sig] = state.split(".");
   if (!body || !sig) return null;
-  const want = createHmac("sha256", k).update(body).digest();
-  const got = Buffer.from(sig, "base64url");
+  // Compare the encoded strings: base64url decoding ignores the last char's spare bits,
+  // so comparing decoded bytes would accept 4 different spellings of one signature.
+  const want = Buffer.from(createHmac("sha256", k).update(body).digest("base64url"));
+  const got = Buffer.from(sig);
   if (got.length !== want.length || !timingSafeEqual(got, want)) return null;
   const p = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as T & { exp: number };
   if (p.exp < Date.now() / 1000) return null;
