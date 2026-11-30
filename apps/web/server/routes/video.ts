@@ -18,19 +18,40 @@ export const video: Handler = async (req) => {
   const key = env("YOUTUBE_API_KEY");
   if (key) {
     try {
-      const r = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${id}&key=${key}`, { signal: AbortSignal.timeout(8000) });
+      const r = await fetch(
+        `https://www.googleapis.com/youtube/v3/videos?part=snippet,contentDetails&id=${id}&key=${key}`,
+        { signal: AbortSignal.timeout(8000) },
+      );
       if (r.ok) {
-        const j = (await r.json()) as { items?: { snippet: { title: string; channelTitle: string; publishedAt: string }; contentDetails: { duration: string } }[] };
+        const j = (await r.json()) as {
+          items?: {
+            snippet: { title: string; channelTitle: string; publishedAt: string };
+            contentDetails: { duration: string };
+          }[];
+        };
         const it = j.items?.[0];
         if (!it) return json({ id, error: "not_found" }, 200, cache);
-        return json({ id, title: it.snippet.title, channel: it.snippet.channelTitle, seconds: parseIsoDuration(it.contentDetails.duration), published: it.snippet.publishedAt.slice(0, 10) }, 200, cache);
+        return json(
+          {
+            id,
+            title: it.snippet.title,
+            channel: it.snippet.channelTitle,
+            seconds: parseIsoDuration(it.contentDetails.duration),
+            published: it.snippet.publishedAt.slice(0, 10),
+          },
+          200,
+          cache,
+        );
       }
     } catch {
       /* fall back to oEmbed */
     }
   }
   try {
-    const o = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`, { signal: AbortSignal.timeout(8000) });
+    const o = await fetch(
+      `https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}&format=json`,
+      { signal: AbortSignal.timeout(8000) },
+    );
     if (o.status === 401 || o.status === 403) return json({ id, error: "not_embeddable" }, 200);
     if (!o.ok) return json({ id, error: "not_found" }, 200);
     const j = (await o.json()) as { title: string; author_name: string };

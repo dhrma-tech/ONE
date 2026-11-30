@@ -27,10 +27,15 @@ export interface BufferChannel {
 }
 
 async function channels(): Promise<BufferChannel[]> {
-  const o = await gql<{ account: { organizations: { id: string }[] } }>("query { account { organizations { id name } } }");
+  const o = await gql<{ account: { organizations: { id: string }[] } }>(
+    "query { account { organizations { id name } } }",
+  );
   const out: BufferChannel[] = [];
   for (const org of o.account.organizations) {
-    const c = await gql<{ channels: BufferChannel[] }>("query($id: OrganizationId!) { channels(input: { organizationId: $id }) { id name service } }", { id: org.id });
+    const c = await gql<{ channels: BufferChannel[] }>(
+      "query($id: OrganizationId!) { channels(input: { organizationId: $id }) { id name service } }",
+      { id: org.id },
+    );
     out.push(...c.channels);
   }
   return out;
@@ -50,12 +55,15 @@ export const bufferPost: Handler = async (req) => {
   const user = await requireUser(req);
   if (!env("BUFFER_ACCESS_TOKEN")) return json({ error: "not_configured" }, 409);
   const b = req.body as { platform?: "x" | "linkedin"; text?: string };
-  if ((b?.platform !== "x" && b?.platform !== "linkedin") || !b.text?.trim()) return json({ error: "bad_request" }, 400);
+  if ((b?.platform !== "x" && b?.platform !== "linkedin") || !b.text?.trim())
+    return json({ error: "bad_request" }, 400);
   if (b.platform === "x" && [...b.text].length > 280) return json({ error: "too_long" }, 400);
   const list = await cached(`buffer:channels:${user.id}`, 3600, channels);
   const ch = pickChannel(list, b.platform);
   if (!ch) return json({ error: "channel_not_connected" }, 409);
-  const res = await gql<{ createPost: { __typename: string; post?: { id: string } | { id: string }[]; message?: string } }>(
+  const res = await gql<{
+    createPost: { __typename: string; post?: { id: string } | { id: string }[]; message?: string };
+  }>(
     `mutation($text: String!, $channelId: ChannelId!) {
       createPost(input: { text: $text, channelId: $channelId, schedulingType: automatic, mode: addToQueue }) {
         __typename
@@ -66,7 +74,8 @@ export const bufferPost: Handler = async (req) => {
     { text: b.text.trim(), channelId: ch.id },
   );
   const p = res.createPost;
-  if (p.__typename !== "PostActionSuccess") return json({ error: "buffer_rejected", message: p.message ?? p.__typename }, 422);
+  if (p.__typename !== "PostActionSuccess")
+    return json({ error: "buffer_rejected", message: p.message ?? p.__typename }, 422);
   const post = Array.isArray(p.post) ? p.post[0] : p.post;
   return json({ id: post?.id ?? "" });
 };

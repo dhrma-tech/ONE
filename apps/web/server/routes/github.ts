@@ -15,7 +15,11 @@ export interface GithubSummary {
 
 const ist = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
 
-export function countPushes(events: { type: string; created_at: string; payload?: { size?: number; distinct_size?: number } }[], today: string, weekStart: string) {
+export function countPushes(
+  events: { type: string; created_at: string; payload?: { size?: number; distinct_size?: number } }[],
+  today: string,
+  weekStart: string,
+) {
   let t = 0;
   let w = 0;
   for (const e of events) {
@@ -30,11 +34,30 @@ export function countPushes(events: { type: string; created_at: string; payload?
 export async function fetchGithub(login: string, token: string): Promise<GithubSummary> {
   const h = { authorization: `Bearer ${token}`, "user-agent": "ONE/1.0", accept: "application/vnd.github+json" };
   const [g, ev] = await Promise.all([
-    fetch("https://api.github.com/graphql", { method: "POST", headers: h, body: JSON.stringify({ query: QUERY, variables: { login } }), signal: AbortSignal.timeout(10_000) }),
-    fetch(`https://api.github.com/users/${login}/events?per_page=100`, { headers: h, signal: AbortSignal.timeout(10_000) }),
+    fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: h,
+      body: JSON.stringify({ query: QUERY, variables: { login } }),
+      signal: AbortSignal.timeout(10_000),
+    }),
+    fetch(`https://api.github.com/users/${login}/events?per_page=100`, {
+      headers: h,
+      signal: AbortSignal.timeout(10_000),
+    }),
   ]);
   if (!g.ok) throw new Error(`github_graphql_${g.status}`);
-  const gj = (await g.json()) as { data?: { user?: { contributionsCollection: { contributionCalendar: { totalContributions: number; weeks: { contributionDays: { date: string; contributionCount: number }[] }[] } } } } };
+  const gj = (await g.json()) as {
+    data?: {
+      user?: {
+        contributionsCollection: {
+          contributionCalendar: {
+            totalContributions: number;
+            weeks: { contributionDays: { date: string; contributionCount: number }[] }[];
+          };
+        };
+      };
+    };
+  };
   const cal = gj.data?.user?.contributionsCollection.contributionCalendar;
   if (!cal) throw new Error("github_user_not_found");
   const events = ev.ok ? ((await ev.json()) as Parameters<typeof countPushes>[0]) : [];

@@ -5,3 +5,4 @@ pnpm-lock.yaml
 packages/chess
 docs
 apps/desktop/src-tauri/target
+apps/web/public/packs

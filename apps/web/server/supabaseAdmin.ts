@@ -15,20 +15,36 @@ export function needSupabase() {
 
 export async function rest<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   needSupabase();
-  const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, { ...init, headers: { ...headers(), ...(init.headers as Record<string, string> | undefined) }, signal: AbortSignal.timeout(10_000) });
+  const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/${path}`, {
+    ...init,
+    headers: { ...headers(), ...(init.headers as Record<string, string> | undefined) },
+    signal: AbortSignal.timeout(10_000),
+  });
   if (!r.ok) throw new Error(`supabase_${r.status}: ${(await r.text()).slice(0, 200)}`);
   const txt = await r.text();
   return (txt ? JSON.parse(txt) : null) as T;
 }
 
 export const select = <T>(table: string, query: string) => rest<T[]>(`${table}?${query}`);
-export const insert = <T>(table: string, row: Record<string, unknown>) => rest<T[]>(table, { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify(row) });
-export const patch = (table: string, query: string, row: Record<string, unknown>) => rest(`${table}?${query}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(row) });
-export const rpc = <T>(fn: string, args: Record<string, unknown>) => rest<T>(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+export const insert = <T>(table: string, row: Record<string, unknown>) =>
+  rest<T[]>(table, { method: "POST", headers: { prefer: "return=representation" }, body: JSON.stringify(row) });
+export const patch = (table: string, query: string, row: Record<string, unknown>) =>
+  rest(`${table}?${query}`, { method: "PATCH", headers: { prefer: "return=minimal" }, body: JSON.stringify(row) });
+export const rpc = <T>(fn: string, args: Record<string, unknown>) =>
+  rest<T>(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
 
 /** Insert-or-update a per-user row matched by `match` columns (works with partial unique indexes). */
-export async function upsertRow(table: string, userId: string, match: Record<string, string>, values: Record<string, unknown>) {
-  const q = [`user_id=eq.${userId}`, "deleted_at=is.null", ...Object.entries(match).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`)].join("&");
+export async function upsertRow(
+  table: string,
+  userId: string,
+  match: Record<string, string>,
+  values: Record<string, unknown>,
+) {
+  const q = [
+    `user_id=eq.${userId}`,
+    "deleted_at=is.null",
+    ...Object.entries(match).map(([k, v]) => `${k}=eq.${encodeURIComponent(v)}`),
+  ].join("&");
   const now = new Date().toISOString();
   const found = await select<{ id: string }>(table, `${q}&select=id&limit=1`);
   if (found[0]) await patch(table, `id=eq.${found[0].id}`, { ...values, updated_at: now });
@@ -37,7 +53,10 @@ export async function upsertRow(table: string, userId: string, match: Record<str
 
 // ---------- encrypted third-party secrets ----------
 export async function getSecret(userId: string, provider: string): Promise<string | null> {
-  const rows = await select<{ ciphertext: string; iv: string; tag: string }>("integration_secrets", `user_id=eq.${userId}&provider=eq.${provider}&select=ciphertext,iv,tag&limit=1`);
+  const rows = await select<{ ciphertext: string; iv: string; tag: string }>(
+    "integration_secrets",
+    `user_id=eq.${userId}&provider=eq.${provider}&select=ciphertext,iv,tag&limit=1`,
+  );
   return rows[0] ? decrypt(rows[0]) : null;
 }
 
@@ -54,6 +73,16 @@ export async function deleteSecret(userId: string, provider: string): Promise<vo
   await rest(`integration_secrets?user_id=eq.${userId}&provider=eq.${provider}`, { method: "DELETE" });
 }
 
-export async function setIntegrationStatus(userId: string, provider: string, status: string, error: string | null = null) {
-  await upsertRow("integration_status", userId, { provider }, { status, last_error: error, ...(status === "connected" ? { last_ok_at: new Date().toISOString() } : {}) });
+export async function setIntegrationStatus(
+  userId: string,
+  provider: string,
+  status: string,
+  error: string | null = null,
+) {
+  await upsertRow(
+    "integration_status",
+    userId,
+    { provider },
+    { status, last_error: error, ...(status === "connected" ? { last_ok_at: new Date().toISOString() } : {}) },
+  );
 }

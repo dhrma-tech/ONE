@@ -5,17 +5,29 @@ import { requireUser } from "../auth.js";
 
 export function isPublicHost(host: string): boolean {
   const h = host.toLowerCase().replace(/^\[|\]$/g, "");
-  if (!h || h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal")) return false;
+  if (!h || h === "localhost" || h.endsWith(".localhost") || h.endsWith(".local") || h.endsWith(".internal"))
+    return false;
   if (/^\d+\.\d+\.\d+\.\d+$/.test(h)) {
     const [a, b] = h.split(".").map(Number);
-    if (a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a >= 224) return false;
+    if (
+      a === 10 ||
+      a === 127 ||
+      a === 0 ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      a >= 224
+    )
+      return false;
   }
   if (h.includes(":")) return false; // raw IPv6 literals: refuse
   return true;
 }
 
 export function extractTitle(html: string): string | null {
-  const og = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
+  const og =
+    html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i) ??
+    html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
   const t = og?.[1] ?? html.match(/<title[^>]*>([^<]{1,300})<\/title>/i)?.[1];
   if (!t) return null;
   return t
@@ -39,7 +51,11 @@ export const linkTitle: Handler = async (req) => {
   }
   if (!/^https?:$/.test(u.protocol) || !isPublicHost(u.hostname)) return json({ error: "blocked" }, 400);
   try {
-    const r = await fetch(u, { redirect: "follow", headers: { "user-agent": "ONE/1.0 (reading list title fetch)", accept: "text/html" }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(u, {
+      redirect: "follow",
+      headers: { "user-agent": "ONE/1.0 (reading list title fetch)", accept: "text/html" },
+      signal: AbortSignal.timeout(6000),
+    });
     if (!r.ok || !r.body) return json({ title: u.hostname });
     const reader = r.body.getReader();
     let html = "";

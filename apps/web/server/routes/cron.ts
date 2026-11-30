@@ -16,11 +16,21 @@ export const cronDaily: Handler = async (req) => {
   if (!supabaseConfigured() || !uid) return json({ ok: true, skipped: "not_configured" });
   const date = istToday();
   const out: Record<string, string> = {};
-  const settings = (await select<{ usernames: { chesscom?: string; leetcode?: string } }>("settings", `user_id=eq.${uid}&deleted_at=is.null&select=usernames&limit=1`))[0];
+  const settings = (
+    await select<{ usernames: { chesscom?: string; leetcode?: string } }>(
+      "settings",
+      `user_id=eq.${uid}&deleted_at=is.null&select=usernames&limit=1`,
+    )
+  )[0];
   if (env("GITHUB_TOKEN")) {
     try {
       const g = await fetchGithub(env("GITHUB_USERNAME") || "dhrma-tech", env("GITHUB_TOKEN"));
-      await upsertRow("github_snapshots", uid, { date }, { contributions: g.contributions, pushes_today: g.pushes_today, calendar: g.calendar });
+      await upsertRow(
+        "github_snapshots",
+        uid,
+        { date },
+        { contributions: g.contributions, pushes_today: g.pushes_today, calendar: g.calendar },
+      );
       await setIntegrationStatus(uid, "github", "connected");
       out.github = "ok";
     } catch (e) {
@@ -33,7 +43,11 @@ export const cronDaily: Handler = async (req) => {
       const r = await fetch("https://leetcode.com/graphql", {
         method: "POST",
         headers: { "content-type": "application/json", referer: "https://leetcode.com" },
-        body: JSON.stringify({ query: "query($username: String!) { matchedUser(username: $username) { profile { ranking } submitStatsGlobal { acSubmissionNum { difficulty count } } } }", variables: { username: lc } }),
+        body: JSON.stringify({
+          query:
+            "query($username: String!) { matchedUser(username: $username) { profile { ranking } submitStatsGlobal { acSubmissionNum { difficulty count } } } }",
+          variables: { username: lc },
+        }),
         signal: AbortSignal.timeout(10_000),
       });
       const p = parseLeetcode(await r.json());
@@ -47,7 +61,9 @@ export const cronDaily: Handler = async (req) => {
   if (cc) {
     try {
       const r = await fetch(`https://api.chess.com/pub/player/${encodeURIComponent(cc.toLowerCase())}/stats`, {
-        headers: { "user-agent": `ONE/1.0 (personal dashboard; contact: ${env("CHESSCOM_USER_AGENT_CONTACT") || "github.com/dhrma-tech/ONE"})` },
+        headers: {
+          "user-agent": `ONE/1.0 (personal dashboard; contact: ${env("CHESSCOM_USER_AGENT_CONTACT") || "github.com/dhrma-tech/ONE"})`,
+        },
         signal: AbortSignal.timeout(10_000),
       });
       if (r.ok) await upsertRow("chess_snapshots", uid, { date }, parseStats(await r.json()));

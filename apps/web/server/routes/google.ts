@@ -44,7 +44,12 @@ async function accessToken(userId: string, s: Stored): Promise<string> {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: c.id, client_secret: c.secret, refresh_token: s.refresh_token, grant_type: "refresh_token" }),
+    body: new URLSearchParams({
+      client_id: c.id,
+      client_secret: c.secret,
+      refresh_token: s.refresh_token,
+      grant_type: "refresh_token",
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   const j = (await r.json()) as { access_token?: string; expires_in?: number; error?: string };
@@ -60,7 +65,15 @@ async function accessToken(userId: string, s: Stored): Promise<string> {
 }
 
 async function g<T>(token: string, path: string, init: RequestInit = {}): Promise<{ status: number; body: T }> {
-  const r = await fetch(`${API}${path}`, { ...init, headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers as Record<string, string> | undefined) }, signal: AbortSignal.timeout(10_000) });
+  const r = await fetch(`${API}${path}`, {
+    ...init,
+    headers: {
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+      ...(init.headers as Record<string, string> | undefined),
+    },
+    signal: AbortSignal.timeout(10_000),
+  });
   const txt = await r.text();
   return { status: r.status, body: (txt ? JSON.parse(txt) : null) as T };
 }
@@ -85,7 +98,10 @@ export const authUrl: Handler = async (req) => {
 
 /** GET /api/google/callback?code&state → store refresh token, ensure the ONE calendar, redirect to Settings. */
 export const callback: Handler = async (req) => {
-  const back = (q: string) => ({ status: 302, redirect: `${env("APP_ORIGIN") || ""}/settings/integrations?google=${q}` });
+  const back = (q: string) => ({
+    status: 302,
+    redirect: `${env("APP_ORIGIN") || ""}/settings/integrations?google=${q}`,
+  });
   const st = verifyState<{ uid: string }>(req.query.get("state") ?? "");
   if (!st) return back("bad_state");
   if (req.query.get("error")) return back("denied");
@@ -93,7 +109,13 @@ export const callback: Handler = async (req) => {
   const r = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ code: req.query.get("code") ?? "", client_id: c.id, client_secret: c.secret, redirect_uri: c.redirect, grant_type: "authorization_code" }),
+    body: new URLSearchParams({
+      code: req.query.get("code") ?? "",
+      client_id: c.id,
+      client_secret: c.secret,
+      redirect_uri: c.redirect,
+      grant_type: "authorization_code",
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   const j = (await r.json()) as { refresh_token?: string; access_token?: string };
@@ -110,7 +132,10 @@ async function ensureCalendar(token: string, existing?: string): Promise<string>
     const r = await g<{ id: string }>(token, `/calendars/${encodeURIComponent(existing)}`);
     if (r.status === 200) return existing;
   }
-  const c = await g<{ id: string }>(token, "/calendars", { method: "POST", body: JSON.stringify({ summary: "ONE", description: "Planned blocks from ONE. Managed by the app.", timeZone: TZ }) });
+  const c = await g<{ id: string }>(token, "/calendars", {
+    method: "POST",
+    body: JSON.stringify({ summary: "ONE", description: "Planned blocks from ONE. Managed by the app.", timeZone: TZ }),
+  });
   if (c.status >= 300) throw new Error(`google_create_calendar_${c.status}`);
   return c.body.id;
 }
@@ -121,21 +146,41 @@ export const events: Handler = async (req) => {
   const user = await requireUser(req);
   const s = await load(user.id);
   const token = await accessToken(user.id, s);
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.get("date") ?? "") ? req.query.get("date")! : new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(req.query.get("date") ?? "")
+    ? req.query.get("date")!
+    : new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
   const timeMin = new Date(`${date}T00:00:00+05:30`).toISOString();
   const timeMax = new Date(`${date}T23:59:59+05:30`).toISOString();
-  const list = await g<{ items: { id: string; summary?: string; selected?: boolean; hidden?: boolean }[] }>(token, "/users/me/calendarList?maxResults=50");
+  const list = await g<{ items: { id: string; summary?: string; selected?: boolean; hidden?: boolean }[] }>(
+    token,
+    "/users/me/calendarList?maxResults=50",
+  );
   const cals = (list.body?.items ?? []).filter((c) => c.selected !== false && !c.hidden).slice(0, 12);
   const out: { id: string; title: string; start: string; end?: string; allDay: boolean; calendar: string }[] = [];
   await Promise.all(
     cals.map(async (c) => {
-      const r = await g<{ items?: { id: string; summary?: string; status?: string; start: { dateTime?: string; date?: string }; end?: { dateTime?: string; date?: string } }[] }>(
+      const r = await g<{
+        items?: {
+          id: string;
+          summary?: string;
+          status?: string;
+          start: { dateTime?: string; date?: string };
+          end?: { dateTime?: string; date?: string };
+        }[];
+      }>(
         token,
         `/calendars/${encodeURIComponent(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin=${encodeURIComponent(timeMin)}&timeMax=${encodeURIComponent(timeMax)}`,
       );
       for (const e of r.body?.items ?? []) {
         if (e.status === "cancelled") continue;
-        out.push({ id: `${c.id}:${e.id}`, title: e.summary ?? "(busy)", start: e.start.dateTime ?? e.start.date ?? date, end: e.end?.dateTime ?? e.end?.date, allDay: !e.start.dateTime, calendar: c.summary ?? "" });
+        out.push({
+          id: `${c.id}:${e.id}`,
+          title: e.summary ?? "(busy)",
+          start: e.start.dateTime ?? e.start.date ?? date,
+          end: e.end?.dateTime ?? e.end?.date,
+          allDay: !e.start.dateTime,
+          calendar: c.summary ?? "",
+        });
       }
     }),
   );
@@ -166,7 +211,9 @@ export function toGoogle(e: PushEvent) {
     start: allDay ? { date: e.start } : { dateTime: `${e.start}:00`, timeZone: TZ },
     end: allDay ? { date: end === e.start ? nextDay(e.start) : end } : { dateTime: `${end}:00`, timeZone: TZ },
     ...(e.rrule ? { recurrence: [e.rrule] } : {}),
-    reminders: e.reminder ? { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] } : { useDefault: false, overrides: [] },
+    reminders: e.reminder
+      ? { useDefault: false, overrides: [{ method: "popup", minutes: 0 }] }
+      : { useDefault: false, overrides: [] },
     status: "confirmed",
     transparency: "transparent",
   };
@@ -178,7 +225,9 @@ export const push: Handler = async (req: ApiRequest) => {
   needSupabase();
   const user = await requireUser(req);
   const body = req.body as { events?: PushEvent[] };
-  const list = (body?.events ?? []).filter((e) => e && typeof e.key === "string" && typeof e.summary === "string" && typeof e.start === "string").slice(0, 200);
+  const list = (body?.events ?? [])
+    .filter((e) => e && typeof e.key === "string" && typeof e.summary === "string" && typeof e.start === "string")
+    .slice(0, 200);
   const s = await load(user.id);
   const token = await accessToken(user.id, s);
   const cal = await ensureCalendar(token, s.calendar_id);
@@ -211,7 +260,9 @@ export const disconnect: Handler = async (req) => {
   const raw = await getSecret(user.id, "google");
   if (raw) {
     const s = JSON.parse(raw) as Stored;
-    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(s.refresh_token)}`, { method: "POST" }).catch(() => undefined);
+    await fetch(`https://oauth2.googleapis.com/revoke?token=${encodeURIComponent(s.refresh_token)}`, {
+      method: "POST",
+    }).catch(() => undefined);
   }
   await deleteSecret(user.id, "google");
   await setIntegrationStatus(user.id, "google", "off");

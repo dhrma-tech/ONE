@@ -4,10 +4,14 @@ import { env, json, type Handler } from "../http.js";
 import { requireUser } from "../auth.js";
 import { cached } from "../cache.js";
 
-const ua = () => `ONE/1.0 (personal dashboard; contact: ${env("CHESSCOM_USER_AGENT_CONTACT") || "github.com/dhrma-tech/ONE"})`;
+const ua = () =>
+  `ONE/1.0 (personal dashboard; contact: ${env("CHESSCOM_USER_AGENT_CONTACT") || "github.com/dhrma-tech/ONE"})`;
 
 async function get<T>(url: string): Promise<T> {
-  const r = await fetch(url, { headers: { "user-agent": ua(), accept: "application/json" }, signal: AbortSignal.timeout(10_000) });
+  const r = await fetch(url, {
+    headers: { "user-agent": ua(), accept: "application/json" },
+    signal: AbortSignal.timeout(10_000),
+  });
   if (r.status === 404) throw new Error("chesscom_user_not_found");
   if (r.status === 429) throw new Error("chesscom_rate_limited");
   if (!r.ok) throw new Error(`chesscom_${r.status}`);
@@ -67,7 +71,10 @@ export const chesscom: Handler = async (req) => {
   const u = (req.query.get("u") ?? "").trim().toLowerCase();
   if (!/^[a-z0-9_-]{3,25}$/.test(u)) return json({ error: "bad_username" }, 400);
   const data = await cached(`chesscom:${user.id}:${u}`, 3 * 3600, async () => {
-    const [stats, archives] = await Promise.all([get<StatsJson>(`https://api.chess.com/pub/player/${u}/stats`), get<{ archives: string[] }>(`https://api.chess.com/pub/player/${u}/games/archives`)]);
+    const [stats, archives] = await Promise.all([
+      get<StatsJson>(`https://api.chess.com/pub/player/${u}/stats`),
+      get<{ archives: string[] }>(`https://api.chess.com/pub/player/${u}/games/archives`),
+    ]);
     const last = archives.archives.slice(-2).reverse();
     const games: ReturnType<typeof parseGame>[] = [];
     for (const a of last) {

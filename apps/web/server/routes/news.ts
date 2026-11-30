@@ -5,7 +5,8 @@ import { json, type Handler } from "../http.js";
 import { requireUser } from "../auth.js";
 
 const UA = { "user-agent": "ONE/1.0 (personal dashboard; news room)" };
-const AI = /\b(ai|llms?|gpt-?\d*|claude|anthropic|openai|gemini|deepmind|mistral|llama|qwen|deepseek|transformers?|neural|machine learning|deep learning|inference|fine-?tun\w*|hugging ?face|pytorch|mcp|agentic|ai agents?|language models?|open[- ]weights?|rag|embeddings?)\b/i;
+const AI =
+  /\b(ai|llms?|gpt-?\d*|claude|anthropic|openai|gemini|deepmind|mistral|llama|qwen|deepseek|transformers?|neural|machine learning|deep learning|inference|fine-?tun\w*|hugging ?face|pytorch|mcp|agentic|ai agents?|language models?|open[- ]weights?|rag|embeddings?)\b/i;
 
 export interface NewsItem {
   id: string;
@@ -18,9 +19,18 @@ export interface NewsItem {
   sc: number;
 }
 
-const norm = (u: string) => (u || "").trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+const norm = (u: string) =>
+  (u || "")
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/$/, "");
 const clean = (s: string, n = 160) => {
-  const x = String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const x = String(s || "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
   return x.length <= n ? x : `${x.slice(0, n).replace(/\s+\S*$/, "")}…`;
 };
 const web = (u: unknown) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : null);
@@ -58,23 +68,52 @@ async function hn(): Promise<NewsItem[]> {
     for (const h of hits) {
       if (seen.has(h.objectID) || !AI.test(h.title || "")) continue;
       seen.add(h.objectID);
-      out.push(mk("hn", "Hacker News", "hn", h.title, h.url || `https://news.ycombinator.com/item?id=${h.objectID}`, h.created_at_i, h.points));
+      out.push(
+        mk(
+          "hn",
+          "Hacker News",
+          "hn",
+          h.title,
+          h.url || `https://news.ycombinator.com/item?id=${h.objectID}`,
+          h.created_at_i,
+          h.points,
+        ),
+      );
     }
   return out;
 }
 
 async function papers(): Promise<NewsItem[]> {
-  const j = await get<{ paper?: { id: string; title: string; upvotes: number; publishedAt: string }; title?: string; publishedAt?: string; upvotes?: number }[]>("https://huggingface.co/api/daily_papers?limit=30");
+  const j = await get<
+    {
+      paper?: { id: string; title: string; upvotes: number; publishedAt: string };
+      title?: string;
+      publishedAt?: string;
+      upvotes?: number;
+    }[]
+  >("https://huggingface.co/api/daily_papers?limit=30");
   return j
     .filter((x) => x.paper?.id)
-    .map((x) => mk("hfpapers", "HF Papers", "research", x.paper!.title || x.title || "", `https://huggingface.co/papers/${x.paper!.id}`, Date.parse(x.paper!.publishedAt || x.publishedAt || "") / 1000 || Date.now() / 1000, x.paper!.upvotes ?? x.upvotes ?? 0));
+    .map((x) =>
+      mk(
+        "hfpapers",
+        "HF Papers",
+        "research",
+        x.paper!.title || x.title || "",
+        `https://huggingface.co/papers/${x.paper!.id}`,
+        Date.parse(x.paper!.publishedAt || x.publishedAt || "") / 1000 || Date.now() / 1000,
+        x.paper!.upvotes ?? x.upvotes ?? 0,
+      ),
+    );
 }
 
 async function lobsters(): Promise<NewsItem[]> {
   const out: NewsItem[] = [];
   const seen = new Set<string>();
   for (const tag of ["ai", "ml"]) {
-    const list = await get<{ short_id: string; title: string; url: string; comments_url: string; created_at: string; score: number }[]>(`https://lobste.rs/t/${tag}.json`).catch(() => []);
+    const list = await get<
+      { short_id: string; title: string; url: string; comments_url: string; created_at: string; score: number }[]
+    >(`https://lobste.rs/t/${tag}.json`).catch(() => []);
     for (const x of list) {
       const ts = Date.parse(x.created_at) / 1000;
       if (seen.has(x.short_id) || Date.now() / 1000 - ts > 4 * 86400) continue;
@@ -101,5 +140,7 @@ export const news: Handler = async (req) => {
       }
     }),
   );
-  return json({ updated: new Date().toISOString(), items: items.filter((i) => i.u !== "#"), sources }, 200, { "cache-control": "private, max-age=900" });
+  return json({ updated: new Date().toISOString(), items: items.filter((i) => i.u !== "#"), sources }, 200, {
+    "cache-control": "private, max-age=900",
+  });
 };
