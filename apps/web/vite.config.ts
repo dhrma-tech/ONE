@@ -20,7 +20,21 @@ function sectionFallback(): Connect.NextHandleFunction {
 }
 
 const CHESS_DIST = resolve(__dirname, "../../packages/chess/site/dist");
-const MIME: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".zip": "application/zip", ".py": "text/plain", ".txt": "text/plain", ".webmanifest": "application/manifest+json" };
+const MIME: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".mjs": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".wasm": "application/wasm",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".zip": "application/zip",
+  ".py": "text/plain",
+  ".txt": "text/plain",
+  ".webmanifest": "application/manifest+json",
+};
 
 /** Serves the built Bobby chess app at /chess-app/ in dev and preview (run pnpm build:chess once). */
 function chessStatic(): Connect.NextHandleFunction {
@@ -79,7 +93,15 @@ export default defineConfig({
       manifest: false,
       injectManifest: {
         globPatterns: ["**/*.{js,css,html,woff2,svg,png,webmanifest}"],
-        globIgnores: ["chess-app/**", "packs/**", "**/icon-512.png", "**/icon-maskable-512.png", "**/*cyrillic*", "**/*greek*", "**/*vietnamese*"],
+        globIgnores: [
+          "chess-app/**",
+          "packs/**",
+          "**/icon-512.png",
+          "**/icon-maskable-512.png",
+          "**/*cyrillic*",
+          "**/*greek*",
+          "**/*vietnamese*",
+        ],
         maximumFileSizeToCacheInBytes: 3_000_000,
       },
       devOptions: { enabled: false },

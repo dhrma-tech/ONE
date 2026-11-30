@@ -7,8 +7,17 @@ import { topoOrder } from "../../apps/web/src/data/order";
 
 const root = join(import.meta.dirname, "..", "..");
 const SQLT: Record<Col["t"], string> = {
-  text: "text", int: "integer", num: "numeric", bool: "boolean", date: "date", ts: "timestamptz", time: "time",
-  uuid: "uuid", jsonb: "jsonb", "text[]": "text[]", "int[]": "integer[]",
+  text: "text",
+  int: "integer",
+  num: "numeric",
+  bool: "boolean",
+  date: "date",
+  ts: "timestamptz",
+  time: "time",
+  uuid: "uuid",
+  jsonb: "jsonb",
+  "text[]": "text[]",
+  "int[]": "integer[]",
 };
 
 const lines: string[] = [];
@@ -56,17 +65,23 @@ for (const t of topoOrder()) {
   out(`create index if not exists ${t}_user_synced on public.${t} (user_id, synced_at);`);
   for (const i of d.idx ?? []) out(`create index if not exists ${t}_${i} on public.${t} (user_id, ${i});`);
   (d.unique ?? []).forEach((u, n) =>
-    out(`create unique index if not exists ${t}_uq${n} on public.${t} (user_id, ${u.join(", ")})${d.serverOnly ? "" : " where deleted_at is null"};`),
+    out(
+      `create unique index if not exists ${t}_uq${n} on public.${t} (user_id, ${u.join(", ")})${d.serverOnly ? "" : " where deleted_at is null"};`,
+    ),
   );
   out(`drop trigger if exists ${t}_touch on public.${t};`);
-  out(`create trigger ${t}_touch before insert or update on public.${t} for each row execute function public.one_touch();`);
+  out(
+    `create trigger ${t}_touch before insert or update on public.${t} for each row execute function public.one_touch();`,
+  );
   out(`alter table public.${t} enable row level security;`);
   if (d.serverOnly) {
     out(`-- server only: RLS enabled with no policies, so only the service role can read/write.`);
     out(`revoke all on public.${t} from anon, authenticated;`);
   } else {
     out(`drop policy if exists "${t}_owner" on public.${t};`);
-    out(`create policy "${t}_owner" on public.${t} for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));`);
+    out(
+      `create policy "${t}_owner" on public.${t} for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));`,
+    );
     out(`revoke all on public.${t} from anon;`);
   }
   out(`comment on table public.${t} is '${d.doc.replace(/'/g, "''")}';`);
@@ -86,7 +101,14 @@ for (const g of groups) {
     md.push("", `#### \`${t}\`${d.private ? " (private)" : ""}${d.serverOnly ? " (server only)" : ""}`, d.doc, "");
     md.push("| Column | Type | Notes |", "|---|---|---|");
     for (const [name, c] of Object.entries(d.cols) as [string, Col][]) {
-      const notes = [c.req ? "required" : "", c.def ? `default \`${c.def}\`` : "", c.ref ? `→ \`${c.ref}.id\`` : "", c.doc ?? ""].filter(Boolean).join("; ");
+      const notes = [
+        c.req ? "required" : "",
+        c.def ? `default \`${c.def}\`` : "",
+        c.ref ? `→ \`${c.ref}.id\`` : "",
+        c.doc ?? "",
+      ]
+        .filter(Boolean)
+        .join("; ");
       md.push(`| \`${name}\` | ${SQLT[c.t]} | ${notes.replace(/\|/g, "/")} |`);
     }
     if (d.unique?.length) md.push("", `Unique per user: ${d.unique.map((u) => `(${u.join(", ")})`).join(", ")}.`);
@@ -98,13 +120,25 @@ const cur = readFileSync(schemaPath, "utf8");
 const START = "<!-- TABLES:START -->";
 const END = "<!-- TABLES:END -->";
 const body = `${START}\n${md.join("\n")}\n${END}`;
-writeFileSync(schemaPath, cur.includes(START) ? cur.replace(new RegExp(`${START}[\s\S]*${END}`), body) : `${cur}\n${body}\n`);
+writeFileSync(
+  schemaPath,
+  cur.includes(START) ? cur.replace(new RegExp(`${START}[\s\S]*${END}`), body) : `${cur}\n${body}\n`,
+);
 console.log(`generated ${TABLE_NAMES.length} tables`);
 
 // TypeScript row types for the client
 const TST: Record<Col["t"], string> = {
-  text: "string", int: "number", num: "number", bool: "boolean", date: "string", ts: "string", time: "string",
-  uuid: "string", jsonb: "any", "text[]": "string[]", "int[]": "number[]",
+  text: "string",
+  int: "number",
+  num: "number",
+  bool: "boolean",
+  date: "string",
+  ts: "string",
+  time: "string",
+  uuid: "string",
+  jsonb: "any",
+  "text[]": "string[]",
+  "int[]": "number[]",
 };
 const pascal = (s: string) => s.replace(/(^|_)([a-z])/g, (_, __, c: string) => c.toUpperCase());
 const ts: string[] = [

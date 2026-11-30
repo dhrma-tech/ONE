@@ -31,7 +31,9 @@ const fail = (m: string) => {
 };
 
 await db.exec(STUB);
-for (const f of readdirSync(dir).filter((x) => x.endsWith(".sql")).sort()) {
+for (const f of readdirSync(dir)
+  .filter((x) => x.endsWith(".sql"))
+  .sort()) {
   try {
     await db.exec(readFileSync(join(dir, f), "utf8"));
     console.log("ok   ", f);
@@ -64,30 +66,55 @@ try {
   console.log("ok    RLS blocks cross-user insert");
 }
 // server-only tables unreadable
-await db.exec(`insert into public.integration_secrets (user_id, provider, ciphertext, iv, tag) values ('${A}', 'github', 'x', 'y', 'z')`);
-const leaked = await as(A, `select * from public.integration_secrets`).then((r) => r.rows.length).catch(() => 0);
+await db.exec(
+  `insert into public.integration_secrets (user_id, provider, ciphertext, iv, tag) values ('${A}', 'github', 'x', 'y', 'z')`,
+);
+const leaked = await as(A, `select * from public.integration_secrets`)
+  .then((r) => r.rows.length)
+  .catch(() => 0);
 if (leaked) fail("integration_secrets readable by authenticated");
 console.log("ok    integration_secrets is service-role only");
 
 // LWW trigger: a stale update is ignored
-await as(A, `insert into public.tasks (id, section, title, updated_at) values ('00000000-0000-0000-0000-0000000000f1', 'career', 'new', '2026-11-27T10:00:00Z')`);
-await as(A, `update public.tasks set title = 'stale', updated_at = '2026-11-27T09:00:00Z' where id = '00000000-0000-0000-0000-0000000000f1'`);
+await as(
+  A,
+  `insert into public.tasks (id, section, title, updated_at) values ('00000000-0000-0000-0000-0000000000f1', 'career', 'new', '2026-11-27T10:00:00Z')`,
+);
+await as(
+  A,
+  `update public.tasks set title = 'stale', updated_at = '2026-11-27T09:00:00Z' where id = '00000000-0000-0000-0000-0000000000f1'`,
+);
 const t = (await as(A, `select title from public.tasks`)).rows as { title: string }[];
 if (t[0].title !== "new") fail("LWW: stale write overwrote newer data");
 console.log("ok    last-write-wins trigger");
 
 // Views
-await as(A, `insert into public.focus_sessions (date, section, kind, started_at, minutes) values ('2026-11-29', 'career', 'block1', now(), 95)`);
+await as(
+  A,
+  `insert into public.focus_sessions (date, section, kind, started_at, minutes) values ('2026-11-29', 'career', 'block1', now(), 95)`,
+);
 await as(A, `insert into public.daily_reviews (date, submitted_at) values ('2026-11-29', now())`);
-const ds = (await as(A, `select python_block1_min, review_submitted, weight_kg from public.daily_summary where date = '2026-11-29'`)).rows as Record<string, unknown>[];
-if (ds.length !== 1 || ds[0].python_block1_min !== 95 || ds[0].review_submitted !== true) fail(`daily_summary wrong: ${JSON.stringify(ds)}`);
-const ws = (await as(A, `select block1_days, reviews_submitted from public.weekly_summary`)).rows as Record<string, unknown>[];
+const ds = (
+  await as(
+    A,
+    `select python_block1_min, review_submitted, weight_kg from public.daily_summary where date = '2026-11-29'`,
+  )
+).rows as Record<string, unknown>[];
+if (ds.length !== 1 || ds[0].python_block1_min !== 95 || ds[0].review_submitted !== true)
+  fail(`daily_summary wrong: ${JSON.stringify(ds)}`);
+const ws = (await as(A, `select block1_days, reviews_submitted from public.weekly_summary`)).rows as Record<
+  string,
+  unknown
+>[];
 if (ws[0]?.block1_days !== 1) fail(`weekly_summary wrong: ${JSON.stringify(ws)}`);
 console.log("ok    daily_summary / weekly_summary");
 
 // public_stats only returns flagged fields
 await as(A, `insert into public.profile (lock_in_start_date) values (current_date - 9)`);
-await as(A, `insert into public.settings (public_stat_flags, derived_stats) values ('{"lock_in_day": true, "level": false}', '{"level": 4, "overall_streak": 3}')`);
+await as(
+  A,
+  `insert into public.settings (public_stat_flags, derived_stats) values ('{"lock_in_day": true, "level": false}', '{"level": 4, "overall_streak": 3}')`,
+);
 const ps = (await as(A, `select stats from public.public_stats`)).rows as { stats: Record<string, unknown> }[];
 const keys = Object.keys(ps[0].stats);
 if (keys.length !== 1 || keys[0] !== "lock_in_day") fail(`public_stats leaked: ${JSON.stringify(ps[0].stats)}`);

@@ -32,6 +32,20 @@ function pack({ videos, taxonomy, section, perNode, name, source }) {
   console.log(`${name}: ${rows.length} videos, ${topics.length} topics`);
 }
 
-pack({ videos: read("Cubicle/site/public/data/videos.json"), taxonomy: read("Cubicle/site/public/data/taxonomy.json"), section: "career", perNode: 6, name: "cubicle-career", source: "Cubicle (MIT)" });
+pack({
+  videos: read("Cubicle/site/public/data/videos.json"),
+  taxonomy: read("Cubicle/site/public/data/taxonomy.json"),
+  section: "career",
+  perNode: 6,
+  name: "cubicle-career",
+  source: "Cubicle (MIT)",
+});
 const bobby = read("BOBBY/data/cubicle/videos.json");
-pack({ videos: bobby.videos ?? bobby, taxonomy: read("BOBBY/data/cubicle/taxonomy.json"), section: "mind", perNode: 20, name: "bobby-chess", source: "BOBBY Scroll (GPL-3.0)" });
+pack({
+  videos: bobby.videos ?? bobby,
+  taxonomy: read("BOBBY/data/cubicle/taxonomy.json"),
+  section: "mind",
+  perNode: 20,
+  name: "bobby-chess",
+  source: "BOBBY Scroll (GPL-3.0)",
+});

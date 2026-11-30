@@ -160,7 +160,17 @@ export function contactsFromMarkdown(md: string): ContactIn[] {
       title = at[1].trim() || null;
       company = at[2].trim();
     }
-    const c = { name: name.replace(/\*\*/g, ""), title, company, tier: tierOf(line), linkedin_url: normLinkedin(url), verified: false, status: statusOf(line), notes: rest.join(" / ") || null, sent_at: null };
+    const c = {
+      name: name.replace(/\*\*/g, ""),
+      title,
+      company,
+      tier: tierOf(line),
+      linkedin_url: normLinkedin(url),
+      verified: false,
+      status: statusOf(line),
+      notes: rest.join(" / ") || null,
+      sent_at: null,
+    };
     out.push({ ...c, import_key: contactKey(c) });
   }
   return out;
@@ -173,7 +183,11 @@ export function xFollowsFromCsv(rows: Record<string, string>[]): XFollowIn[] {
       const nameCompany = pick(r, /name|who/i);
       const [name, company] = (nameCompany ?? "").split(/,\s*/);
       return {
-        handle: h.replace(/^@/, "").replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "").replace(/[/?].*$/, "").trim(),
+        handle: h
+          .replace(/^@/, "")
+          .replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "")
+          .replace(/[/?].*$/, "")
+          .trim(),
         name: name?.trim() || null,
         company: company?.trim() || null,
         why: pick(r, /why/i),
@@ -191,11 +205,22 @@ export function xFollowsFromMarkdown(md: string): XFollowIn[] {
   for (const raw of md.split(/\r?\n/)) {
     const h = raw.match(/@(\w{1,15})\b/);
     if (!h) continue;
-    const parts = raw.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "").split(/\s+[/|–—]\s+/).map((p) => p.trim());
+    const parts = raw
+      .replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "")
+      .split(/\s+[/|–—]\s+/)
+      .map((p) => p.trim());
     const hi = parts.findIndex((p) => p.includes(`@${h[1]}`));
     const date = parts.slice(0, Math.max(0, hi)).map(parseDate).find(Boolean) ?? null;
     const [name, company] = (parts[hi + 1] ?? "").split(/,\s*/);
-    out.push({ handle: h[1], name: name || null, company: company || null, why: parts[hi + 2] || null, learn: null, first_reply: parts[hi + 3] || null, followed_at: date });
+    out.push({
+      handle: h[1],
+      name: name || null,
+      company: company || null,
+      why: parts[hi + 2] || null,
+      learn: null,
+      first_reply: parts[hi + 3] || null,
+      followed_at: date,
+    });
   }
   return out;
 }
@@ -205,7 +230,13 @@ export function ideasFromCsv(rows: Record<string, string>[]): IdeaIn[] {
     .map((r) => ({
       title: pick(r, /^name$|title|idea/i) ?? "",
       description: pick(r, /desc|detail|note/i),
-      status: /valid/i.test(pick(r, /status/i) ?? "") ? "validating" : /build/i.test(pick(r, /status/i) ?? "") ? "building" : /drop/i.test(pick(r, /status/i) ?? "") ? "dropped" : "idea",
+      status: /valid/i.test(pick(r, /status/i) ?? "")
+        ? "validating"
+        : /build/i.test(pick(r, /status/i) ?? "")
+          ? "building"
+          : /drop/i.test(pick(r, /status/i) ?? "")
+            ? "dropped"
+            : "idea",
       idea_date: parseDate(pick(r, /date|created/i)),
     }))
     .filter((x) => x.title);
@@ -218,7 +249,12 @@ export function ideasFromMarkdown(md: string): IdeaIn[] {
     const head = raw.match(/^\s{0,1}(?:#{1,4}\s+|[-*•]\s+|\d+[.)]\s+)(.+)$/);
     if (head && !/^\s{2,}/.test(raw)) {
       const [title, ...desc] = head[1].split(/\s+[:–—-]\s+/);
-      out.push({ title: title.replace(/\*\*/g, "").trim(), description: desc.join(" - ") || null, status: "idea", idea_date: null });
+      out.push({
+        title: title.replace(/\*\*/g, "").trim(),
+        description: desc.join(" - ") || null,
+        status: "idea",
+        idea_date: null,
+      });
     } else if (raw.trim() && out.length) {
       const last = out[out.length - 1];
       last.description = [last.description, raw.trim().replace(/^[-*•]\s+/, "")].filter(Boolean).join(" ");
@@ -254,7 +290,11 @@ export function hackathonsFromMarkdown(md: string): HackathonIn[] {
     const line = raw.replace(/^\s*(?:\d+[.)]|[-*•])\s+/, "").trim();
     if (!line || /^#/.test(line)) continue;
     const url = line.match(URL_RE)?.[0] ?? null;
-    const text = line.replace(URL_RE, "").replace(/\[|\]|\(\s*\)/g, "").replace(/\s+[/|–—-]\s*$/, "").trim();
+    const text = line
+      .replace(URL_RE, "")
+      .replace(/\[|\]|\(\s*\)/g, "")
+      .replace(/\s+[/|–—-]\s*$/, "")
+      .trim();
     if (!text && !url) continue;
     const onlyLink = !text;
     const [name, ...rest] = text.split(/\s+[/|–—]\s+/);

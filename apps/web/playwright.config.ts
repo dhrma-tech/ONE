@@ -11,8 +11,16 @@ export default defineConfig({
   fullyParallel: false,
   use: { baseURL: "http://127.0.0.1:4173", ...(channel ? { channel } : {}), serviceWorkers: "allow" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...(channel ? { channel } : {}) } },
+    {
+      name: "desktop",
+      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...(channel ? { channel } : {}) },
+    },
     { name: "phone", use: { ...devices["Pixel 7"], ...(channel ? { channel } : {}) } },
   ],
-  webServer: { command: "npx vite preview --port 4173 --strictPort --host 127.0.0.1", url: "http://127.0.0.1:4173", reuseExistingServer: true, timeout: 60_000 },
+  webServer: {
+    command: "npx vite preview --port 4173 --strictPort --host 127.0.0.1",
+    url: "http://127.0.0.1:4173",
+    reuseExistingServer: true,
+    timeout: 60_000,
+  },
 });
