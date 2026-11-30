@@ -17,8 +17,24 @@ import { NightlyReview } from "@/modules/review";
 import { CalendarToday } from "@/modules/calendar";
 import { ExamBanner } from "@/modules/exam";
 import {
-  Banner, Button, Card, Chip, ContributionGrid, Empty, Footer, Icon, IconButton, IndexTable, Input, PillButton,
-  ProgressBar, ProgressRing, QuoteBlock, Select, StatCard, useNow,
+  Banner,
+  Button,
+  Card,
+  Chip,
+  ContributionGrid,
+  Empty,
+  Footer,
+  Icon,
+  IconButton,
+  IndexTable,
+  Input,
+  PillButton,
+  ProgressBar,
+  ProgressRing,
+  QuoteBlock,
+  Select,
+  StatCard,
+  useNow,
 } from "@/ui";
 import { VideoCard } from "@/ui/video";
 import { env } from "@/env";
@@ -75,7 +91,9 @@ function ProfileHero() {
               <Icon name="flame" size={12} /> Streak
             </span>
             <span className="display num-xl">{sum?.overall.current ?? 0}</span>
-            {sum?.overall.missedYesterday ? <span className="xs warn-text">Missed one. 20-minute minimum today.</span> : null}
+            {sum?.overall.missedYesterday ? (
+              <span className="xs warn-text">Missed one. 20-minute minimum today.</span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -95,14 +113,23 @@ function TaskRow({ t }: { t: Rows["tasks"] }) {
         style={{ "--check-color": `var(--accent-${t.section === "home" ? "home" : t.section})` } as CSSProperties}
       />
       <span className="check-label grow">{t.title}</span>
-      <IconButton icon="star" size="sm" label={t.is_one_thing ? "Unpin One Thing" : "Make this the One Thing"} onClick={() => void makeOneThing(t)} className={t.is_one_thing ? "accent" : ""} />
+      <IconButton
+        icon="star"
+        size="sm"
+        label={t.is_one_thing ? "Unpin One Thing" : "Make this the One Thing"}
+        onClick={() => void makeOneThing(t)}
+        className={t.is_one_thing ? "accent" : ""}
+      />
     </li>
   );
 }
 
 function Today() {
   const d = today();
-  const tasks = useLiveQuery(async () => (await db.t("tasks").where("due_date").equals(d).toArray()).filter((t) => !t.deleted_at), [d]);
+  const tasks = useLiveQuery(
+    async () => (await db.t("tasks").where("due_date").equals(d).toArray()).filter((t) => !t.deleted_at),
+    [d],
+  );
   const [title, setTitle] = useState("");
   const [section, setSection] = useState<string>("career");
   useEffect(() => {
@@ -112,17 +139,33 @@ function Today() {
   const groups = useMemo(() => {
     const g: Record<string, Rows["tasks"][]> = {};
     for (const t of tasks ?? []) if (!t.is_one_thing) (g[t.section] ??= []).push(t);
-    for (const k of Object.keys(g)) g[k].sort((a, b) => Number(!!a.done_at) - Number(!!b.done_at) || a.priority - b.priority);
+    for (const k of Object.keys(g))
+      g[k].sort((a, b) => Number(!!a.done_at) - Number(!!b.done_at) || a.priority - b.priority);
     return g;
   }, [tasks]);
   const done = (tasks ?? []).filter((t) => t.done_at).length;
   return (
-    <Card className="span-8 stretch" eyebrow={pretty(d)} title="Today" right={<span className="micro">{done}/{tasks?.length ?? 0} done</span>}>
+    <Card
+      className="span-8 stretch"
+      eyebrow={pretty(d)}
+      title="Today"
+      right={
+        <span className="micro">
+          {done}/{tasks?.length ?? 0} done
+        </span>
+      }
+    >
       <div className="one-thing" data-done={one?.done_at ? 1 : 0}>
         <span className="micro">The One Thing</span>
         {one ? (
           <label className="row" style={{ gap: 14 }}>
-            <input type="checkbox" className="checkbox lg" checked={!!one.done_at} onChange={(e) => void setTaskDone(one, e.target.checked)} aria-label={`One Thing: ${one.title}`} />
+            <input
+              type="checkbox"
+              className="checkbox lg"
+              checked={!!one.done_at}
+              onChange={(e) => void setTaskDone(one, e.target.checked)}
+              aria-label={`One Thing: ${one.title}`}
+            />
             <span className="one-thing-title">{one.title}</span>
           </label>
         ) : (
@@ -151,8 +194,19 @@ function Today() {
           setTitle("");
         }}
       >
-        <Input aria-label="New task" placeholder="Add a task…" value={title} onChange={(e) => setTitle(e.target.value)} />
-        <Select aria-label="Section" value={section} onChange={(e) => setSection(e.target.value)} options={SECTIONS.map((s) => ({ value: s, label: LABEL[s] }))} style={{ width: 120 }} />
+        <Input
+          aria-label="New task"
+          placeholder="Add a task…"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+        />
+        <Select
+          aria-label="Section"
+          value={section}
+          onChange={(e) => setSection(e.target.value)}
+          options={SECTIONS.map((s) => ({ value: s, label: LABEL[s] }))}
+          style={{ width: 120 }}
+        />
         <IconButton icon="plus" label="Add task" type="submit" />
       </form>
     </Card>
@@ -163,10 +217,18 @@ function SectionTiles() {
   const sum = useSummary();
   const keyStat = useLiveQuery(async () => {
     const ws = weekStart(today());
-    const focus = (await db.t("focus_sessions").toArray()).filter((s) => !s.deleted_at && s.kind === "block1" && s.date >= ws);
-    const chess = (await db.t("chess_snapshots").toArray()).filter((c) => !c.deleted_at && c.rapid).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    const w = (await db.t("weigh_ins").toArray()).filter((x) => !x.deleted_at).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-    const posts = (await db.t("posts").toArray()).filter((p) => !p.deleted_at && p.status === "published" && (p.published_at ?? "") >= ws).length;
+    const focus = (await db.t("focus_sessions").toArray()).filter(
+      (s) => !s.deleted_at && s.kind === "block1" && s.date >= ws,
+    );
+    const chess = (await db.t("chess_snapshots").toArray())
+      .filter((c) => !c.deleted_at && c.rapid)
+      .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    const w = (await db.t("weigh_ins").toArray())
+      .filter((x) => !x.deleted_at)
+      .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
+    const posts = (await db.t("posts").toArray()).filter(
+      (p) => !p.deleted_at && p.status === "published" && (p.published_at ?? "") >= ws,
+    ).length;
     return {
       career: `${(focus.reduce((a, s) => a + s.minutes, 0) / 60).toFixed(1)} h Python this week`,
       mind: chess ? `Rapid ${chess.rapid}` : "Rapid —",
@@ -176,15 +238,28 @@ function SectionTiles() {
   }, []);
   return (
     <div className="span-12">
-      <IndexTable label="Sections" right={`04 entries · ${sum ? Object.values(sum.todaySections).filter((s) => s.done).length : 0} done today`}>
+      <IndexTable
+        label="Sections"
+        right={`04 entries · ${sum ? Object.values(sum.todaySections).filter((s) => s.done).length : 0} done today`}
+      >
         {SECTIONS.map((s, i) => {
           const sec = sum?.todaySections[s];
           return (
-            <Link key={s} to={`/${s}`} className={`index-row tile-row${sec?.done ? " active" : ""}`} style={{ "--row-accent": `var(--accent-${s})` } as CSSProperties}>
+            <Link
+              key={s}
+              to={`/${s}`}
+              className={`index-row tile-row${sec?.done ? " active" : ""}`}
+              style={{ "--row-accent": `var(--accent-${s})` } as CSSProperties}
+            >
               <span className="idx">{String(i + 1).padStart(2, "0")}</span>
               <span className="micro cat cat-col">{LABEL[s]}</span>
               <span className="ttl row" style={{ gap: 14 }}>
-                <ProgressRing value={sec?.progress ?? 0} size={40} label={`${LABEL[s]} today`} color={`var(--accent-${s})`} />
+                <ProgressRing
+                  value={sec?.progress ?? 0}
+                  size={40}
+                  label={`${LABEL[s]} today`}
+                  color={`var(--accent-${s})`}
+                />
                 <span className="stack tight" style={{ minWidth: 0 }}>
                   <span className="truncate">{keyStat?.[s] ?? "…"}</span>
                   <span className="xs muted truncate">{sec?.note}</span>
@@ -207,9 +282,23 @@ function SectionTiles() {
 
 function WeekStrip() {
   const w = useWeek();
-  if (!w) return <Card className="span-4" title="This week">…</Card>;
+  if (!w)
+    return (
+      <Card className="span-4" title="This week">
+        …
+      </Card>
+    );
   return (
-    <Card className="span-4 stretch" eyebrow={`Week of ${pretty(w.weekStart)}`} title="This week" right={<span className={`grade grade-${w.grade}`} aria-label={`Live grade ${w.grade}`}>{w.grade}</span>}>
+    <Card
+      className="span-4 stretch"
+      eyebrow={`Week of ${pretty(w.weekStart)}`}
+      title="This week"
+      right={
+        <span className={`grade grade-${w.grade}`} aria-label={`Live grade ${w.grade}`}>
+          {w.grade}
+        </span>
+      }
+    >
       <div className="cols-2">
         <StatCard label="Focus" value={w.focusMin / 60} unit="h" decimals={1} />
         <StatCard label="Gym" value={w.gym} unit={`/${w.targets.gym_sessions_week}`} />
@@ -217,7 +306,9 @@ function WeekStrip() {
         <StatCard label="Checks" value={w.score} unit="/9" />
       </div>
       <p className={`xs ${w.rewardUnlocked ? "ok-text" : "muted"}`} style={{ marginTop: 12 }}>
-        {w.rewardUnlocked ? "2 episodes unlocked. Earned, not given." : "Episodes unlock with gym 3/3 + weigh-in + Block 1 ≥ 5/7."}
+        {w.rewardUnlocked
+          ? "2 episodes unlocked. Earned, not given."
+          : "Episodes unlock with gym 3/3 + weigh-in + Block 1 ≥ 5/7."}
       </p>
       <div style={{ marginTop: 8 }}>
         <PillButton to="/review/week">Weekly review</PillButton>
@@ -229,10 +320,18 @@ function WeekStrip() {
 function NextUpCard() {
   const v = useNextUp();
   return (
-    <Card className="span-6 stretch" eyebrow="Library" title="Next up" right={<PillButton to="/career/library">Library</PillButton>}>
+    <Card
+      className="span-6 stretch"
+      eyebrow="Library"
+      title="Next up"
+      right={<PillButton to="/career/library">Library</PillButton>}
+    >
       {v ? (
         <div style={{ maxWidth: 420 }}>
-          <VideoCard v={{ ...v, frame: v.frame, status: v.progress?.status, position_s: v.progress?.position_s }} to={`/${v.section}/library/watch/${v.id}`} />
+          <VideoCard
+            v={{ ...v, frame: v.frame, status: v.progress?.status, position_s: v.progress?.position_s }}
+            to={`/${v.section}/library/watch/${v.id}`}
+          />
         </div>
       ) : (
         <Empty glyph="▶">No approved videos yet. The Inbox has candidates waiting for your verdict.</Empty>
@@ -242,7 +341,10 @@ function NextUpCard() {
 }
 
 function Achievements() {
-  const unlocks = useLiveQuery(async () => (await db.t("achievement_unlocks").toArray()).filter((u) => !u.deleted_at), []);
+  const unlocks = useLiveQuery(
+    async () => (await db.t("achievement_unlocks").toArray()).filter((u) => !u.deleted_at),
+    [],
+  );
   const got = new Set((unlocks ?? []).map((u) => u.code));
   const recent = [...(unlocks ?? [])].sort((a, b) => (a.unlocked_at < b.unlocked_at ? 1 : -1)).slice(0, 3);
   const locked = ACHIEVEMENTS.filter((a) => !got.has(a.code)).slice(0, 3);
@@ -286,8 +388,25 @@ function ReviewCard({ prominent }: { prominent: boolean }) {
   useEffect(() => setOpen(prominent), [prominent]);
   const facts = sum?.facts.get(d);
   return (
-    <Card id="review" className={prominent ? "span-12 review-card hot" : "span-8 review-card"} edge={prominent} eyebrow={`${pretty(d)} · reminder 11:30 PM`} title="Nightly review" right={!prominent ? <Button size="sm" onClick={() => setOpen((o) => !o)}>{open ? "Hide" : "Open"}</Button> : null}>
-      {open ? <NightlyReview date={d} facts={facts} /> : <p className="muted small">Opens up properly after 9 PM. Or now, if you're early.</p>}
+    <Card
+      id="review"
+      className={prominent ? "span-12 review-card hot" : "span-8 review-card"}
+      edge={prominent}
+      eyebrow={`${pretty(d)} · reminder 11:30 PM`}
+      title="Nightly review"
+      right={
+        !prominent ? (
+          <Button size="sm" onClick={() => setOpen((o) => !o)}>
+            {open ? "Hide" : "Open"}
+          </Button>
+        ) : null
+      }
+    >
+      {open ? (
+        <NightlyReview date={d} facts={facts} />
+      ) : (
+        <p className="muted small">Opens up properly after 9 PM. Or now, if you're early.</p>
+      )}
     </Card>
   );
 }
@@ -311,8 +430,18 @@ export default function Home() {
         <Today />
         <CalendarToday className="span-4 stretch" />
         <SectionTiles />
-        <Card className="span-8" eyebrow="Last 53 weeks" title="Master grid" right={<span className="micro">level = sections done</span>}>
-          <ContributionGrid days={gridDays} label="Days by sections done" summary={`${activeDays} active days · best streak ${sum?.overall.best ?? 0}`} end={addDays(today(), 0)} />
+        <Card
+          className="span-8"
+          eyebrow="Last 53 weeks"
+          title="Master grid"
+          right={<span className="micro">level = sections done</span>}
+        >
+          <ContributionGrid
+            days={gridDays}
+            label="Days by sections done"
+            summary={`${activeDays} active days · best streak ${sum?.overall.best ?? 0}`}
+            end={addDays(today(), 0)}
+          />
         </Card>
         <WeekStrip />
         <Card className="span-6 stretch" eyebrow="Focus" title="Terminal">

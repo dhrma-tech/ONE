@@ -10,7 +10,10 @@ import { patchSettings, getSettings } from "@/services/settings";
 interface DirHandle {
   name: string;
   getDirectoryHandle(n: string, o?: { create?: boolean }): Promise<DirHandle>;
-  getFileHandle(n: string, o?: { create?: boolean }): Promise<{ createWritable(): Promise<{ write(d: string): Promise<void>; close(): Promise<void> }> }>;
+  getFileHandle(
+    n: string,
+    o?: { create?: boolean },
+  ): Promise<{ createWritable(): Promise<{ write(d: string): Promise<void>; close(): Promise<void> }> }>;
   queryPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
   requestPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
 }
@@ -37,7 +40,10 @@ const set = (p: Partial<State>) => {
 
 async function init() {
   const s = await getSettings();
-  set({ supported: !!desktop() || fsaSupported(), folder: ((s?.obsidian ?? {}) as { folder_name?: string }).folder_name ?? null });
+  set({
+    supported: !!desktop() || fsaSupported(),
+    folder: ((s?.obsidian ?? {}) as { folder_name?: string }).folder_name ?? null,
+  });
 }
 if (typeof window !== "undefined") setTimeout(() => void init(), 0);
 
@@ -66,7 +72,8 @@ async function writeAll(files: MirrorFile[]): Promise<number> {
   const root = await getHandle();
   if (!root) throw new Error("No Obsidian folder chosen.");
   if (root.queryPermission && (await root.queryPermission({ mode: "readwrite" })) !== "granted") {
-    if (!root.requestPermission || (await root.requestPermission({ mode: "readwrite" })) !== "granted") throw new Error("Folder permission denied.");
+    if (!root.requestPermission || (await root.requestPermission({ mode: "readwrite" })) !== "granted")
+      throw new Error("Folder permission denied.");
   }
   for (const f of files) {
     let dir = root;
@@ -81,7 +88,9 @@ async function writeAll(files: MirrorFile[]): Promise<number> {
 
 async function done(n: number, error: string | null = null) {
   const s = await getSettings();
-  await patchSettings({ obsidian: { ...(s?.obsidian ?? {}), last_mirror_at: new Date().toISOString(), last_count: n, error } });
+  await patchSettings({
+    obsidian: { ...(s?.obsidian ?? {}), last_mirror_at: new Date().toISOString(), last_count: n, error },
+  });
 }
 
 const live = <T extends { deleted_at: string | null }>(x: T[]) => x.filter((r) => !r.deleted_at);
@@ -101,7 +110,12 @@ export async function collectAll(): Promise<MirrorFile[]> {
     ...grades.filter((g) => g.finalised_at || g.grade).map(weeklyFile),
     ...notes.map(noteFile),
     ...reading.filter((r) => r.read_at).map(readingFile),
-    ...books.map((b) => bookFile(b, sessions.filter((s) => s.book_id === b.id))),
+    ...books.map((b) =>
+      bookFile(
+        b,
+        sessions.filter((s) => s.book_id === b.id),
+      ),
+    ),
     ...posts.map(postFile),
   ];
 }
@@ -119,7 +133,10 @@ export const obsidian = {
       return p;
     }
     if (!fsaSupported()) return null;
-    const h = (await (window as unknown as { showDirectoryPicker(o: object): Promise<DirHandle> }).showDirectoryPicker({ id: "one-vault", mode: "readwrite" })) as DirHandle;
+    const h = (await (window as unknown as { showDirectoryPicker(o: object): Promise<DirHandle> }).showDirectoryPicker({
+      id: "one-vault",
+      mode: "readwrite",
+    })) as DirHandle;
     await db.meta.put({ key: "obsidian_handle", value: h });
     const s = await getSettings();
     await patchSettings({ obsidian: { ...(s?.obsidian ?? {}), folder_name: h.name } });

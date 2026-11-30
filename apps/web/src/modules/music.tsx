@@ -32,12 +32,23 @@ export function MusicCorner() {
   if (musicOpen && embed && !loaded) setLoaded(true);
   if (!loaded && !musicOpen) return null;
   return (
-    <aside className="music" aria-label="Music corner" style={musicOpen ? undefined : { visibility: "hidden", pointerEvents: "none" }}>
+    <aside
+      className="music"
+      aria-label="Music corner"
+      style={musicOpen ? undefined : { visibility: "hidden", pointerEvents: "none" }}
+    >
       <div className="music-head">
         <span className="micro">Music corner</span>
         <div className="row">
           {embed ? (
-            <a className="icon-btn sm" href={openInAppleMusic(embed)} target="_blank" rel="noreferrer" aria-label="Open in Apple Music" title="Open in Apple Music">
+            <a
+              className="icon-btn sm"
+              href={openInAppleMusic(embed)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Open in Apple Music"
+              title="Open in Apple Music"
+            >
               ↗
             </a>
           ) : null}
@@ -45,7 +56,13 @@ export function MusicCorner() {
         </div>
       </div>
       {embed ? (
-        <iframe src={embed} title="Apple Music" allow="autoplay *; encrypted-media *; clipboard-write" sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation" loading="lazy" />
+        <iframe
+          src={embed}
+          title="Apple Music"
+          allow="autoplay *; encrypted-media *; clipboard-write"
+          sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+          loading="lazy"
+        />
       ) : (
         <form
           className="stack"
@@ -55,7 +72,17 @@ export function MusicCorner() {
             if (appleMusicEmbed(draft)) void patchSettings({ music_url: draft.trim() });
           }}
         >
-          <Input label="Apple Music playlist or album link" placeholder="https://music.apple.com/in/playlist/…" value={draft} onChange={(e) => setDraft(e.target.value)} hint={draft && !appleMusicEmbed(draft) ? "That doesn't look like an Apple Music link." : "Signed out: 30-second previews. Sign in inside the player for full tracks."} />
+          <Input
+            label="Apple Music playlist or album link"
+            placeholder="https://music.apple.com/in/playlist/…"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            hint={
+              draft && !appleMusicEmbed(draft)
+                ? "That doesn't look like an Apple Music link."
+                : "Signed out: 30-second previews. Sign in inside the player for full tracks."
+            }
+          />
           <Button type="submit" size="sm" variant="primary" disabled={!appleMusicEmbed(draft)}>
             Save
           </Button>

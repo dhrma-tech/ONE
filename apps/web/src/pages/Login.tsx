@@ -32,8 +32,19 @@ export default function Login() {
               setSent(true);
             }}
           >
-            <Input label="Email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <Switch checked={first} onChange={setFirst} label="First login on a new Supabase project (creates the account)" />
+            <Input
+              label="Email"
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+            <Switch
+              checked={first}
+              onChange={setFirst}
+              label="First login on a new Supabase project (creates the account)"
+            />
             <Button type="submit" variant="primary" disabled={busy || !email}>
               Send magic link
             </Button>

@@ -1,20 +1,105 @@
 import { useState } from "react";
 import {
-  Banner, Button, Card, Checklist, Chip, ContributionGrid, Countdown, Empty, Field, HandArrow, IconButton, IndexRow,
-  IndexTable, Input, Kbd, Modal, Pager, PillButton, PillDivider, ProgressBar, ProgressRing, QuoteBlock, SectionFrame,
-  SectionHeader, Seg, Select, Sheet, Skeleton, Stars, StatCard, Stepper, Switch, Tabs, TerminalStrip, Textarea,
-  TrendChart, toast, Footer, type GridDay,
+  Banner,
+  Button,
+  Card,
+  Checklist,
+  Chip,
+  ContributionGrid,
+  Countdown,
+  Empty,
+  Field,
+  HandArrow,
+  IconButton,
+  IndexRow,
+  IndexTable,
+  Input,
+  Kbd,
+  Modal,
+  Pager,
+  PillButton,
+  PillDivider,
+  ProgressBar,
+  ProgressRing,
+  QuoteBlock,
+  SectionFrame,
+  SectionHeader,
+  Seg,
+  Select,
+  Sheet,
+  Skeleton,
+  Stars,
+  StatCard,
+  Stepper,
+  Switch,
+  Tabs,
+  TerminalStrip,
+  Textarea,
+  TrendChart,
+  toast,
+  Footer,
+  type GridDay,
 } from "@/ui";
 import { Icon, type IconName } from "@/ui/icons";
 import { addDays, today } from "@/lib/dates";
 import { ui, useUI } from "@/data/ui";
 
-const ICONS: IconName[] = ["home", "career", "mind", "body", "persona", "settings", "search", "arrow", "check", "plus", "x", "play", "stop", "music", "sun", "moon", "star", "flame", "clock", "calendar", "trash", "edit", "lock", "mic", "camera", "note", "book", "grid", "chart", "trophy", "focus", "drop", "scale", "bolt", "chess", "inbox", "copy", "refresh", "download", "upload", "send", "code", "news", "flag", "heart", "leaf"];
+const ICONS: IconName[] = [
+  "home",
+  "career",
+  "mind",
+  "body",
+  "persona",
+  "settings",
+  "search",
+  "arrow",
+  "check",
+  "plus",
+  "x",
+  "play",
+  "stop",
+  "music",
+  "sun",
+  "moon",
+  "star",
+  "flame",
+  "clock",
+  "calendar",
+  "trash",
+  "edit",
+  "lock",
+  "mic",
+  "camera",
+  "note",
+  "book",
+  "grid",
+  "chart",
+  "trophy",
+  "focus",
+  "drop",
+  "scale",
+  "bolt",
+  "chess",
+  "inbox",
+  "copy",
+  "refresh",
+  "download",
+  "upload",
+  "send",
+  "code",
+  "news",
+  "flag",
+  "heart",
+  "leaf",
+];
 
 function fakeDays(seed = 3): GridDay[] {
   let s = seed;
-  const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  return Array.from({ length: 370 }, (_, i) => ({ date: addDays(today(), -i), level: (r() > 0.35 ? Math.floor(r() * 5) : 0) as GridDay["level"] }));
+  const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  return Array.from({ length: 370 }, (_, i) => ({
+    date: addDays(today(), -i),
+    level: (r() > 0.35 ? Math.floor(r() * 5) : 0) as GridDay["level"],
+  }));
 }
 
 /** Hidden living style guide: every component in every state. Route: /ui */
@@ -83,10 +168,16 @@ export default function StyleGuide() {
       <div className="bento">
         <Card className="span-6" title="Type" eyebrow="Fonts">
           <div className="stack">
-            <span className="display" style={{ fontSize: 40 }}>Pixelify display 42</span>
+            <span className="display" style={{ fontSize: 40 }}>
+              Pixelify display 42
+            </span>
             <span>Geist Pixel Square UI text, weight 500.</span>
-            <span className="num" style={{ fontSize: 28 }}>Geist Mono 1,234.5</span>
-            <p className="text">Inter for long text: journals, notes and anything longer than two lines stays readable.</p>
+            <span className="num" style={{ fontSize: 28 }}>
+              Geist Mono 1,234.5
+            </span>
+            <p className="text">
+              Inter for long text: journals, notes and anything longer than two lines stays readable.
+            </p>
             <span className="micro">Micro label · uppercase · tracked</span>
           </div>
         </Card>
@@ -95,9 +186,13 @@ export default function StyleGuide() {
             <div className="row wrap">
               <Button>Default</Button>
               <Button variant="primary">Primary</Button>
-              <Button variant="accent" icon="play">Accent</Button>
+              <Button variant="accent" icon="play">
+                Accent
+              </Button>
               <Button variant="ghost">Ghost</Button>
-              <Button variant="danger" icon="trash">Danger</Button>
+              <Button variant="danger" icon="trash">
+                Danger
+              </Button>
               <Button disabled>Disabled</Button>
             </div>
             <div className="row wrap">
@@ -110,10 +205,18 @@ export default function StyleGuide() {
             <PillDivider onClick={() => toast.ok("Nothing to show. Yet.")}>Show all experience</PillDivider>
             <div className="row wrap">
               <Chip>Default</Chip>
-              <Chip tone="ok" dot>Connected</Chip>
-              <Chip tone="warn" dot>Stale</Chip>
-              <Chip tone="bad" dot>Error</Chip>
-              <Chip section="mind" on onClick={() => undefined}>Toggle on</Chip>
+              <Chip tone="ok" dot>
+                Connected
+              </Chip>
+              <Chip tone="warn" dot>
+                Stale
+              </Chip>
+              <Chip tone="bad" dot>
+                Error
+              </Chip>
+              <Chip section="mind" on onClick={() => undefined}>
+                Toggle on
+              </Chip>
               <Kbd>Ctrl</Kbd>
               <Kbd>K</Kbd>
             </div>
@@ -142,7 +245,13 @@ export default function StyleGuide() {
         <Card className="span-4" title="Forms" eyebrow="Inputs">
           <div className="stack">
             <Input label="Task" placeholder="Add a task…" />
-            <Select label="Section" options={[{ value: "career", label: "Career" }, { value: "mind", label: "Mind" }]} />
+            <Select
+              label="Section"
+              options={[
+                { value: "career", label: "Career" },
+                { value: "mind", label: "Mind" },
+              ]}
+            />
             <Textarea label="Went well" placeholder="One line." />
             <Field label="Weight (kg)">
               <Stepper value={num} onChange={setNum} step={0.1} label="Weight" />
@@ -156,14 +265,29 @@ export default function StyleGuide() {
           <ContributionGrid days={fakeDays()} label="Demo activity" />
         </Card>
         <Card className="span-4" title="Checklist" eyebrow="Today">
-          <Checklist items={checks} onToggle={(id, done) => setChecks((c) => c.map((x) => (x.id === id ? { ...x, done } : x)))} />
+          <Checklist
+            items={checks}
+            onToggle={(id, done) => setChecks((c) => c.map((x) => (x.id === id ? { ...x, done } : x)))}
+          />
         </Card>
 
         <Card className="span-6" title="Trend: line with target band">
-          <TrendChart label="Weight" unit="kg" decimals={1} band={[53, 55]} points={Array.from({ length: 12 }, (_, i) => ({ label: `W${i + 1}`, value: 50 + i * 0.3 + (i % 3) * 0.1 }))} />
+          <TrendChart
+            label="Weight"
+            unit="kg"
+            decimals={1}
+            band={[53, 55]}
+            points={Array.from({ length: 12 }, (_, i) => ({ label: `W${i + 1}`, value: 50 + i * 0.3 + (i % 3) * 0.1 }))}
+          />
         </Card>
         <Card className="span-6" title="Trend: bars with target">
-          <TrendChart label="Python hours" kind="bar" unit="h" target={7.5} points={Array.from({ length: 8 }, (_, i) => ({ label: `W${i + 1}`, value: [3, 5, 6.5, 4, 8, 7, 9, 6][i] }))} />
+          <TrendChart
+            label="Python hours"
+            kind="bar"
+            unit="h"
+            target={7.5}
+            points={Array.from({ length: 8 }, (_, i) => ({ label: `W${i + 1}`, value: [3, 5, 6.5, 4, 8, 7, 9, 6][i] }))}
+          />
         </Card>
 
         <div className="span-12">
@@ -176,11 +300,35 @@ export default function StyleGuide() {
         </div>
 
         <Card className="span-6" title="Terminal strip" eyebrow="Focus">
-          <TerminalStrip label="python block 1" time={running ? "89:59" : "90:00"} running={running} onRun={() => setRunning(true)} onStop={() => setRunning(false)} />
+          <TerminalStrip
+            label="python block 1"
+            time={running ? "89:59" : "90:00"}
+            running={running}
+            onRun={() => setRunning(true)}
+            onStop={() => setRunning(false)}
+          />
         </Card>
         <Card className="span-6" title="Tabs and range" eyebrow="Navigation">
-          <Tabs label="Demo" tabs={[{ id: "one", label: "Path" }, { id: "two", label: "Library" }, { id: "three", label: "Notes" }]} value={tab} onChange={setTab} />
-          <Seg label="Range" value={range} onChange={setRange} options={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} />
+          <Tabs
+            label="Demo"
+            tabs={[
+              { id: "one", label: "Path" },
+              { id: "two", label: "Library" },
+              { id: "three", label: "Notes" },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <Seg
+            label="Range"
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+              { value: "year", label: "Year" },
+            ]}
+          />
           <Pager page={page} pages={4} onPage={setPage} total={73} />
         </Card>
 
@@ -215,7 +363,11 @@ export default function StyleGuide() {
         </Card>
       </div>
 
-      <QuoteBlock text="Discipline is choosing what you want most over what you want now." by="ONE" source="house rule" />
+      <QuoteBlock
+        text="Discipline is choosing what you want most over what you want now."
+        by="ONE"
+        source="house rule"
+      />
       <Footer day={12} version="0.1.0" />
 
       <Modal open={modal} onClose={() => setModal(false)} title="A modal">

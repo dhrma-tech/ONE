@@ -40,7 +40,19 @@ export function useTodayEvents(): { events: CalEvent[]; state: "loading" | "ok" 
           /* ignore */
         }
       })
-      .catch((e) => alive && setS((x) => ({ events: x.events, state: e instanceof ApiError && (e.status === 401 || e.status === 409 || e.status === 404) ? "off" : x.events.length ? "ok" : "error" })));
+      .catch(
+        (e) =>
+          alive &&
+          setS((x) => ({
+            events: x.events,
+            state:
+              e instanceof ApiError && (e.status === 401 || e.status === 409 || e.status === 404)
+                ? "off"
+                : x.events.length
+                  ? "ok"
+                  : "error",
+          })),
+      );
     return () => {
       alive = false;
     };
@@ -48,7 +60,10 @@ export function useTodayEvents(): { events: CalEvent[]; state: "loading" | "ok" 
   return s;
 }
 
-const hm = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+const hm = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" }).format(
+    new Date(iso),
+  );
 
 export function CalendarToday({ className = "" }: { className?: string }) {
   const { events, state } = useTodayEvents();
@@ -56,7 +71,11 @@ export function CalendarToday({ className = "" }: { className?: string }) {
     <Card className={className} eyebrow="Google Calendar" title="Schedule" right={<Icon name="calendar" />}>
       {state === "off" ? (
         <Empty glyph="◷">
-          Calendar not connected. <Link to="/settings/integrations" className="accent">Connect it</Link> to see today here.
+          Calendar not connected.{" "}
+          <Link to="/settings/integrations" className="accent">
+            Connect it
+          </Link>{" "}
+          to see today here.
         </Empty>
       ) : events.length ? (
         <ul className="list">
@@ -70,7 +89,13 @@ export function CalendarToday({ className = "" }: { className?: string }) {
           ))}
         </ul>
       ) : (
-        <Empty glyph="◷">{state === "loading" ? "Checking the calendar…" : state === "error" ? "Calendar unreachable. Plans still count." : "Nothing scheduled. Make your own luck."}</Empty>
+        <Empty glyph="◷">
+          {state === "loading"
+            ? "Checking the calendar…"
+            : state === "error"
+              ? "Calendar unreachable. Plans still count."
+              : "Nothing scheduled. Make your own luck."}
+        </Empty>
       )}
     </Card>
   );

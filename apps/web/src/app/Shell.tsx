@@ -14,7 +14,14 @@ function NavItem({ a, cls, children }: { a: (typeof AREAS)[number]; cls: string;
   const style = { "--item-accent": `var(--accent-${a.id})` } as CSSProperties;
   if (!inScope(a.path))
     return (
-      <a href={a.path} target="_blank" rel="noreferrer" className={cls} style={style} aria-label={`${a.label} (opens ONE)`}>
+      <a
+        href={a.path}
+        target="_blank"
+        rel="noreferrer"
+        className={cls}
+        style={style}
+        aria-label={`${a.label} (opens ONE)`}
+      >
         {children}
       </a>
     );
@@ -53,7 +60,11 @@ export function Rail() {
       <div className="rail-foot">
         <IconButton icon="search" label="Command palette (Ctrl+K)" onClick={() => ui.set({ paletteOpen: true })} />
         <IconButton icon="music" label="Music corner" onClick={() => ui.set({ musicOpen: !ui.get().musicOpen })} />
-        <IconButton icon={theme === "dark" ? "sun" : "moon"} label="Toggle theme (d)" onClick={() => ui.toggleTheme()} />
+        <IconButton
+          icon={theme === "dark" ? "sun" : "moon"}
+          label="Toggle theme (d)"
+          onClick={() => ui.toggleTheme()}
+        />
       </div>
     </aside>
   );

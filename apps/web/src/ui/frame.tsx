@@ -85,7 +85,9 @@ export function Card({
       id={id}
       style={style}
       data-seen={seen ? 1 : 0}
-      className={["card", flat && "flat", edge && "accent-edge", rise && "in-view-rise", className].filter(Boolean).join(" ")}
+      className={["card", flat && "flat", edge && "accent-edge", rise && "in-view-rise", className]
+        .filter(Boolean)
+        .join(" ")}
     >
       {title || right || eyebrow ? (
         <div className="card-title">
@@ -202,7 +204,13 @@ export function QuoteBlock({ text, by, source }: { text: string; by: string; sou
 export function HandArrow({ children, flip }: { children: ReactNode; flip?: boolean }) {
   return (
     <span className="hand-note" style={flip ? { flexDirection: "row-reverse" } : undefined}>
-      <svg width="54" height="26" viewBox="0 0 54 26" aria-hidden style={flip ? { transform: "scaleX(-1)" } : undefined}>
+      <svg
+        width="54"
+        height="26"
+        viewBox="0 0 54 26"
+        aria-hidden
+        style={flip ? { transform: "scaleX(-1)" } : undefined}
+      >
         <path d="M2 20 C 12 4, 22 26, 30 12 S 44 6, 50 8" />
         <path d="M44 3 L 51 8 L 44 13" />
       </svg>

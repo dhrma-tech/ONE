@@ -6,7 +6,10 @@ if (!("IntersectionObserver" in globalThis)) {
   class IO {
     constructor(private cb: IntersectionObserverCallback) {}
     observe(el: Element) {
-      this.cb([{ isIntersecting: true, target: el } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      this.cb(
+        [{ isIntersecting: true, target: el } as IntersectionObserverEntry],
+        this as unknown as IntersectionObserver,
+      );
     }
     unobserve() {}
     disconnect() {}
@@ -18,5 +21,14 @@ if (!("IntersectionObserver" in globalThis)) {
 }
 if (!window.matchMedia) {
   window.matchMedia = (q: string) =>
-    ({ matches: false, media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }) as MediaQueryList;
+    ({
+      matches: false,
+      media: q,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    }) as MediaQueryList;
 }

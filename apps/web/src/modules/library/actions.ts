@@ -22,10 +22,14 @@ export async function fetchMeta(id: string): Promise<VideoMeta> {
 }
 
 export async function findVideo(youtube_id: string, section: string): Promise<Rows["videos"] | undefined> {
-  return (await db.t("videos").where("[youtube_id+section]").equals([youtube_id, section]).toArray()).find((v) => !v.deleted_at);
+  return (await db.t("videos").where("[youtube_id+section]").equals([youtube_id, section]).toArray()).find(
+    (v) => !v.deleted_at,
+  );
 }
 
-export async function addVideo(v: Partial<Rows["videos"]> & { youtube_id: string; section: string; title: string }): Promise<Rows["videos"]> {
+export async function addVideo(
+  v: Partial<Rows["videos"]> & { youtube_id: string; section: string; title: string },
+): Promise<Rows["videos"]> {
   const existing = await findVideo(v.youtube_id, v.section);
   if (existing) {
     await repo.patch("videos", existing.id, { ...v, rejected: false });
@@ -72,10 +76,22 @@ export async function importPack(name: string): Promise<number> {
   if (!r.ok) throw new Error("pack_missing");
   const p = (await r.json()) as Pack;
   const topic = new Map(p.topics.map((t) => [t.id, t.title]));
-  const existing = new Set((await db.t("videos").toArray()).filter((v) => v.section === p.section).map((v) => v.youtube_id));
+  const existing = new Set(
+    (await db.t("videos").toArray()).filter((v) => v.section === p.section).map((v) => v.youtube_id),
+  );
   const rows = p.videos
     .filter(([id]) => !existing.has(id))
-    .map(([youtube_id, title, channel, d, node]) => ({ youtube_id, title, channel, duration_s: d || null, section: p.section, topic: topic.get(node) ?? node, approved: false, source: p.name, added_at: new Date().toISOString() }));
+    .map(([youtube_id, title, channel, d, node]) => ({
+      youtube_id,
+      title,
+      channel,
+      duration_s: d || null,
+      section: p.section,
+      topic: topic.get(node) ?? node,
+      approved: false,
+      source: p.name,
+      added_at: new Date().toISOString(),
+    }));
   await repo.insertMany("videos", rows);
   return rows.length;
 }
@@ -91,11 +107,19 @@ export async function savePosition(videoId: string, position_s: number): Promise
     await repo.patch("video_progress", p.id, { position_s: Math.floor(position_s) });
     return;
   }
-  await repo.upsertBy("video_progress", { video_id: videoId }, { position_s: Math.floor(position_s), status: "watching" });
+  await repo.upsertBy(
+    "video_progress",
+    { video_id: videoId },
+    { position_s: Math.floor(position_s), status: "watching" },
+  );
 }
 
 export async function markDone(v: Rows["videos"], done = true): Promise<void> {
-  await repo.upsertBy("video_progress", { video_id: v.id }, { status: done ? "done" : "watching", finished_at: done ? new Date().toISOString() : null });
+  await repo.upsertBy(
+    "video_progress",
+    { video_id: v.id },
+    { status: done ? "done" : "watching", finished_at: done ? new Date().toISOString() : null },
+  );
   if (done) await award("video_done", v.section, "videos", v.id);
 }
 

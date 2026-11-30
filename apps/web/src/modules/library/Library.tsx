@@ -6,7 +6,22 @@ import { repo } from "@/data/repo";
 import type { Rows } from "@/data/types.gen";
 import { loadQueue, sortQueue, type QueueVideo } from "@/services/library";
 import { youtubeId } from "@/domain/thumbs";
-import { Button, Card, Chip, Empty, Field, Input, Modal, Pager, paginate, Select, Stars, Tabs, Textarea, toast } from "@/ui";
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  Field,
+  Input,
+  Modal,
+  Pager,
+  paginate,
+  Select,
+  Stars,
+  Tabs,
+  Textarea,
+  toast,
+} from "@/ui";
 import { FrameThumb, VideoCard } from "@/ui/video";
 import { addVideo, fetchMeta, importPack, parseBulk } from "./actions";
 
@@ -19,7 +34,10 @@ type Tab = "next" | "queue" | "done" | "inbox";
 
 function useLibrary(section: string) {
   return useLiveQuery(async () => {
-    const [videos, progress] = await Promise.all([db.t("videos").where("section").equals(section).toArray(), db.t("video_progress").toArray()]);
+    const [videos, progress] = await Promise.all([
+      db.t("videos").where("section").equals(section).toArray(),
+      db.t("video_progress").toArray(),
+    ]);
     const prog = new Map(progress.filter((p) => !p.deleted_at).map((p) => [p.video_id, p]));
     const live = videos.filter((v) => !v.deleted_at);
     const queue = await loadQueue(section);
@@ -27,8 +45,17 @@ function useLibrary(section: string) {
       .filter((v) => v.approved && prog.get(v.id)?.status === "done")
       .map((v) => ({ ...v, progress: prog.get(v.id), pathOrder: 0 }))
       .sort((a, b) => ((a.progress?.finished_at ?? "") < (b.progress?.finished_at ?? "") ? 1 : -1));
-    const inbox = live.filter((v) => !v.approved && !v.rejected).sort((a, b) => (a.topic ?? "").localeCompare(b.topic ?? "") || a.title.localeCompare(b.title));
-    const topics = [...new Set(live.filter((v) => v.approved).map((v) => v.topic).filter((t): t is string => !!t))].sort();
+    const inbox = live
+      .filter((v) => !v.approved && !v.rejected)
+      .sort((a, b) => (a.topic ?? "").localeCompare(b.topic ?? "") || a.title.localeCompare(b.title));
+    const topics = [
+      ...new Set(
+        live
+          .filter((v) => v.approved)
+          .map((v) => v.topic)
+          .filter((t): t is string => !!t),
+      ),
+    ].sort();
     return { queue, done, inbox, topics, prog };
   }, [section]);
 }
@@ -41,7 +68,11 @@ function VideoGrid({ list, section }: { list: QueueVideo[]; section: string }) {
     <>
       <div className="cols-4 video-grid">
         {slice.map((v) => (
-          <VideoCard key={v.id} v={{ ...v, status: v.progress?.status, position_s: v.progress?.position_s }} to={`/${section}/library/watch/${v.id}`} />
+          <VideoCard
+            key={v.id}
+            v={{ ...v, status: v.progress?.status, position_s: v.progress?.position_s }}
+            to={`/${section}/library/watch/${v.id}`}
+          />
         ))}
       </div>
       <Pager page={page} pages={pages} onPage={setPage} total={list.length} />
@@ -65,19 +96,37 @@ function Inbox({ list, section }: { list: Rows["videos"][]; section: string }) {
               <span className="micro accent">{v.topic}</span>
               <h3 style={{ fontSize: "var(--fs-lg)" }}>{v.title}</h3>
               <span className="muted small">{v.channel}</span>
-              <a className="xs muted" href={`https://www.youtube.com/watch?v=${v.youtube_id}`} target="_blank" rel="noreferrer">
+              <a
+                className="xs muted"
+                href={`https://www.youtube.com/watch?v=${v.youtube_id}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 Preview on YouTube ↗
               </a>
               <Field label="Your rating">
                 <Stars value={rating} onChange={setRating} />
               </Field>
-              <Select label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} options={[{ value: "1", label: "1 · high" }, { value: "2", label: "2 · normal" }, { value: "3", label: "3 · low" }]} />
+              <Select
+                label="Priority"
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                options={[
+                  { value: "1", label: "1 · high" },
+                  { value: "2", label: "2 · normal" },
+                  { value: "3", label: "3 · low" },
+                ]}
+              />
               <div className="row wrap">
                 <Button
                   variant="accent"
                   icon="check"
                   onClick={async () => {
-                    await repo.patch("videos", v.id, { approved: true, rating: rating || null, priority: Number(priority) });
+                    await repo.patch("videos", v.id, {
+                      approved: true,
+                      rating: rating || null,
+                      priority: Number(priority),
+                    });
                     setRating(0);
                     toast.ok("Approved.");
                   }}
@@ -124,7 +173,17 @@ function Inbox({ list, section }: { list: Rows["videos"][]; section: string }) {
   );
 }
 
-export function AddVideo({ section, open, onClose, topics }: { section: string; open: boolean; onClose: () => void; topics: string[] }) {
+export function AddVideo({
+  section,
+  open,
+  onClose,
+  topics,
+}: {
+  section: string;
+  open: boolean;
+  onClose: () => void;
+  topics: string[];
+}) {
   const [url, setUrl] = useState("");
   const [meta, setMeta] = useState<{ title: string; channel: string; seconds: number | null } | null>(null);
   const [topic, setTopic] = useState("");
@@ -134,7 +193,10 @@ export function AddVideo({ section, open, onClose, topics }: { section: string; 
   const [bulk, setBulk] = useState("");
   const [mode, setMode] = useState<"one" | "bulk">("one");
   const [busy, setBusy] = useState(false);
-  const items = useLiveQuery(async () => (await db.t("path_items").where("section").equals(section).toArray()).filter((i) => !i.deleted_at), [section]);
+  const items = useLiveQuery(
+    async () => (await db.t("path_items").where("section").equals(section).toArray()).filter((i) => !i.deleted_at),
+    [section],
+  );
   const id = youtubeId(url);
   const reset = () => {
     setUrl("");
@@ -144,21 +206,46 @@ export function AddVideo({ section, open, onClose, topics }: { section: string; 
   };
   return (
     <Modal open={open} onClose={onClose} title="Add videos" wide>
-      <Tabs label="Add mode" value={mode} onChange={(m) => setMode(m as "one" | "bulk")} tabs={[{ id: "one", label: "One video" }, { id: "bulk", label: "Bulk import" }]} />
+      <Tabs
+        label="Add mode"
+        value={mode}
+        onChange={(m) => setMode(m as "one" | "bulk")}
+        tabs={[
+          { id: "one", label: "One video" },
+          { id: "bulk", label: "Bulk import" },
+        ]}
+      />
       {mode === "one" ? (
         <form
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
             if (!id || !meta) return;
-            await addVideo({ youtube_id: id, section, title: meta.title, channel: meta.channel, duration_s: meta.seconds, topic: topic || null, rating: rating || null, priority: Number(priority), path_item_id: pathItem || null, approved: true, source: "manual" });
+            await addVideo({
+              youtube_id: id,
+              section,
+              title: meta.title,
+              channel: meta.channel,
+              duration_s: meta.seconds,
+              topic: topic || null,
+              rating: rating || null,
+              priority: Number(priority),
+              path_item_id: pathItem || null,
+              approved: true,
+              source: "manual",
+            });
             toast.ok("Added to the queue.");
             reset();
             onClose();
           }}
         >
           <div className="row">
-            <Input label="YouTube URL" placeholder="https://youtu.be/…" value={url} onChange={(e) => setUrl(e.target.value)} />
+            <Input
+              label="YouTube URL"
+              placeholder="https://youtu.be/…"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
             <Button
               disabled={!id || busy}
               onClick={async () => {
@@ -176,12 +263,43 @@ export function AddVideo({ section, open, onClose, topics }: { section: string; 
           {meta ? (
             <>
               <div className="form-grid">
-                <Input label="Title" required value={meta.title} onChange={(e) => setMeta({ ...meta, title: e.target.value })} />
-                <Input label="Channel" value={meta.channel} onChange={(e) => setMeta({ ...meta, channel: e.target.value })} />
-                <Input label="Duration (min)" inputMode="numeric" value={meta.seconds ? Math.round(meta.seconds / 60) : ""} onChange={(e) => setMeta({ ...meta, seconds: Number(e.target.value) * 60 || null })} />
+                <Input
+                  label="Title"
+                  required
+                  value={meta.title}
+                  onChange={(e) => setMeta({ ...meta, title: e.target.value })}
+                />
+                <Input
+                  label="Channel"
+                  value={meta.channel}
+                  onChange={(e) => setMeta({ ...meta, channel: e.target.value })}
+                />
+                <Input
+                  label="Duration (min)"
+                  inputMode="numeric"
+                  value={meta.seconds ? Math.round(meta.seconds / 60) : ""}
+                  onChange={(e) => setMeta({ ...meta, seconds: Number(e.target.value) * 60 || null })}
+                />
                 <Input label="Topic" list="lib-topics" value={topic} onChange={(e) => setTopic(e.target.value)} />
-                <Select label="Priority" value={priority} onChange={(e) => setPriority(e.target.value)} options={[{ value: "1", label: "1 · high" }, { value: "2", label: "2 · normal" }, { value: "3", label: "3 · low" }]} />
-                <Select label="Path item" value={pathItem} onChange={(e) => setPathItem(e.target.value)} options={[{ value: "", label: "— none —" }, ...(items ?? []).map((i) => ({ value: i.id, label: i.title }))]} />
+                <Select
+                  label="Priority"
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value)}
+                  options={[
+                    { value: "1", label: "1 · high" },
+                    { value: "2", label: "2 · normal" },
+                    { value: "3", label: "3 · low" },
+                  ]}
+                />
+                <Select
+                  label="Path item"
+                  value={pathItem}
+                  onChange={(e) => setPathItem(e.target.value)}
+                  options={[
+                    { value: "", label: "— none —" },
+                    ...(items ?? []).map((i) => ({ value: i.id, label: i.title })),
+                  ]}
+                />
               </div>
               <datalist id="lib-topics">
                 {topics.map((t) => (
@@ -199,7 +317,13 @@ export function AddVideo({ section, open, onClose, topics }: { section: string; 
         </form>
       ) : (
         <div className="stack">
-          <Textarea label="URLs or ids (one per line) or a JSON array" rows={8} value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={'https://youtu.be/…\n[{"url": "…", "topic": "RAG", "rating": 4}]'} />
+          <Textarea
+            label="URLs or ids (one per line) or a JSON array"
+            rows={8}
+            value={bulk}
+            onChange={(e) => setBulk(e.target.value)}
+            placeholder={'https://youtu.be/…\n[{"url": "…", "topic": "RAG", "rating": 4}]'}
+          />
           <Button
             variant="primary"
             disabled={busy || !bulk.trim()}
@@ -215,7 +339,17 @@ export function AddVideo({ section, open, onClose, topics }: { section: string; 
               let n = 0;
               for (const x of list) {
                 const m = x.title ? { title: x.title } : await fetchMeta(x.youtube_id);
-                await addVideo({ youtube_id: x.youtube_id, section, title: m.title || x.youtube_id, channel: "channel" in m ? (m.channel ?? null) : null, duration_s: "seconds" in m ? (m.seconds ?? null) : null, topic: x.topic ?? null, rating: x.rating ?? null, approved: false, source: "bulk" });
+                await addVideo({
+                  youtube_id: x.youtube_id,
+                  section,
+                  title: m.title || x.youtube_id,
+                  channel: "channel" in m ? (m.channel ?? null) : null,
+                  duration_s: "seconds" in m ? (m.seconds ?? null) : null,
+                  topic: x.topic ?? null,
+                  rating: x.rating ?? null,
+                  approved: false,
+                  source: "bulk",
+                });
                 n++;
               }
               setBusy(false);
@@ -238,7 +372,10 @@ export function Library({ section, suggestedTopics = [] }: { section: string; su
   const [tab, setTab] = useState<Tab>("next");
   const [topic, setTopic] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
-  const topics = useMemo(() => [...new Set([...(lib?.topics ?? []), ...suggestedTopics])], [lib?.topics, suggestedTopics]);
+  const topics = useMemo(
+    () => [...new Set([...(lib?.topics ?? []), ...suggestedTopics])],
+    [lib?.topics, suggestedTopics],
+  );
   if (!lib) return <p className="micro">Loading…</p>;
   const filt = <T extends { topic?: string | null }>(l: T[]) => (topic ? l.filter((v) => v.topic === topic) : l);
   const queue = sortQueue(filt(lib.queue));
@@ -275,7 +412,10 @@ export function Library({ section, suggestedTopics = [] }: { section: string; su
       {tab === "next" ? (
         queue[0] ? (
           <div className="cols-2">
-            <VideoCard v={{ ...queue[0], status: queue[0].progress?.status, position_s: queue[0].progress?.position_s }} to={`/${section}/library/watch/${queue[0].id}`} />
+            <VideoCard
+              v={{ ...queue[0], status: queue[0].progress?.status, position_s: queue[0].progress?.position_s }}
+              to={`/${section}/library/watch/${queue[0].id}`}
+            />
             <div className="stack">
               <span className="micro">Then</span>
               <ul className="list">
@@ -286,7 +426,9 @@ export function Library({ section, suggestedTopics = [] }: { section: string; su
                   </li>
                 ))}
               </ul>
-              <p className="xs muted">Sorted by path order, priority, your rating, then shortest. No browsing needed.</p>
+              <p className="xs muted">
+                Sorted by path order, priority, your rating, then shortest. No browsing needed.
+              </p>
             </div>
           </div>
         ) : (

@@ -10,13 +10,33 @@ import { followUpDate } from "@/domain/taskgen";
 import { pretty, today } from "@/lib/dates";
 import { useTargets } from "@/services/settings";
 import { award } from "@/services/xp";
-import { Button, Card, Chip, Empty, IconButton, Input, Modal, Pager, paginate, Select, StatCard, Textarea, toast } from "@/ui";
+import {
+  Button,
+  Card,
+  Chip,
+  Empty,
+  IconButton,
+  Input,
+  Modal,
+  Pager,
+  paginate,
+  Select,
+  StatCard,
+  Textarea,
+  toast,
+} from "@/ui";
 
 const STATUSES = ["sent", "accepted", "talked"];
 
 export default function Connections() {
   const t = useTargets();
-  const rows = useLiveQuery(async () => (await db.t("contacts").toArray()).filter((r) => !r.deleted_at).sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)), []);
+  const rows = useLiveQuery(
+    async () =>
+      (await db.t("contacts").toArray())
+        .filter((r) => !r.deleted_at)
+        .sort((a, b) => (a.updated_at < b.updated_at ? 1 : -1)),
+    [],
+  );
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<string>("all");
   const [tier, setTier] = useState<string>("all");
@@ -24,7 +44,13 @@ export default function Connections() {
   const [edit, setEdit] = useState<Partial<Rows["contacts"]> | null>(null);
   const d = today();
   const list = useMemo(
-    () => (rows ?? []).filter((r) => (status === "all" || r.status === status) && (tier === "all" || r.tier === tier) && (!q || `${r.name} ${r.company ?? ""} ${r.title ?? ""}`.toLowerCase().includes(q.toLowerCase()))),
+    () =>
+      (rows ?? []).filter(
+        (r) =>
+          (status === "all" || r.status === status) &&
+          (tier === "all" || r.tier === tier) &&
+          (!q || `${r.name} ${r.company ?? ""} ${r.title ?? ""}`.toLowerCase().includes(q.toLowerCase())),
+      ),
     [rows, status, tier, q],
   );
   const { slice, pages } = paginate(list, page, 20);
@@ -41,17 +67,28 @@ export default function Connections() {
 
   return (
     <div className="bento">
-      <Card className="span-4" title="Today" eyebrow={`Target ~${t.outreach_per_day} (6 A · 3 B · 1 C) + ${t.companies_per_day} companies`}>
+      <Card
+        className="span-4"
+        title="Today"
+        eyebrow={`Target ~${t.outreach_per_day} (6 A · 3 B · 1 C) + ${t.companies_per_day} companies`}
+      >
         <div className="cols-2">
           <StatCard label="Sent today" value={sentToday} unit={`/${t.outreach_per_day}`} />
           <StatCard label="Follow-ups due" value={due.length} />
           <StatCard label="Accepted" value={(rows ?? []).filter((r) => r.status !== "sent").length} />
           <StatCard label="Talked" value={(rows ?? []).filter((r) => r.status === "talked").length} />
         </div>
-        <Button variant="accent" icon="plus" block onClick={() => setEdit({ status: "sent", tier: "A", sent_at: d, verified: true })}>
+        <Button
+          variant="accent"
+          icon="plus"
+          block
+          onClick={() => setEdit({ status: "sent", tier: "A", sent_at: d, verified: true })}
+        >
           Log a request
         </Button>
-        <p className="xs muted" style={{ marginTop: 8 }}>Cap: if this passes 30 min a day, cut companies first.</p>
+        <p className="xs muted" style={{ marginTop: 8 }}>
+          Cap: if this passes 30 min a day, cut companies first.
+        </p>
       </Card>
       <Card className="span-8" title="Message rules" edge eyebrow="Sticky">
         <ul className="text small" style={{ paddingLeft: 18, margin: 0, lineHeight: 1.8 }}>
@@ -61,7 +98,9 @@ export default function Connections() {
         </ul>
         <div className="row wrap" style={{ marginTop: 10 }}>
           {FOLLOW_UP_QUESTIONS.map((x) => (
-            <Chip key={x} onClick={() => void navigator.clipboard?.writeText(x).then(() => toast.ok("Copied."))}>{x}</Chip>
+            <Chip key={x} onClick={() => void navigator.clipboard?.writeText(x).then(() => toast.ok("Copied."))}>
+              {x}
+            </Chip>
           ))}
         </div>
       </Card>
@@ -70,10 +109,29 @@ export default function Connections() {
           <ul className="list">
             {due.map((c) => (
               <li key={c.id}>
-                <span className="small grow">{c.name} <span className="xs muted">· {c.title} @ {c.company}</span></span>
-                {c.linkedin_url ? <a className="icon-btn sm" href={c.linkedin_url} target="_blank" rel="noreferrer" aria-label="Open LinkedIn">↗</a> : null}
-                <Button size="sm" onClick={() => void repo.patch("contacts", c.id, { follow_up_at: null })}>Asked</Button>
-                <Button size="sm" variant="accent" onClick={() => void setStat(c, "talked")}>Talked</Button>
+                <span className="small grow">
+                  {c.name}{" "}
+                  <span className="xs muted">
+                    · {c.title} @ {c.company}
+                  </span>
+                </span>
+                {c.linkedin_url ? (
+                  <a
+                    className="icon-btn sm"
+                    href={c.linkedin_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Open LinkedIn"
+                  >
+                    ↗
+                  </a>
+                ) : null}
+                <Button size="sm" onClick={() => void repo.patch("contacts", c.id, { follow_up_at: null })}>
+                  Asked
+                </Button>
+                <Button size="sm" variant="accent" onClick={() => void setStat(c, "talked")}>
+                  Talked
+                </Button>
               </li>
             ))}
           </ul>
@@ -81,26 +139,94 @@ export default function Connections() {
       ) : null}
       <Card className="span-12" title={`Contacts · ${list.length}`}>
         <div className="row wrap" style={{ marginBottom: 8 }}>
-          <Input aria-label="Search contacts" placeholder="Search name, company…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} style={{ maxWidth: 260 }} />
-          <Select aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value); setPage(0); }} options={[{ value: "all", label: "All statuses" }, ...STATUSES.map((s) => ({ value: s, label: s }))]} style={{ width: 150 }} />
-          <Select aria-label="Tier" value={tier} onChange={(e) => { setTier(e.target.value); setPage(0); }} options={[{ value: "all", label: "All tiers" }, ...Object.entries(TIERS).map(([k, v]) => ({ value: k, label: `${k} · ${v.split(" (")[0]}` }))]} style={{ width: 210 }} />
+          <Input
+            aria-label="Search contacts"
+            placeholder="Search name, company…"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(0);
+            }}
+            style={{ maxWidth: 260 }}
+          />
+          <Select
+            aria-label="Status"
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(0);
+            }}
+            options={[{ value: "all", label: "All statuses" }, ...STATUSES.map((s) => ({ value: s, label: s }))]}
+            style={{ width: 150 }}
+          />
+          <Select
+            aria-label="Tier"
+            value={tier}
+            onChange={(e) => {
+              setTier(e.target.value);
+              setPage(0);
+            }}
+            options={[
+              { value: "all", label: "All tiers" },
+              ...Object.entries(TIERS).map(([k, v]) => ({ value: k, label: `${k} · ${v.split(" (")[0]}` })),
+            ]}
+            style={{ width: 210 }}
+          />
         </div>
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Name</th><th>Company</th><th>Tier</th><th>Status</th><th>Sent</th><th /></tr></thead>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Company</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Sent</th>
+                <th />
+              </tr>
+            </thead>
             <tbody>
               {slice.map((c) => (
                 <tr key={c.id}>
                   <td>
-                    <button type="button" className="small" style={{ textAlign: "left" }} onClick={() => setEdit(c)}>{c.name}</button>
-                    {!c.verified ? <Chip tone="warn" title="URL not verified">unverified</Chip> : null}
-                    <br /><span className="xs muted">{c.title}</span>
+                    <button type="button" className="small" style={{ textAlign: "left" }} onClick={() => setEdit(c)}>
+                      {c.name}
+                    </button>
+                    {!c.verified ? (
+                      <Chip tone="warn" title="URL not verified">
+                        unverified
+                      </Chip>
+                    ) : null}
+                    <br />
+                    <span className="xs muted">{c.title}</span>
                   </td>
                   <td className="xs">{c.company}</td>
-                  <td><Chip>{c.tier ?? "—"}</Chip></td>
-                  <td><Select aria-label={`${c.name} status`} value={c.status} onChange={(e) => void setStat(c, e.target.value)} options={STATUSES.map((s) => ({ value: s, label: s }))} style={{ width: 120, minHeight: 30 }} /></td>
+                  <td>
+                    <Chip>{c.tier ?? "—"}</Chip>
+                  </td>
+                  <td>
+                    <Select
+                      aria-label={`${c.name} status`}
+                      value={c.status}
+                      onChange={(e) => void setStat(c, e.target.value)}
+                      options={STATUSES.map((s) => ({ value: s, label: s }))}
+                      style={{ width: 120, minHeight: 30 }}
+                    />
+                  </td>
                   <td className="mono xs">{c.sent_at ? pretty(c.sent_at) : "—"}</td>
-                  <td>{c.linkedin_url ? <a className="icon-btn sm" href={c.linkedin_url} target="_blank" rel="noreferrer" aria-label="Open LinkedIn profile">↗</a> : null}</td>
+                  <td>
+                    {c.linkedin_url ? (
+                      <a
+                        className="icon-btn sm"
+                        href={c.linkedin_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Open LinkedIn profile"
+                      >
+                        ↗
+                      </a>
+                    ) : null}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -127,17 +253,56 @@ export default function Connections() {
             }}
           >
             <div className="form-grid">
-              <Input label="Name" required value={edit.name ?? ""} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
-              <Input label="Title" value={edit.title ?? ""} onChange={(e) => setEdit({ ...edit, title: e.target.value })} />
-              <Input label="Company" value={edit.company ?? ""} onChange={(e) => setEdit({ ...edit, company: e.target.value })} />
-              <Select label="Tier" value={edit.tier ?? "A"} onChange={(e) => setEdit({ ...edit, tier: e.target.value })} options={Object.entries(TIERS).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))} />
+              <Input
+                label="Name"
+                required
+                value={edit.name ?? ""}
+                onChange={(e) => setEdit({ ...edit, name: e.target.value })}
+              />
+              <Input
+                label="Title"
+                value={edit.title ?? ""}
+                onChange={(e) => setEdit({ ...edit, title: e.target.value })}
+              />
+              <Input
+                label="Company"
+                value={edit.company ?? ""}
+                onChange={(e) => setEdit({ ...edit, company: e.target.value })}
+              />
+              <Select
+                label="Tier"
+                value={edit.tier ?? "A"}
+                onChange={(e) => setEdit({ ...edit, tier: e.target.value })}
+                options={Object.entries(TIERS).map(([k, v]) => ({ value: k, label: `${k} · ${v}` }))}
+              />
             </div>
-            <Input label="LinkedIn URL" type="url" value={edit.linkedin_url ?? ""} onChange={(e) => setEdit({ ...edit, linkedin_url: e.target.value, verified: true })} />
+            <Input
+              label="LinkedIn URL"
+              type="url"
+              value={edit.linkedin_url ?? ""}
+              onChange={(e) => setEdit({ ...edit, linkedin_url: e.target.value, verified: true })}
+            />
             {edit.tier === "D" ? <p className="notice small">Tier D: follow only. Never message.</p> : null}
-            <Textarea label="Notes" rows={2} value={edit.notes ?? ""} onChange={(e) => setEdit({ ...edit, notes: e.target.value })} />
+            <Textarea
+              label="Notes"
+              rows={2}
+              value={edit.notes ?? ""}
+              onChange={(e) => setEdit({ ...edit, notes: e.target.value })}
+            />
             <div className="row">
-              <Button type="submit" variant="primary">Save</Button>
-              {edit.id ? <IconButton icon="trash" label="Delete contact" onClick={async () => { await repo.remove("contacts", edit.id!); setEdit(null); }} /> : null}
+              <Button type="submit" variant="primary">
+                Save
+              </Button>
+              {edit.id ? (
+                <IconButton
+                  icon="trash"
+                  label="Delete contact"
+                  onClick={async () => {
+                    await repo.remove("contacts", edit.id!);
+                    setEdit(null);
+                  }}
+                />
+              ) : null}
             </div>
           </form>
         ) : null}

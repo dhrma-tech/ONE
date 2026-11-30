@@ -162,9 +162,21 @@
   --safe-right: env(safe-area-inset-right, 0px);
 }
 
-[data-section="career"] { --accent: var(--accent-career); }
-[data-section="mind"] { --accent: var(--accent-mind); }
-[data-section="body"] { --accent: var(--accent-body); }
-[data-section="persona"] { --accent: var(--accent-persona); }
-[data-section="home"] { --accent: var(--accent-home); }
-[data-section="settings"] { --accent: var(--accent-settings); }
+[data-section="career"] {
+  --accent: var(--accent-career);
+}
+[data-section="mind"] {
+  --accent: var(--accent-mind);
+}
+[data-section="body"] {
+  --accent: var(--accent-body);
+}
+[data-section="persona"] {
+  --accent: var(--accent-persona);
+}
+[data-section="home"] {
+  --accent: var(--accent-home);
+}
+[data-section="settings"] {
+  --accent: var(--accent-settings);
+}

@@ -8,7 +8,13 @@ import { api } from "@/lib/api";
 import { Button, Card, Empty, IconButton, Input, Modal, Pager, paginate, Tabs, toast } from "@/ui";
 
 export default function Reading() {
-  const rows = useLiveQuery(async () => (await db.t("reading_list").toArray()).filter((r) => !r.deleted_at).sort((a, b) => (a.saved_at < b.saved_at ? 1 : -1)), []);
+  const rows = useLiveQuery(
+    async () =>
+      (await db.t("reading_list").toArray())
+        .filter((r) => !r.deleted_at)
+        .sort((a, b) => (a.saved_at < b.saved_at ? 1 : -1)),
+    [],
+  );
   const [url, setUrl] = useState("");
   const [tab, setTab] = useState("unread");
   const [page, setPage] = useState(0);
@@ -30,7 +36,9 @@ export default function Reading() {
           }
           let title = u.hostname;
           try {
-            title = (await api.get<{ title: string }>(`/api/link-title?url=${encodeURIComponent(u.toString())}`)).title || title;
+            title =
+              (await api.get<{ title: string }>(`/api/link-title?url=${encodeURIComponent(u.toString())}`)).title ||
+              title;
           } catch {
             /* keep hostname */
           }
@@ -39,25 +47,58 @@ export default function Reading() {
           toast.ok("Saved.");
         }}
       >
-        <Input aria-label="Article URL" type="url" placeholder="Paste an article URL…" value={url} onChange={(e) => setUrl(e.target.value)} />
-        <Button type="submit" icon="plus">Save</Button>
+        <Input
+          aria-label="Article URL"
+          type="url"
+          placeholder="Paste an article URL…"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+        />
+        <Button type="submit" icon="plus">
+          Save
+        </Button>
       </form>
       <div style={{ marginTop: 12 }}>
-        <Tabs label="Reading views" value={tab} onChange={(t) => { setTab(t); setPage(0); }} tabs={[{ id: "unread", label: `To read ${(rows ?? []).filter((r) => !r.read_at).length}` }, { id: "read", label: "Read" }]} />
+        <Tabs
+          label="Reading views"
+          value={tab}
+          onChange={(t) => {
+            setTab(t);
+            setPage(0);
+          }}
+          tabs={[
+            { id: "unread", label: `To read ${(rows ?? []).filter((r) => !r.read_at).length}` },
+            { id: "read", label: "Read" },
+          ]}
+        />
       </div>
       <ul className="list">
         {slice.map((r) => (
           <li key={r.id}>
             <span className="stack tight grow" style={{ minWidth: 0 }}>
-              <a className="small truncate" href={r.url} target="_blank" rel="noopener noreferrer">{r.title ?? r.url}</a>
+              <a className="small truncate" href={r.url} target="_blank" rel="noopener noreferrer">
+                {r.title ?? r.url}
+              </a>
               {r.takeaway ? <span className="xs muted text">→ {r.takeaway}</span> : null}
             </span>
-            {!r.read_at ? <Button size="sm" onClick={() => { setClosing(r); setTake(""); }}>Mark read</Button> : null}
+            {!r.read_at ? (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setClosing(r);
+                  setTake("");
+                }}
+              >
+                Mark read
+              </Button>
+            ) : null}
             <IconButton icon="trash" size="sm" label="Delete" onClick={() => void repo.remove("reading_list", r.id)} />
           </li>
         ))}
       </ul>
-      {!list.length ? <Empty>{tab === "unread" ? "Nothing queued. Reading list zero." : "Nothing read yet."}</Empty> : null}
+      {!list.length ? (
+        <Empty>{tab === "unread" ? "Nothing queued. Reading list zero." : "Nothing read yet."}</Empty>
+      ) : null}
       <Pager page={page} pages={pages} onPage={setPage} total={list.length} />
       <Modal open={!!closing} onClose={() => setClosing(null)} title="One-line takeaway">
         <form
@@ -66,14 +107,28 @@ export default function Reading() {
             e.preventDefault();
             if (take.trim().length < 8) return void toast.err("One real line, please.");
             await repo.patch("reading_list", closing!.id, { read_at: new Date().toISOString(), takeaway: take.trim() });
-            await repo.insert("post_ideas", { text: take.trim(), source_table: "reading_list", source_id: closing!.id, stage: "note" });
+            await repo.insert("post_ideas", {
+              text: take.trim(),
+              source_table: "reading_list",
+              source_id: closing!.id,
+              stage: "note",
+            });
             setClosing(null);
             toast.ok("Read. Takeaway also went to the Ideas bank.");
           }}
         >
           <p className="small muted">{closing?.title}</p>
-          <Input label="Takeaway" autoFocus maxLength={200} value={take} onChange={(e) => setTake(e.target.value)} placeholder="What will you do differently?" />
-          <Button type="submit" variant="primary">Mark read</Button>
+          <Input
+            label="Takeaway"
+            autoFocus
+            maxLength={200}
+            value={take}
+            onChange={(e) => setTake(e.target.value)}
+            placeholder="What will you do differently?"
+          />
+          <Button type="submit" variant="primary">
+            Mark read
+          </Button>
         </form>
       </Modal>
     </Card>

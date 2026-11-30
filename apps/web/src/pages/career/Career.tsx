@@ -38,7 +38,13 @@ function PathTab() {
   return (
     <div className="bento">
       <Card className="span-8" eyebrow="Gates beat dates. If a gate fails, repeat the week." title="Path">
-        <PathEditor section="career" lanes={[{ id: "python", label: "Python lane" }, { id: "llm", label: "LLM lane" }]} />
+        <PathEditor
+          section="career"
+          lanes={[
+            { id: "python", label: "Python lane" },
+            { id: "llm", label: "LLM lane" },
+          ]}
+        />
       </Card>
       <div className="span-4 stack">
         <Card title="Block 1" eyebrow={`Minimum viable day: ${t.block1_min}+ min, no AI`}>
@@ -52,10 +58,17 @@ function PathTab() {
             aria-label="Target title"
             value={p?.target_title ?? "AI Engineer"}
             onChange={(e) => void patchProfile({ target_title: e.target.value })}
-            options={[{ value: "AI Engineer", label: "AI Engineer" }, { value: "AI/ML Engineer", label: "AI/ML Engineer" }]}
+            options={[
+              { value: "AI Engineer", label: "AI Engineer" },
+              { value: "AI/ML Engineer", label: "AI/ML Engineer" },
+            ]}
           />
           <div style={{ marginTop: 12 }}>
-            <Switch checked={!!s?.exam_mode} onChange={(v) => void patchSettings({ exam_mode: v })} label="Exam mode (Block 3 → exam prep, other sections minimal)" />
+            <Switch
+              checked={!!s?.exam_mode}
+              onChange={(v) => void patchSettings({ exam_mode: v })}
+              label="Exam mode (Block 3 → exam prep, other sections minimal)"
+            />
           </div>
         </Card>
         <Card title="AI rules in Python blocks" eyebrow="House rules">
@@ -90,10 +103,30 @@ function Analytics() {
         { label: "Videos done", value: (c) => sumBy(c.days, (d) => d.videos_done) },
         { label: "Notes reviewed", value: (c) => sumBy(c.days, (d) => d.notes_reviewed) },
       ]}
-      trend={{ label: "Python hours per week", kind: "bar", unit: "h", decimals: 1, bucket: "week", value: (ds) => sumBy(ds, (d) => d.block1_min) / 60, target: (c) => (c.targets.block1_min * 5) / 60 }}
+      trend={{
+        label: "Python hours per week",
+        kind: "bar",
+        unit: "h",
+        decimals: 1,
+        bucket: "week",
+        value: (ds) => sumBy(ds, (d) => d.block1_min) / 60,
+        target: (c) => (c.targets.block1_min * 5) / 60,
+      }}
       lag={[
-        { label: "Block 1", actual: (c) => countBy(c.week, (d) => d.block1_min >= c.targets.block1_min), target: (c) => Math.min(5, c.week.length), unit: " days", quip: "The snake is waiting." },
-        { label: "Pushes", actual: (c) => countBy(c.week, (d) => (d.pushes ?? 0) > 0), target: (c) => Math.min(6, c.week.length), unit: " days", quip: "Ship something small." },
+        {
+          label: "Block 1",
+          actual: (c) => countBy(c.week, (d) => d.block1_min >= c.targets.block1_min),
+          target: (c) => Math.min(5, c.week.length),
+          unit: " days",
+          quip: "The snake is waiting.",
+        },
+        {
+          label: "Pushes",
+          actual: (c) => countBy(c.week, (d) => (d.pushes ?? 0) > 0),
+          target: (c) => Math.min(6, c.week.length),
+          unit: " days",
+          quip: "Ship something small.",
+        },
       ]}
     />
   );

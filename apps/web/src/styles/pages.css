@@ -153,10 +153,20 @@
   border-radius: var(--r-sm);
   font: 500 28px/1 var(--font-display);
 }
-.grade-A { color: var(--success); border-color: color-mix(in srgb, var(--success) 50%, transparent); }
-.grade-B { color: var(--accent-persona); }
-.grade-C { color: var(--accent-career); }
-.grade-D, .grade-F { color: var(--destructive); }
+.grade-A {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 50%, transparent);
+}
+.grade-B {
+  color: var(--accent-persona);
+}
+.grade-C {
+  color: var(--accent-career);
+}
+.grade-D,
+.grade-F {
+  color: var(--destructive);
+}
 
 .ach-list {
   list-style: none;
@@ -278,7 +288,9 @@
   background: var(--card);
   text-align: left;
   min-height: 96px;
-  transition: border-color var(--t-fast), transform var(--t-fast);
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-fast);
 }
 .big-btn:hover {
   border-color: color-mix(in srgb, var(--accent) 50%, var(--border));

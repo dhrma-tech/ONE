@@ -2,11 +2,65 @@
 import type { SVGProps } from "react";
 
 export type IconName =
-  | "home" | "career" | "mind" | "body" | "persona" | "settings" | "search" | "arrow" | "arrowLeft" | "check" | "plus"
-  | "x" | "play" | "stop" | "pause" | "music" | "sun" | "moon" | "chevron" | "chevronDown" | "star" | "flame" | "clock"
-  | "calendar" | "trash" | "edit" | "up" | "down" | "link" | "external" | "lock" | "mic" | "camera" | "note" | "book"
-  | "grid" | "chart" | "trophy" | "focus" | "drop" | "scale" | "bolt" | "chess" | "inbox" | "list" | "copy" | "refresh"
-  | "download" | "upload" | "eye" | "menu" | "dots" | "send" | "user" | "code" | "news" | "flag" | "heart" | "leaf";
+  | "home"
+  | "career"
+  | "mind"
+  | "body"
+  | "persona"
+  | "settings"
+  | "search"
+  | "arrow"
+  | "arrowLeft"
+  | "check"
+  | "plus"
+  | "x"
+  | "play"
+  | "stop"
+  | "pause"
+  | "music"
+  | "sun"
+  | "moon"
+  | "chevron"
+  | "chevronDown"
+  | "star"
+  | "flame"
+  | "clock"
+  | "calendar"
+  | "trash"
+  | "edit"
+  | "up"
+  | "down"
+  | "link"
+  | "external"
+  | "lock"
+  | "mic"
+  | "camera"
+  | "note"
+  | "book"
+  | "grid"
+  | "chart"
+  | "trophy"
+  | "focus"
+  | "drop"
+  | "scale"
+  | "bolt"
+  | "chess"
+  | "inbox"
+  | "list"
+  | "copy"
+  | "refresh"
+  | "download"
+  | "upload"
+  | "eye"
+  | "menu"
+  | "dots"
+  | "send"
+  | "user"
+  | "code"
+  | "news"
+  | "flag"
+  | "heart"
+  | "leaf";
 
 const P: Record<IconName, string> = {
   home: "M4 11 12 4l8 7M6 9.5V20h4.5v-5h3v5H18V9.5",
@@ -14,7 +68,8 @@ const P: Record<IconName, string> = {
   mind: "M9 4.5a3.5 3.5 0 0 0-3.4 4.3A3.5 3.5 0 0 0 6 15.5 3.5 3.5 0 0 0 12 18V5.6A3.4 3.4 0 0 0 9 4.5ZM15 4.5a3.5 3.5 0 0 1 3.4 4.3 3.5 3.5 0 0 1-.4 6.7A3.5 3.5 0 0 1 12 18",
   body: "M3 10v4M6 8v8M6 12h12M18 8v8M21 10v4",
   persona: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6",
-  settings: "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
+  settings:
+    "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1",
   search: "M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM15.5 15.5 20 20",
   arrow: "M4 12h15M14 7l5 5-5 5",
   arrowLeft: "M20 12H5M10 7l-5 5 5 5",
@@ -30,7 +85,8 @@ const P: Record<IconName, string> = {
   chevron: "M9 6l6 6-6 6",
   chevronDown: "M6 9l6 6 6-6",
   star: "M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z",
-  flame: "M12 21c-3.9 0-7-2.8-7-6.6 0-3 2-5 3.5-6.6.3 1.6 1.2 2.6 2.4 3C10 7.5 12 5 14 3c.3 3 2.5 4.3 3.7 6.4.8 1.3 1.3 2.8 1.3 4.6 0 4-3.1 7-7 7Z",
+  flame:
+    "M12 21c-3.9 0-7-2.8-7-6.6 0-3 2-5 3.5-6.6.3 1.6 1.2 2.6 2.4 3C10 7.5 12 5 14 3c.3 3 2.5 4.3 3.7 6.4.8 1.3 1.3 2.8 1.3 4.6 0 4-3.1 7-7 7Z",
   clock: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17ZM12 7.5V12l3 2",
   calendar: "M4 6h16v14H4zM4 10h16M8 3.5V7M16 3.5V7",
   trash: "M5 7h14M9 7V4.5h6V7M7 7l1 13h8l1-13",

@@ -178,7 +178,11 @@ export function ContributionGrid({
           if (el && el.scrollLeft === 0 && el.scrollWidth > el.clientWidth) el.scrollLeft = el.scrollWidth;
         }}
       >
-        <div className="cg-months" style={{ position: "relative", height: 12, width: weeks * (cell + gap) }} aria-hidden>
+        <div
+          className="cg-months"
+          style={{ position: "relative", height: 12, width: weeks * (cell + gap) }}
+          aria-hidden
+        >
           {months.map((m) => (
             <span key={m.col} style={{ position: "absolute", left: m.col * (cell + gap) }}>
               {m.name}
@@ -278,7 +282,9 @@ export function TrendChart({
   const y = (v: number) => pad.t + (1 - (v - min) / (max - min)) * (H - pad.t - pad.b);
   const ticks = [min, (min + max) / 2, max];
   const defined = points.map((p, i) => ({ ...p, i })).filter((p) => p.value !== null);
-  const path = defined.map((p, k) => `${k ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.value as number).toFixed(1)}`).join(" ");
+  const path = defined
+    .map((p, k) => `${k ? "L" : "M"}${x(p.i).toFixed(1)},${y(p.value as number).toFixed(1)}`)
+    .join(" ");
   const area = defined.length
     ? `${path} L${x(defined[defined.length - 1].i)},${y(min)} L${x(defined[0].i)},${y(min)} Z`
     : "";
@@ -296,13 +302,25 @@ export function TrendChart({
             </text>
           </g>
         ))}
-        {band ? <rect className="band" x={pad.l} width={W - pad.l - pad.r} y={y(band[1])} height={Math.max(0, y(band[0]) - y(band[1]))} /> : null}
-        {typeof target === "number" ? <line className="target" x1={pad.l} x2={W - pad.r} y1={y(target)} y2={y(target)} /> : null}
+        {band ? (
+          <rect
+            className="band"
+            x={pad.l}
+            width={W - pad.l - pad.r}
+            y={y(band[1])}
+            height={Math.max(0, y(band[0]) - y(band[1]))}
+          />
+        ) : null}
+        {typeof target === "number" ? (
+          <line className="target" x1={pad.l} x2={W - pad.r} y1={y(target)} y2={y(target)} />
+        ) : null}
         {kind === "line" ? (
           <>
             {area ? <path className="area" d={area} /> : null}
             {path ? <path className="line" d={path} /> : null}
-            {defined.length <= 20 ? defined.map((p) => <circle key={p.i} className="dot" cx={x(p.i)} cy={y(p.value as number)} r={3} />) : null}
+            {defined.length <= 20
+              ? defined.map((p) => <circle key={p.i} className="dot" cx={x(p.i)} cy={y(p.value as number)} r={3} />)
+              : null}
           </>
         ) : (
           defined.map((p) => (

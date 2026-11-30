@@ -20,7 +20,9 @@ function useFocusReturn(open: boolean, ref: React.RefObject<HTMLElement>) {
     if (!open) return;
     const prev = document.activeElement as HTMLElement | null;
     const el = ref.current;
-    const first = el?.querySelector<HTMLElement>("input, textarea, select, button:not([data-close]), [href], [tabindex]");
+    const first = el?.querySelector<HTMLElement>(
+      "input, textarea, select, button:not([data-close]), [href], [tabindex]",
+    );
     (first ?? el)?.focus();
     return () => prev?.focus?.();
   }, [open, ref]);
@@ -45,7 +47,14 @@ export function Modal({
   if (!open) return null;
   return createPortal(
     <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} className={`modal${wide ? " wide" : ""}`} role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1}>
+      <div
+        ref={ref}
+        className={`modal${wide ? " wide" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === "string" ? title : undefined}
+        tabIndex={-1}
+      >
         <div className="modal-head">
           <h3>{title}</h3>
           <IconButton icon="x" label="Close" onClick={onClose} data-close />
@@ -57,14 +66,31 @@ export function Modal({
   );
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+export function Sheet({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEscape(onClose, open);
   useFocusReturn(open, ref);
   if (!open) return null;
   return createPortal(
     <div className="overlay sheet-wrap" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={ref} className="sheet" role="dialog" aria-modal="true" aria-label={typeof title === "string" ? title : undefined} tabIndex={-1}>
+      <div
+        ref={ref}
+        className="sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={typeof title === "string" ? title : undefined}
+        tabIndex={-1}
+      >
         <div className="modal-head">
           <h3>{title}</h3>
           <IconButton icon="x" label="Close" onClick={onClose} data-close />
@@ -97,11 +123,28 @@ export function RouteTabs({ base, tabs, label }: { base: string; tabs: TabDef[];
 }
 
 /** In-page tabs controlled by state. */
-export function Tabs({ tabs, value, onChange, label }: { tabs: TabDef[]; value: string; onChange: (id: string) => void; label: string }) {
+export function Tabs({
+  tabs,
+  value,
+  onChange,
+  label,
+}: {
+  tabs: TabDef[];
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+}) {
   return (
     <div className="tabs" role="tablist" aria-label={label}>
       {tabs.map((t) => (
-        <button key={t.id} type="button" role="tab" className="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}>
+        <button
+          key={t.id}
+          type="button"
+          role="tab"
+          className="tab"
+          aria-selected={value === t.id}
+          onClick={() => onChange(t.id)}
+        >
           {t.label}
         </button>
       ))}
@@ -110,7 +153,17 @@ export function Tabs({ tabs, value, onChange, label }: { tabs: TabDef[]; value: 
 }
 
 /** Segmented control, e.g. week / month / year. */
-export function Seg<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({
+  options,
+  value,
+  onChange,
+  label,
+}: {
+  options: { value: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map((o) => (
@@ -123,8 +176,23 @@ export function Seg<T extends string>({ options, value, onChange, label }: { opt
 }
 
 /** Prev / next pager. Lists in ONE always end. */
-export function Pager({ page, pages, onPage, total }: { page: number; pages: number; onPage: (p: number) => void; total?: number }) {
-  if (pages <= 1) return total !== undefined ? <p className="micro" style={{ paddingTop: 8 }}>{total} total · end of list</p> : null;
+export function Pager({
+  page,
+  pages,
+  onPage,
+  total,
+}: {
+  page: number;
+  pages: number;
+  onPage: (p: number) => void;
+  total?: number;
+}) {
+  if (pages <= 1)
+    return total !== undefined ? (
+      <p className="micro" style={{ paddingTop: 8 }}>
+        {total} total · end of list
+      </p>
+    ) : null;
   return (
     <div className="pager">
       <button type="button" className="btn sm" disabled={page <= 0} onClick={() => onPage(page - 1)}>

@@ -18,8 +18,10 @@ export function boot(): Promise<void> {
       void import("@/services/calendarPush").then((m) => m.pushCalendarDaily()).catch(() => undefined);
       void import("@/services/settings").then(async (m) => {
         const s = await m.getSettings();
-        if (s?.font_scale && s.font_scale !== 1) document.documentElement.style.setProperty("--font-scale", String(s.font_scale));
-        for (const [k, v] of Object.entries((s?.accents ?? {}) as Record<string, string>)) document.documentElement.style.setProperty(`--accent-${k}`, v);
+        if (s?.font_scale && s.font_scale !== 1)
+          document.documentElement.style.setProperty("--font-scale", String(s.font_scale));
+        for (const [k, v] of Object.entries((s?.accents ?? {}) as Record<string, string>))
+          document.documentElement.style.setProperty(`--accent-${k}`, v);
       });
     }, 1500);
   })();

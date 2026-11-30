@@ -22,8 +22,16 @@ export function useExamFocus() {
     const todayUnits = ((block?.targets as string[] | undefined) ?? [])
       .map((id) => unitMap.get(id))
       .filter((u): u is NonNullable<typeof u> => !!u && u.status !== "cracked")
-      .map((u) => ({ id: u.id, label: `${sub.get(u.subject_id)?.name ?? "Subject"} · U${u.number}${u.title ? ` ${u.title}` : ""}` }));
-    return { next: upcoming[0] ? { ...upcoming[0], subject: sub.get(upcoming[0].subject_id)?.name ?? "Exam" } : null, upcoming: upcoming.length, todayUnits, block };
+      .map((u) => ({
+        id: u.id,
+        label: `${sub.get(u.subject_id)?.name ?? "Subject"} · U${u.number}${u.title ? ` ${u.title}` : ""}`,
+      }));
+    return {
+      next: upcoming[0] ? { ...upcoming[0], subject: sub.get(upcoming[0].subject_id)?.name ?? "Exam" } : null,
+      upcoming: upcoming.length,
+      todayUnits,
+      block,
+    };
   }, []);
 }
 
@@ -31,11 +39,23 @@ export function ExamBanner() {
   const x = useExamFocus();
   if (!x) return null;
   return (
-    <Card className="span-12 exam-banner" edge eyebrow="Exam mode" title={x.next ? `${x.next.subject} in ${daysBetween(today(), x.next.date)} days` : "Exam mode is on"} right={<Link to="/career/college" className="pill">College →</Link>}>
+    <Card
+      className="span-12 exam-banner"
+      edge
+      eyebrow="Exam mode"
+      title={x.next ? `${x.next.subject} in ${daysBetween(today(), x.next.date)} days` : "Exam mode is on"}
+      right={
+        <Link to="/career/college" className="pill">
+          College →
+        </Link>
+      }
+    >
       <div className="row wrap" data-section="career">
         {x.next ? (
           <span className="small">
-            {pretty(x.next.date)} · <Countdown to={new Date(`${x.next.date}T${x.next.start_time ?? "10:00"}:00+05:30`)} /> · {x.upcoming} papers left
+            {pretty(x.next.date)} ·{" "}
+            <Countdown to={new Date(`${x.next.date}T${x.next.start_time ?? "10:00"}:00+05:30`)} /> · {x.upcoming} papers
+            left
           </span>
         ) : (
           <span className="small muted">Add exam dates in College to get a countdown.</span>
@@ -43,7 +63,15 @@ export function ExamBanner() {
       </div>
       <div className="row wrap" style={{ marginTop: 10 }}>
         <span className="micro">Today's units</span>
-        {x.todayUnits.length ? x.todayUnits.map((u) => <Chip key={u.id} on>{u.label}</Chip>) : <span className="xs muted">No milestone block covers today.</span>}
+        {x.todayUnits.length ? (
+          x.todayUnits.map((u) => (
+            <Chip key={u.id} on>
+              {u.label}
+            </Chip>
+          ))
+        ) : (
+          <span className="xs muted">No milestone block covers today.</span>
+        )}
       </div>
     </Card>
   );

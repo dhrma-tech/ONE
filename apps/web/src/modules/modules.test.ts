@@ -14,8 +14,17 @@ describe("command parser", () => {
     expect(parseCommand("log weight 52.4")).toEqual({ kind: "weight", kg: 52.4 });
     expect(parseCommand("start focus 25")).toEqual({ kind: "focus", minutes: 25 });
     expect(parseCommand("focus")).toEqual({ kind: "focus", minutes: 25 });
-    expect(parseCommand("add task Read PY4E ch.8 #mind")).toEqual({ kind: "task", title: "Read PY4E ch.8", section: "mind", oneThing: false });
-    expect(parseCommand("one thing Ship the parser")).toMatchObject({ kind: "task", oneThing: true, section: "career" });
+    expect(parseCommand("add task Read PY4E ch.8 #mind")).toEqual({
+      kind: "task",
+      title: "Read PY4E ch.8",
+      section: "mind",
+      oneThing: false,
+    });
+    expect(parseCommand("one thing Ship the parser")).toMatchObject({
+      kind: "task",
+      oneThing: true,
+      section: "career",
+    });
     expect(parseCommand("protein 30g")).toEqual({ kind: "protein", grams: 30 });
     expect(parseCommand("meditate 10 min")).toEqual({ kind: "meditate", minutes: 10 });
     expect(parseCommand("hello there")).toBeNull();
@@ -44,15 +53,26 @@ describe("thumbnails", () => {
     expect(fmtDuration(3725)).toBe("1:02:05");
   });
   it("parses bulk lists and JSON", () => {
-    expect(parseBulk("https://youtu.be/dQw4w9WgXcQ\ndQw4w9WgXcQ\nnope").map((x) => x.youtube_id)).toEqual(["dQw4w9WgXcQ"]);
-    expect(parseBulk('[{"url":"https://youtu.be/dQw4w9WgXcQ","topic":"RAG","rating":4}]')).toEqual([{ youtube_id: "dQw4w9WgXcQ", title: undefined, topic: "RAG", rating: 4 }]);
+    expect(parseBulk("https://youtu.be/dQw4w9WgXcQ\ndQw4w9WgXcQ\nnope").map((x) => x.youtube_id)).toEqual([
+      "dQw4w9WgXcQ",
+    ]);
+    expect(parseBulk('[{"url":"https://youtu.be/dQw4w9WgXcQ","topic":"RAG","rating":4}]')).toEqual([
+      { youtube_id: "dQw4w9WgXcQ", title: undefined, topic: "RAG", rating: 4 },
+    ]);
   });
 });
 
 describe("next-up queue", () => {
-  const v = (id: string, p: Partial<QueueVideo>) => ({ id, title: id, priority: 2, rating: 0, duration_s: 600, pathOrder: 1e9, ...p }) as QueueVideo;
+  const v = (id: string, p: Partial<QueueVideo>) =>
+    ({ id, title: id, priority: 2, rating: 0, duration_s: 600, pathOrder: 1e9, ...p }) as QueueVideo;
   it("sorts by path order → priority → rating → shortest", () => {
-    const out = sortQueue([v("a", {}), v("b", { duration_s: 60 }), v("c", { rating: 5 }), v("d", { priority: 1 }), v("e", { pathOrder: 5 })]);
+    const out = sortQueue([
+      v("a", {}),
+      v("b", { duration_s: 60 }),
+      v("c", { rating: 5 }),
+      v("d", { priority: 1 }),
+      v("e", { pathOrder: 5 }),
+    ]);
     expect(out.map((x) => x.id)).toEqual(["e", "d", "c", "b", "a"]);
   });
   it("counts ≥ 90% as watched", () => {
@@ -64,8 +84,12 @@ describe("next-up queue", () => {
 
 describe("music + analytics helpers", () => {
   it("converts Apple Music links to embed URLs", () => {
-    expect(appleMusicEmbed("https://music.apple.com/in/playlist/focus/pl.u-abc123")).toBe("https://embed.music.apple.com/in/playlist/focus/pl.u-abc123");
-    expect(appleMusicEmbed("https://music.apple.com/in/album/x/123?i=456")).toBe("https://embed.music.apple.com/in/album/x/123?i=456");
+    expect(appleMusicEmbed("https://music.apple.com/in/playlist/focus/pl.u-abc123")).toBe(
+      "https://embed.music.apple.com/in/playlist/focus/pl.u-abc123",
+    );
+    expect(appleMusicEmbed("https://music.apple.com/in/album/x/123?i=456")).toBe(
+      "https://embed.music.apple.com/in/album/x/123?i=456",
+    );
     expect(appleMusicEmbed("https://open.spotify.com/x")).toBeNull();
   });
   it("buckets by week and finds the worst lagging metric", () => {

@@ -21,10 +21,38 @@ function LeetCodeCard() {
   }, [user]);
   const stale = snap && snap.date !== today();
   return (
-    <Card className="span-5" eyebrow="Unofficial API · tracked, not worshipped" title="LeetCode" right={<>{stale || st?.status === "stale" ? <Chip tone="warn" dot>stale</Chip> : null}{user ? <IconButton icon="refresh" label="Refresh" onClick={() => void refreshLeetcode().then((ok) => toast[ok ? "ok" : "err"](ok ? "Updated." : "LeetCode didn't answer. Showing the last snapshot."))} /> : null}</>}>
+    <Card
+      className="span-5"
+      eyebrow="Unofficial API · tracked, not worshipped"
+      title="LeetCode"
+      right={
+        <>
+          {stale || st?.status === "stale" ? (
+            <Chip tone="warn" dot>
+              stale
+            </Chip>
+          ) : null}
+          {user ? (
+            <IconButton
+              icon="refresh"
+              label="Refresh"
+              onClick={() =>
+                void refreshLeetcode().then((ok) =>
+                  toast[ok ? "ok" : "err"](ok ? "Updated." : "LeetCode didn't answer. Showing the last snapshot."),
+                )
+              }
+            />
+          ) : null}
+        </>
+      }
+    >
       {!user ? (
         <Empty glyph="#">
-          Set your LeetCode username in <Link to="/settings/profile" className="accent">Settings</Link>.
+          Set your LeetCode username in{" "}
+          <Link to="/settings/profile" className="accent">
+            Settings
+          </Link>
+          .
         </Empty>
       ) : (
         <>
@@ -35,7 +63,10 @@ function LeetCodeCard() {
             <StatCard label="Total" value={snap?.total ?? null} />
           </div>
           <p className="xs muted" style={{ marginTop: 10 }}>
-            {snap ? `Ranking ${snap.ranking?.toLocaleString() ?? "—"} · as of ${pretty(snap.date)}` : "No snapshot yet."} It's one input, not the goal.
+            {snap
+              ? `Ranking ${snap.ranking?.toLocaleString() ?? "—"} · as of ${pretty(snap.date)}`
+              : "No snapshot yet."}{" "}
+            It's one input, not the goal.
           </p>
         </>
       )}
@@ -44,8 +75,23 @@ function LeetCodeCard() {
 }
 
 function ProblemLog() {
-  const rows = useLiveQuery(async () => (await db.t("problem_log").toArray()).filter((r) => !r.deleted_at).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.created_at < b.created_at ? 1 : -1)), []);
-  const [f, setF] = useState({ platform: "Exercism", title: "", url: "", difficulty: "easy", minutes: "", stuck_min: "", solved: true, notes: "" });
+  const rows = useLiveQuery(
+    async () =>
+      (await db.t("problem_log").toArray())
+        .filter((r) => !r.deleted_at)
+        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.created_at < b.created_at ? 1 : -1)),
+    [],
+  );
+  const [f, setF] = useState({
+    platform: "Exercism",
+    title: "",
+    url: "",
+    difficulty: "easy",
+    minutes: "",
+    stuck_min: "",
+    solved: true,
+    notes: "",
+  });
   const [page, setPage] = useState(0);
   const { slice, pages } = paginate(rows ?? [], page, 15);
   return (
@@ -55,25 +101,61 @@ function ProblemLog() {
         onSubmit={async (e) => {
           e.preventDefault();
           if (!f.title.trim()) return;
-          const row = await repo.insert("problem_log", { date: today(), platform: f.platform, title: f.title.trim(), url: f.url || null, difficulty: f.difficulty, minutes: Number(f.minutes) || null, stuck_min: Number(f.stuck_min) || null, solved: f.solved, notes: f.notes || null });
+          const row = await repo.insert("problem_log", {
+            date: today(),
+            platform: f.platform,
+            title: f.title.trim(),
+            url: f.url || null,
+            difficulty: f.difficulty,
+            minutes: Number(f.minutes) || null,
+            stuck_min: Number(f.stuck_min) || null,
+            solved: f.solved,
+            notes: f.notes || null,
+          });
           await award(f.solved ? "problem_solved" : "problem_logged", "career", "problem_log", row.id, { quiet: true });
           toast.ok(f.solved ? "Solved. Logged." : "Logged. Unsolved is still data.");
           setF({ ...f, title: "", url: "", minutes: "", stuck_min: "", notes: "" });
         }}
       >
-        <Select label="Platform" value={f.platform} onChange={(e) => setF({ ...f, platform: e.target.value })} options={PLATFORMS.map((p) => ({ value: p, label: p }))} />
+        <Select
+          label="Platform"
+          value={f.platform}
+          onChange={(e) => setF({ ...f, platform: e.target.value })}
+          options={PLATFORMS.map((p) => ({ value: p, label: p }))}
+        />
         <Input label="Problem" required value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
         <Input label="URL" type="url" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} />
-        <Select label="Difficulty" value={f.difficulty} onChange={(e) => setF({ ...f, difficulty: e.target.value })} options={["easy", "medium", "hard"].map((d) => ({ value: d, label: d }))} />
-        <Input label="Minutes" inputMode="numeric" value={f.minutes} onChange={(e) => setF({ ...f, minutes: e.target.value })} />
-        <Input label="Stuck min" inputMode="numeric" value={f.stuck_min} onChange={(e) => setF({ ...f, stuck_min: e.target.value })} />
+        <Select
+          label="Difficulty"
+          value={f.difficulty}
+          onChange={(e) => setF({ ...f, difficulty: e.target.value })}
+          options={["easy", "medium", "hard"].map((d) => ({ value: d, label: d }))}
+        />
+        <Input
+          label="Minutes"
+          inputMode="numeric"
+          value={f.minutes}
+          onChange={(e) => setF({ ...f, minutes: e.target.value })}
+        />
+        <Input
+          label="Stuck min"
+          inputMode="numeric"
+          value={f.stuck_min}
+          onChange={(e) => setF({ ...f, stuck_min: e.target.value })}
+        />
         <Input label="Notes" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} />
         <div className="field">
           <span className="label">Solved?</span>
-          <Switch checked={f.solved} onChange={(v) => setF({ ...f, solved: v })} label={f.solved ? "Solved" : "Not yet"} />
+          <Switch
+            checked={f.solved}
+            onChange={(v) => setF({ ...f, solved: v })}
+            label={f.solved ? "Solved" : "Not yet"}
+          />
         </div>
         <div className="field" style={{ justifyContent: "flex-end" }}>
-          <Button type="submit" variant="accent" icon="plus">Log problem</Button>
+          <Button type="submit" variant="accent" icon="plus">
+            Log problem
+          </Button>
         </div>
       </form>
       <div className="table-wrap" style={{ marginTop: 16 }}>
@@ -96,12 +178,27 @@ function ProblemLog() {
                 <tr key={r.id}>
                   <td className="mono xs">{r.date}</td>
                   <td className="xs">{r.platform}</td>
-                  <td>{r.url ? <a href={r.url} target="_blank" rel="noreferrer" className="accent">{r.title}</a> : r.title}</td>
+                  <td>
+                    {r.url ? (
+                      <a href={r.url} target="_blank" rel="noreferrer" className="accent">
+                        {r.title}
+                      </a>
+                    ) : (
+                      r.title
+                    )}
+                  </td>
                   <td className="xs">{r.difficulty}</td>
                   <td className="mono xs">{r.minutes ?? "—"}</td>
                   <td className="mono xs">{r.stuck_min ?? "—"}</td>
                   <td>{r.solved ? <Chip tone="ok">yes</Chip> : <Chip>no</Chip>}</td>
-                  <td><IconButton icon="trash" size="sm" label="Delete" onClick={() => void repo.remove("problem_log", r.id)} /></td>
+                  <td>
+                    <IconButton
+                      icon="trash"
+                      size="sm"
+                      label="Delete"
+                      onClick={() => void repo.remove("problem_log", r.id)}
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>

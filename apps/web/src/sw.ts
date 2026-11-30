@@ -28,12 +28,31 @@ registerRoute(
 );
 
 // Our own API: read-only GETs can be served stale while refreshing. OAuth, cron and writes always hit the network.
-registerRoute(({ url, request }) => url.origin === location.origin && url.pathname.startsWith("/api/") && request.method === "GET" && !/^\/api\/(google\/callback|cron|public-stats)/.test(url.pathname), new StaleWhileRevalidate({ cacheName: "one-api", plugins: [new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 7 * 86400 })] }));
+registerRoute(
+  ({ url, request }) =>
+    url.origin === location.origin &&
+    url.pathname.startsWith("/api/") &&
+    request.method === "GET" &&
+    !/^\/api\/(google\/callback|cron|public-stats)/.test(url.pathname),
+  new StaleWhileRevalidate({
+    cacheName: "one-api",
+    plugins: [new ExpirationPlugin({ maxEntries: 80, maxAgeSeconds: 7 * 86400 })],
+  }),
+);
 registerRoute(({ url }) => url.origin === location.origin && url.pathname.startsWith("/api/"), new NetworkOnly());
 
 // In-video frame thumbnails and candidate packs.
-registerRoute(({ url }) => url.hostname === "i.ytimg.com", new CacheFirst({ cacheName: "one-thumbs", plugins: [new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 30 * 86400 })] }));
-registerRoute(({ url }) => url.origin === location.origin && url.pathname.startsWith("/packs/"), new CacheFirst({ cacheName: "one-packs", plugins: [new ExpirationPlugin({ maxEntries: 10 })] }));
+registerRoute(
+  ({ url }) => url.hostname === "i.ytimg.com",
+  new CacheFirst({
+    cacheName: "one-thumbs",
+    plugins: [new ExpirationPlugin({ maxEntries: 300, maxAgeSeconds: 30 * 86400 })],
+  }),
+);
+registerRoute(
+  ({ url }) => url.origin === location.origin && url.pathname.startsWith("/packs/"),
+  new CacheFirst({ cacheName: "one-packs", plugins: [new ExpirationPlugin({ maxEntries: 10 })] }),
+);
 
 self.addEventListener("message", (e) => {
   if ((e.data as { type?: string })?.type === "SKIP_WAITING") void self.skipWaiting();

@@ -10,11 +10,24 @@ beforeEach(async () => {
 });
 
 describe("nightly review", () => {
-  const facts = { ...emptyFacts("2026-11-30", DEFAULT_TARGETS), block1_min: 95, diet_logged: true, calories: 2400, protein_g: 92, water_ml: 2500 };
+  const facts = {
+    ...emptyFacts("2026-11-30", DEFAULT_TARGETS),
+    block1_min: 95,
+    diet_logged: true,
+    calories: 2400,
+    protein_g: 92,
+    water_ml: 2500,
+  };
 
   it("auto-fills from the day's logs and lets saved values win", () => {
     const a = autoFill(facts);
-    expect(a).toMatchObject({ gym_status: "missed", python_block1_min: 95, calories: 2400, protein_g: 92, water_ml: 2500 });
+    expect(a).toMatchObject({
+      gym_status: "missed",
+      python_block1_min: 95,
+      calories: 2400,
+      protein_g: 92,
+      water_ml: 2500,
+    });
     expect(mergeReview({ calories: 2600, protein_g: null }, a)).toMatchObject({ calories: 2600, protein_g: 92 });
   });
 
@@ -29,7 +42,12 @@ describe("nightly review", () => {
     fireEvent.click(screen.getByRole("button", { name: /submit review/i }));
     await waitFor(() => expect(onSubmitted).toHaveBeenCalled());
     const row = (await db.t("daily_reviews").toArray())[0];
-    expect(row).toMatchObject({ date: "2026-11-30", journal_good: "Shipped the parser", tomorrow_one_thing: "Write tests", python_block1_min: 100 });
+    expect(row).toMatchObject({
+      date: "2026-11-30",
+      journal_good: "Shipped the parser",
+      tomorrow_one_thing: "Write tests",
+      python_block1_min: 100,
+    });
     expect(row.submitted_at).toBeTruthy();
     const xp = await db.t("xp_events").toArray();
     expect(xp.some((e) => e.kind === "review_submitted" && e.points === 30)).toBe(true);

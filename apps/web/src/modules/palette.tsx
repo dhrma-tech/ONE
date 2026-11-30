@@ -126,7 +126,14 @@ export function CommandPalette() {
       .slice(0, 8);
     for (const r of routes) out.push({ id: r.path, label: r.label, kind: "go", run: () => go(r.path) });
     if (!q)
-      for (const ex of ["log water 500", "start focus 25", "log weight 52.4", "add task Read PY4E ch.8 #career", "meditate 10", "protein 30"])
+      for (const ex of [
+        "log water 500",
+        "start focus 25",
+        "log weight 52.4",
+        "add task Read PY4E ch.8 #career",
+        "meditate 10",
+        "protein 30",
+      ])
         out.push({ id: ex, label: ex, kind: "try", run: () => setQ(ex) });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- go is stable enough
@@ -176,7 +183,18 @@ export function CommandPalette() {
         </div>
         <ul className="palette-list" id="palette-list" role="listbox">
           {items.map((it, i) => (
-            <li key={it.id} id={`pal-${i}`} role="option" aria-selected={i === sel} className="palette-item" onMouseEnter={() => setSel(i)} onMouseDown={(e) => { e.preventDefault(); void pick(it); }}>
+            <li
+              key={it.id}
+              id={`pal-${i}`}
+              role="option"
+              aria-selected={i === sel}
+              className="palette-item"
+              onMouseEnter={() => setSel(i)}
+              onMouseDown={(e) => {
+                e.preventDefault();
+                void pick(it);
+              }}
+            >
               <Icon name={it.kind === "action" ? "bolt" : it.kind === "go" ? "arrow" : "chevron"} size={14} />
               {it.label}
               <span className="kind micro">{it.kind}</span>
@@ -210,12 +228,17 @@ export function HelpSheet() {
       <ul className="list">
         {rows.map(([k, v]) => (
           <li key={k}>
-            <span className="mono small" style={{ width: 220, flex: "none" }}>{k}</span>
+            <span className="mono small" style={{ width: 220, flex: "none" }}>
+              {k}
+            </span>
             <span className="small">{v}</span>
           </li>
         ))}
       </ul>
-      <p className="xs muted" style={{ marginTop: 12 }}>Palette actions: log water 500 · log weight 52.4 · start focus 50 · add task … #mind · protein 30 · kcal 600 · meditate 10 · english 15 · note … · review · theme</p>
+      <p className="xs muted" style={{ marginTop: 12 }}>
+        Palette actions: log water 500 · log weight 52.4 · start focus 50 · add task … #mind · protein 30 · kcal 600 ·
+        meditate 10 · english 15 · note … · review · theme
+      </p>
     </Sheet>
   );
 }

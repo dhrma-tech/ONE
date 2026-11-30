@@ -12,14 +12,46 @@ const C = { career: V("accent-career"), mind: V("accent-mind"), body: V("accent-
 
 type S = CSSProperties & Record<`--${string}`, string | number>;
 
-function R({ x, y, w, h, f, o, cls, s }: { x: number; y: number; w: number; h: number; f: string; o?: number; cls?: string; s?: S }) {
-  return <rect x={x} y={y} width={w} height={h} fill={f} opacity={o} className={cls} style={s} shapeRendering="crispEdges" />;
+function R({
+  x,
+  y,
+  w,
+  h,
+  f,
+  o,
+  cls,
+  s,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  f: string;
+  o?: number;
+  cls?: string;
+  s?: S;
+}) {
+  return (
+    <rect x={x} y={y} width={w} height={h} fill={f} opacity={o} className={cls} style={s} shapeRendering="crispEdges" />
+  );
 }
 
 /** Deterministic star field. */
-function Stars({ n = 28, seed = 7, maxY = 120, x0 = 0, x1 = 800 }: { n?: number; seed?: number; maxY?: number; x0?: number; x1?: number }) {
+function Stars({
+  n = 28,
+  seed = 7,
+  maxY = 120,
+  x0 = 0,
+  x1 = 800,
+}: {
+  n?: number;
+  seed?: number;
+  maxY?: number;
+  x0?: number;
+  x1?: number;
+}) {
   let s = seed;
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   return (
     <g>
       {Array.from({ length: n }, (_, i) => {
@@ -61,7 +93,19 @@ function Floor({ y = 200 }: { y?: number }) {
   );
 }
 
-function Window({ x, y, w = 128, h = 96, children }: { x: number; y: number; w?: number; h?: number; children?: ReactNode }) {
+function Window({
+  x,
+  y,
+  w = 128,
+  h = 96,
+  children,
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  children?: ReactNode;
+}) {
   return (
     <g>
       <R x={x - 4} y={y - 4} w={w + 8} h={h + 8} f={INK} o={0.22} />
@@ -83,7 +127,21 @@ function Moon({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Monitor({ x, y, w = 152, h = 96, accent, children }: { x: number; y: number; w?: number; h?: number; accent: string; children?: ReactNode }) {
+function Monitor({
+  x,
+  y,
+  w = 152,
+  h = 96,
+  accent,
+  children,
+}: {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  accent: string;
+  children?: ReactNode;
+}) {
   return (
     <g>
       <R x={x - 6} y={y - 6} w={w + 12} h={h + 12} f={INK} o={0.85} />
@@ -98,7 +156,19 @@ function Monitor({ x, y, w = 152, h = 96, accent, children }: { x: number; y: nu
   );
 }
 
-function CodeLines({ x, y, accent, rows = 14, clipId }: { x: number; y: number; accent: string; rows?: number; clipId: string }) {
+function CodeLines({
+  x,
+  y,
+  accent,
+  rows = 14,
+  clipId,
+}: {
+  x: number;
+  y: number;
+  accent: string;
+  rows?: number;
+  clipId: string;
+}) {
   const widths = [72, 48, 96, 64, 28, 88, 56, 40, 104, 60, 32, 80, 52, 92, 44, 70];
   return (
     <g clipPath={`url(#${clipId})`}>
@@ -108,7 +178,14 @@ function CodeLines({ x, y, accent, rows = 14, clipId }: { x: number; y: number; 
           const indent = (i % 4 === 1 || i % 4 === 2 ? 12 : 0) + (i % 7 === 3 ? 12 : 0);
           return (
             <g key={i}>
-              <R x={x + indent} y={y + i * 12} w={Math.min(w, 120 - indent)} h={4} f={i % 5 === 0 ? accent : INK} o={i % 5 === 0 ? 0.9 : 0.45} />
+              <R
+                x={x + indent}
+                y={y + i * 12}
+                w={Math.min(w, 120 - indent)}
+                h={4}
+                f={i % 5 === 0 ? accent : INK}
+                o={i % 5 === 0 ? 0.9 : 0.45}
+              />
               {i % 3 === 0 ? <R x={x + indent + w * 0.6} y={y + i * 12} w={16} h={4} f={accent} o={0.6} /> : null}
             </g>
           );
@@ -122,7 +199,17 @@ function Mug({ x, y, accent }: { x: number; y: number; accent: string }) {
   return (
     <g>
       {[0, 1, 2].map((i) => (
-        <R key={i} x={x + 4 + i * 8} y={y - 22} w={3} h={14} f={INK} o={0.55} cls="anim-steam" s={{ "--dur": "3.2s", animationDelay: `${i * 0.9}s` }} />
+        <R
+          key={i}
+          x={x + 4 + i * 8}
+          y={y - 22}
+          w={3}
+          h={14}
+          f={INK}
+          o={0.55}
+          cls="anim-steam"
+          s={{ "--dur": "3.2s", animationDelay: `${i * 0.9}s` }}
+        />
       ))}
       <R x={x} y={y} w={28} h={24} f={accent} />
       <R x={x + 28} y={y + 6} w={8} h={4} f={accent} />
@@ -147,7 +234,11 @@ function Desk({ x, w, y = 176 }: { x: number; w: number; y?: number }) {
 function Lamp({ x, y }: { x: number; y: number }) {
   return (
     <g>
-      <polygon points={`${x - 30},${y + 70} ${x + 46},${y + 70} ${x + 16},${y + 14} ${x},${y + 14}`} fill={GLOW} opacity={0.08} />
+      <polygon
+        points={`${x - 30},${y + 70} ${x + 46},${y + 70} ${x + 16},${y + 14} ${x},${y + 14}`}
+        fill={GLOW}
+        opacity={0.08}
+      />
       <R x={x} y={y} w={16} h={14} f={INK} o={0.8} />
       <R x={x + 6} y={y + 14} w={4} h={56} f={INK} o={0.7} />
       <R x={x - 4} y={y + 68} w={24} h={4} f={INK} o={0.7} />
@@ -156,14 +247,36 @@ function Lamp({ x, y }: { x: number; y: number }) {
   );
 }
 
-function Chessboard({ x, y, size = 8, n = 8, accent }: { x: number; y: number; size?: number; n?: number; accent: string }) {
+function Chessboard({
+  x,
+  y,
+  size = 8,
+  n = 8,
+  accent,
+}: {
+  x: number;
+  y: number;
+  size?: number;
+  n?: number;
+  accent: string;
+}) {
   return (
     <g>
       <R x={x - 3} y={y - 3} w={n * size + 6} h={n * size + 6} f={INK} o={0.6} />
       {Array.from({ length: n * n }, (_, i) => {
         const r = Math.floor(i / n);
         const c = i % n;
-        return <R key={i} x={x + c * size} y={y + r * size} w={size} h={size} f={(r + c) % 2 ? accent : INK} o={(r + c) % 2 ? 0.55 : 0.12} />;
+        return (
+          <R
+            key={i}
+            x={x + c * size}
+            y={y + r * size}
+            w={size}
+            h={size}
+            f={(r + c) % 2 ? accent : INK}
+            o={(r + c) % 2 ? 0.55 : 0.12}
+          />
+        );
       })}
     </g>
   );
@@ -188,7 +301,9 @@ function Knight({ x, y, f }: { x: number; y: number; f: string }) {
   return (
     <g>
       {px.flatMap((row, r) =>
-        row.split("").map((ch, c) => (ch === "X" ? <R key={`${r}-${c}`} x={x + c * 2} y={y + r * 2} w={2} h={2} f={f} /> : null)),
+        row
+          .split("")
+          .map((ch, c) => (ch === "X" ? <R key={`${r}-${c}`} x={x + c * 2} y={y + r * 2} w={2} h={2} f={f} /> : null)),
       )}
     </g>
   );
@@ -238,10 +353,27 @@ function Clock({ cx, cy, r = 24, accent }: { cx: number; cy: number; r?: number;
       <circle cx={cx} cy={cy} r={r} fill={V("scene-sky")} />
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i / 12) * Math.PI * 2;
-        return <R key={i} x={cx + Math.sin(a) * (r - 5) - 1} y={cy - Math.cos(a) * (r - 5) - 1} w={2} h={2} f={INK} o={0.6} />;
+        return (
+          <R
+            key={i}
+            x={cx + Math.sin(a) * (r - 5) - 1}
+            y={cy - Math.cos(a) * (r - 5) - 1}
+            w={2}
+            h={2}
+            f={INK}
+            o={0.6}
+          />
+        );
       })}
       {/* 6:30: hour hand between 6 and 7, minute hand at 6 */}
-      <line x1={cx} y1={cy} x2={cx + Math.sin((6.5 / 12) * Math.PI * 2) * (r * 0.5)} y2={cy - Math.cos((6.5 / 12) * Math.PI * 2) * (r * 0.5)} stroke={INK} strokeWidth={3} />
+      <line
+        x1={cx}
+        y1={cy}
+        x2={cx + Math.sin((6.5 / 12) * Math.PI * 2) * (r * 0.5)}
+        y2={cy - Math.cos((6.5 / 12) * Math.PI * 2) * (r * 0.5)}
+        stroke={INK}
+        strokeWidth={3}
+      />
       <line x1={cx} y1={cy} x2={cx} y2={cy + r * 0.8} stroke={INK} strokeWidth={2} />
       <g className="anim-tick" style={{ "--dur": "60s", "--origin": `${cx}px ${cy}px` } as S}>
         <line x1={cx} y1={cy} x2={cx} y2={cy - r * 0.85} stroke={accent} strokeWidth={1.5} />
@@ -264,8 +396,24 @@ function gearPath(cx: number, cy: number, r: number, teeth: number, depth: numbe
 function Meditator({ x, y, accent }: { x: number; y: number; accent: string }) {
   return (
     <g>
-      <circle cx={x + 24} cy={y + 34} r={46} fill={accent} opacity={0.18} className="anim-breathe" style={{ "--dur": "8s" } as S} />
-      <circle cx={x + 24} cy={y + 34} r={30} fill={accent} opacity={0.14} className="anim-breathe" style={{ "--dur": "8s", animationDelay: "-2s" } as S} />
+      <circle
+        cx={x + 24}
+        cy={y + 34}
+        r={46}
+        fill={accent}
+        opacity={0.18}
+        className="anim-breathe"
+        style={{ "--dur": "8s" } as S}
+      />
+      <circle
+        cx={x + 24}
+        cy={y + 34}
+        r={30}
+        fill={accent}
+        opacity={0.14}
+        className="anim-breathe"
+        style={{ "--dur": "8s", animationDelay: "-2s" } as S}
+      />
       {/* head */}
       <R x={x + 16} y={y} w={16} h={16} f={INK} o={0.9} />
       {/* body */}
@@ -356,7 +504,17 @@ export function MindScene() {
       <Meditator x={560} y={128} accent={C.mind} />
       {/* incense smoke */}
       {[0, 1].map((i) => (
-        <R key={i} x={672 + i * 6} y={168} w={3} h={16} f={INK} o={0.4} cls="anim-steam" s={{ "--dur": "4s", animationDelay: `${i * 1.6}s` }} />
+        <R
+          key={i}
+          x={672 + i * 6}
+          y={168}
+          w={3}
+          h={16}
+          f={INK}
+          o={0.4}
+          cls="anim-steam"
+          s={{ "--dur": "4s", animationDelay: `${i * 1.6}s` }}
+        />
       ))}
       <R x={668} y={188} w={20} h={6} f={WOOD} />
     </Frame>
@@ -468,7 +626,10 @@ export function SettingsScene() {
         <circle cx={340} cy={120} r={22} fill={V("scene-sky")} />
         <circle cx={340} cy={120} r={8} fill={V("accent-settings")} />
       </g>
-      <g className="anim-tick" style={{ "--dur": "16s", "--origin": "462px 150px", animationDirection: "reverse" } as S}>
+      <g
+        className="anim-tick"
+        style={{ "--dur": "16s", "--origin": "462px 150px", animationDirection: "reverse" } as S}
+      >
         <path d={gearPath(462, 150, 40, 8, 10)} fill={INK} opacity={0.3} />
         <circle cx={462} cy={150} r={14} fill={V("scene-sky")} />
       </g>

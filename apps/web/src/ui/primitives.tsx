@@ -155,20 +155,21 @@ export function Field({
   );
 }
 
-export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: ReactNode }>(
-  function Input({ label, hint, className = "", id, ...rest }, ref) {
-    const auto = useId();
-    const fid = id ?? auto;
-    const el = <input ref={ref} id={fid} className={["input", className].join(" ")} {...rest} />;
-    return label ? (
-      <Field label={label} hint={hint} htmlFor={fid}>
-        {el}
-      </Field>
-    ) : (
-      el
-    );
-  },
-);
+export const Input = forwardRef<
+  HTMLInputElement,
+  InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: ReactNode }
+>(function Input({ label, hint, className = "", id, ...rest }, ref) {
+  const auto = useId();
+  const fid = id ?? auto;
+  const el = <input ref={ref} id={fid} className={["input", className].join(" ")} {...rest} />;
+  return label ? (
+    <Field label={label} hint={hint} htmlFor={fid}>
+      {el}
+    </Field>
+  ) : (
+    el
+  );
+});
 
 export function Textarea({
   label,
@@ -289,7 +290,15 @@ export function Stepper({
 }
 
 /** 1-5 rating. Read-only when no onChange. */
-export function Stars({ value, onChange, label = "Rating" }: { value: number; onChange?: (v: number) => void; label?: string }) {
+export function Stars({
+  value,
+  onChange,
+  label = "Rating",
+}: {
+  value: number;
+  onChange?: (v: number) => void;
+  label?: string;
+}) {
   return (
     <span className="stars" role={onChange ? "radiogroup" : "img"} aria-label={`${label}: ${value} of 5`}>
       {[1, 2, 3, 4, 5].map((n) =>

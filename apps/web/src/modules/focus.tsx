@@ -80,7 +80,15 @@ function useTick(on: boolean) {
 }
 
 /** Save a finished session: focus_sessions row + XP (+ block1_done when the day crosses the target). */
-export async function logFocus(p: { section: SectionId; kind: FocusKind; label: string; startedAt: number; minutes: number; phoneFree: boolean; block1Target: number }) {
+export async function logFocus(p: {
+  section: SectionId;
+  kind: FocusKind;
+  label: string;
+  startedAt: number;
+  minutes: number;
+  phoneFree: boolean;
+  block1Target: number;
+}) {
   if (p.minutes < 1) return;
   const date = isoDate(new Date(p.startedAt));
   const before = (await db.t("focus_sessions").where("date").equals(date).toArray()).filter((s) => !s.deleted_at);
@@ -94,11 +102,18 @@ export async function logFocus(p: { section: SectionId; kind: FocusKind; label: 
     minutes: p.minutes,
     phone_free: p.phoneFree,
   });
-  const xpToday = (await db.t("xp_events").where("date").equals(date).toArray()).filter((e) => e.kind === "focus_minutes" && !e.deleted_at).reduce((a, e) => a + e.points, 0);
-  await award("focus_minutes", p.section, "focus_sessions", row.id, { date, points: focusXp(p.minutes, xpToday), quiet: true });
+  const xpToday = (await db.t("xp_events").where("date").equals(date).toArray())
+    .filter((e) => e.kind === "focus_minutes" && !e.deleted_at)
+    .reduce((a, e) => a + e.points, 0);
+  await award("focus_minutes", p.section, "focus_sessions", row.id, {
+    date,
+    points: focusXp(p.minutes, xpToday),
+    quiet: true,
+  });
   if (p.kind === "block1") {
     const prev = before.filter((s) => s.kind === "block1").reduce((a, s) => a + s.minutes, 0);
-    if (prev < p.block1Target && prev + p.minutes >= p.block1Target) await award("block1_done", "career", "block1", date, { date });
+    if (prev < p.block1Target && prev + p.minutes >= p.block1Target)
+      await award("block1_done", "career", "block1", date, { date });
   }
 }
 
@@ -146,7 +161,11 @@ export function FocusStrip({ block1Target = 90, compact }: { block1Target?: numb
             value={s.kind}
             onChange={(e) => {
               const k = KINDS.find((x) => x.value === e.target.value)!;
-              focus.configure({ kind: k.value, section: k.section, label: k.label.split(" · ").join(" ").toLowerCase() });
+              focus.configure({
+                kind: k.value,
+                section: k.section,
+                label: k.label.split(" · ").join(" ").toLowerCase(),
+              });
             }}
             options={KINDS.map((k) => ({ value: k.value, label: k.label }))}
             style={{ width: "auto", minHeight: 28, paddingTop: 2, paddingBottom: 2 }}
@@ -175,7 +194,15 @@ export function FocusStrip({ block1Target = 90, compact }: { block1Target?: numb
                 const f = finish!;
                 setFinish(null);
                 focus.cancel();
-                await logFocus({ section: s.section, kind: s.kind, label: s.label, startedAt: s.startedAt, minutes: f.minutes, phoneFree, block1Target });
+                await logFocus({
+                  section: s.section,
+                  kind: s.kind,
+                  label: s.label,
+                  startedAt: s.startedAt,
+                  minutes: f.minutes,
+                  phoneFree,
+                  block1Target,
+                });
                 toast.ok("Logged.", s.kind === "block1" ? "Block 1 counted. The snake respects you." : undefined);
               }}
             >
@@ -205,4 +232,3 @@ export function FocusBar() {
     </div>
   );
 }
-

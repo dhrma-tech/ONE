@@ -56,7 +56,12 @@ export function FrameThumb({ v, size = "card" }: { v: VideoCardData; size?: "car
 
 export function VideoCard({ v, to }: { v: VideoCardData; to: string }) {
   return (
-    <Link to={to} className="card video-card" data-section={v.section} style={{ "--accent": `var(--accent-${v.section})` } as CSSProperties}>
+    <Link
+      to={to}
+      className="card video-card"
+      data-section={v.section}
+      style={{ "--accent": `var(--accent-${v.section})` } as CSSProperties}
+    >
       <FrameThumb v={v} />
       <div className="video-meta">
         <span className="title">{v.title}</span>

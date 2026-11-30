@@ -43,7 +43,8 @@ export function usePlayer(ref: RefObject<HTMLIFrameElement>, vid: string, o: Pla
     const f = ref.current;
     if (!f) return;
     let heard = false;
-    const hello = () => f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+    const hello = () =>
+      f.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
     const iv = setInterval(() => {
       if (!heard) hello();
     }, 400);

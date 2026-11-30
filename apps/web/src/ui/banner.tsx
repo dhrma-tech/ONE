@@ -36,7 +36,12 @@ export function TerminalStrip({
   children?: ReactNode;
 }) {
   return (
-    <div className={`terminal${running ? " running" : ""}`} role="timer" aria-live="off" aria-label={`${label} ${time}`}>
+    <div
+      className={`terminal${running ? " running" : ""}`}
+      role="timer"
+      aria-live="off"
+      aria-label={`${label} ${time}`}
+    >
       <span className="prompt" aria-hidden>
         &gt;
       </span>

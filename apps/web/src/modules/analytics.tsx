@@ -50,7 +50,8 @@ export interface TrendDef {
 
 /** Group facts into week (Mon) buckets or keep days. */
 export function bucketize(days: DayFacts[], bucket: "day" | "week"): { label: string; days: DayFacts[] }[] {
-  if (bucket === "day") return days.map((d) => ({ label: `${Number(d.date.slice(8))} ${monthName(d.date)}`, days: [d] }));
+  if (bucket === "day")
+    return days.map((d) => ({ label: `${Number(d.date.slice(8))} ${monthName(d.date)}`, days: [d] }));
   const m = new Map<string, DayFacts[]>();
   for (const d of days) {
     const k = weekStart(d.date);
@@ -72,7 +73,17 @@ export function laggingIn(defs: LagDef[], c: AnalyticsCtx): { def: LagDef; actua
   return worst;
 }
 
-export function SectionAnalytics({ section, stats, trend, lag }: { section: SectionId; stats: StatDef[]; trend: TrendDef; lag: LagDef[] }) {
+export function SectionAnalytics({
+  section,
+  stats,
+  trend,
+  lag,
+}: {
+  section: SectionId;
+  stats: StatDef[];
+  trend: TrendDef;
+  lag: LagDef[];
+}) {
   const sum = useSummary();
   const [range, setRange] = useState<Range>("month");
   if (!sum) return <p className="micro">Crunching numbers…</p>;
@@ -88,7 +99,16 @@ export function SectionAnalytics({ section, stats, trend, lag }: { section: Sect
   const st = sum.sectionStreaks[section];
   return (
     <div className="bento">
-      <Card className="span-12" eyebrow={`${sum.sectionGrid[section].filter((g) => g.level >= 3).length} done days`} title="Done days" right={<span className="micro row"><Icon name="flame" size={12} /> {st.current} now · best {st.best}</span>}>
+      <Card
+        className="span-12"
+        eyebrow={`${sum.sectionGrid[section].filter((g) => g.level >= 3).length} done days`}
+        title="Done days"
+        right={
+          <span className="micro row">
+            <Icon name="flame" size={12} /> {st.current} now · best {st.best}
+          </span>
+        }
+      >
         <ContributionGrid days={sum.sectionGrid[section]} label={`${section} done days`} />
       </Card>
       {lagging ? (
@@ -105,16 +125,48 @@ export function SectionAnalytics({ section, stats, trend, lag }: { section: Sect
           <span>Nothing this week. Suspicious. Keep it that way.</span>
         </div>
       )}
-      <Card className="span-12" title="Numbers" right={<Seg label="Range" value={range} onChange={setRange} options={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} />}>
+      <Card
+        className="span-12"
+        title="Numbers"
+        right={
+          <Seg
+            label="Range"
+            value={range}
+            onChange={setRange}
+            options={[
+              { value: "week", label: "Week" },
+              { value: "month", label: "Month" },
+              { value: "year", label: "Year" },
+            ]}
+          />
+        }
+      >
         <div className="cols-4" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(150px, 1fr))` }}>
           {stats.map((s) => {
             const d = s.delta?.(c);
-            return <StatCard key={s.label} label={s.label} value={s.value(c)} unit={s.unit} decimals={s.decimals} delta={d !== null && d !== undefined ? { value: d, unit: s.unit, goodWhen: s.goodWhen } : undefined} />;
+            return (
+              <StatCard
+                key={s.label}
+                label={s.label}
+                value={s.value(c)}
+                unit={s.unit}
+                decimals={s.decimals}
+                delta={d !== null && d !== undefined ? { value: d, unit: s.unit, goodWhen: s.goodWhen } : undefined}
+              />
+            );
           })}
         </div>
       </Card>
       <Card className="span-12" title={trend.label}>
-        <TrendChart label={trend.label} kind={trend.kind} unit={trend.unit} decimals={trend.decimals} points={points} target={trend.target?.(c)} band={trend.band?.(c)} />
+        <TrendChart
+          label={trend.label}
+          kind={trend.kind}
+          unit={trend.unit}
+          decimals={trend.decimals}
+          points={points}
+          target={trend.target?.(c)}
+          band={trend.band?.(c)}
+        />
         {trend.extra}
       </Card>
     </div>

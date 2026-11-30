@@ -16,7 +16,13 @@ export default function Watch() {
   const { videoId = "" } = useParams();
   const nav = useNavigate();
   const v = useLiveQuery(() => db.t("videos").get(videoId), [videoId]);
-  const notes = useLiveQuery(async () => (await db.t("video_notes").where("video_id").equals(videoId).toArray()).filter((n) => !n.deleted_at).sort((a, b) => a.t_seconds - b.t_seconds), [videoId]);
+  const notes = useLiveQuery(
+    async () =>
+      (await db.t("video_notes").where("video_id").equals(videoId).toArray())
+        .filter((n) => !n.deleted_at)
+        .sort((a, b) => a.t_seconds - b.t_seconds),
+    [videoId],
+  );
   const [start, setStart] = useState<number | null>(null);
   const [ended, setEnded] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -76,19 +82,32 @@ export default function Watch() {
     <div className={`bento watch${focusDim ? " watch-focus" : ""}`} data-section={v.section}>
       <div className="span-8 stack">
         <div className="player">
-          <iframe ref={frame} src={embedUrl(v.youtube_id, start)} title={v.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+          <iframe
+            ref={frame}
+            src={embedUrl(v.youtube_id, start)}
+            title={v.title}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
           <div className="shield-top" aria-hidden />
           {paused && !ended ? (
             <button type="button" className="end-card" onClick={() => player.play()} aria-label="Resume">
               <span className="micro">Paused at {fmtClock(player.now())}</span>
-              <span className="display" style={{ fontSize: 28 }}>Resume ▶</span>
-              <span className="xs" style={{ opacity: 0.7 }}>No suggestions here. Just the video you chose.</span>
+              <span className="display" style={{ fontSize: 28 }}>
+                Resume ▶
+              </span>
+              <span className="xs" style={{ opacity: 0.7 }}>
+                No suggestions here. Just the video you chose.
+              </span>
             </button>
           ) : null}
           {ended ? (
             <div className="end-card" role="dialog" aria-label="Video finished">
               <span className="micro">Done.</span>
-              <span className="display" style={{ fontSize: 26 }}>Mark complete?</span>
+              <span className="display" style={{ fontSize: 26 }}>
+                Mark complete?
+              </span>
               <div className="row wrap" style={{ justifyContent: "center" }}>
                 <Button
                   variant="accent"
@@ -100,10 +119,21 @@ export default function Watch() {
                 >
                   Mark done
                 </Button>
-                <Button onClick={() => { setEnded(false); player.seek(0); }}>Rewatch</Button>
+                <Button
+                  onClick={() => {
+                    setEnded(false);
+                    player.seek(0);
+                  }}
+                >
+                  Rewatch
+                </Button>
               </div>
               {next ? (
-                <Link to={`/${next.section}/library/watch/${next.id}`} className="small" style={{ textDecoration: "underline" }}>
+                <Link
+                  to={`/${next.section}/library/watch/${next.id}`}
+                  className="small"
+                  style={{ textDecoration: "underline" }}
+                >
                   Next up: {next.title}
                 </Link>
               ) : (
@@ -115,12 +145,20 @@ export default function Watch() {
         <div className="row wrap between">
           <div className="stack tight" style={{ minWidth: 0 }}>
             <h1 style={{ fontSize: "var(--fs-xl)" }}>{v.title}</h1>
-            <span className="muted small">{v.channel} · {v.topic}</span>
+            <span className="muted small">
+              {v.channel} · {v.topic}
+            </span>
           </div>
           <div className="row wrap">
-            <Stars value={v.rating ?? 0} onChange={(r) => void repo.patch("videos", v.id, { rating: r })} label="Your rating" />
+            <Stars
+              value={v.rating ?? 0}
+              onChange={(r) => void repo.patch("videos", v.id, { rating: r })}
+              label="Your rating"
+            />
             <Switch checked={focusDim} onChange={setFocusDim} label="Focus" />
-            <Button size="sm" onClick={() => void markDone(v).then(() => toast.ok("Marked done."))}>Mark done</Button>
+            <Button size="sm" onClick={() => void markDone(v).then(() => toast.ok("Marked done."))}>
+              Mark done
+            </Button>
             <IconButton icon="x" label="Back to library" onClick={() => nav(`/${v.section}/library`)} />
           </div>
         </div>
@@ -137,16 +175,33 @@ export default function Watch() {
           }}
         >
           <span className="chip">{fmtClock(noteAt ?? player.now())}</span>
-          <Input ref={noteInput} aria-label="Note" placeholder="What clicked?" value={note} onChange={(e) => setNote(e.target.value)} onFocus={() => setNoteAt((x) => x ?? player.now())} />
+          <Input
+            ref={noteInput}
+            aria-label="Note"
+            placeholder="What clicked?"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            onFocus={() => setNoteAt((x) => x ?? player.now())}
+          />
         </form>
         <ul className="list" style={{ marginTop: 8 }}>
           {(notes ?? []).map((n) => (
             <li key={n.id}>
-              <button type="button" className="chip" onClick={() => player.seek(n.t_seconds)} aria-label={`Seek to ${fmtClock(n.t_seconds)}`}>
+              <button
+                type="button"
+                className="chip"
+                onClick={() => player.seek(n.t_seconds)}
+                aria-label={`Seek to ${fmtClock(n.t_seconds)}`}
+              >
                 {fmtClock(n.t_seconds)}
               </button>
               <span className="small text grow">{n.text}</span>
-              <IconButton icon="trash" size="sm" label="Delete note" onClick={() => void repo.remove("video_notes", n.id)} />
+              <IconButton
+                icon="trash"
+                size="sm"
+                label="Delete note"
+                onClick={() => void repo.remove("video_notes", n.id)}
+              />
             </li>
           ))}
         </ul>
