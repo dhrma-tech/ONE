@@ -74,4 +74,6 @@ Added `.nvmrc` (Node 20), `pnpm format:check`, `docs/DEPLOY.md` (Supabase + Verc
 
 ### Housekeeping (2026-11-29)
 Added `.vscode/extensions.json`, `SECURITY.md`, package repository fields, DEPLOY.md troubleshooting.
-Known issue: `pnpm format:check` flags 122 files. Run `pnpm format` as its own commit before adding the check to CI.
+
+### Housekeeping (2026-11-30)
+Whole repo Prettier-formatted (generated packs ignored); CI now runs `pnpm format:check`. Fixed verifyState accepting non-canonical base64url signatures (was a flaky test). 100 unit tests passing.
