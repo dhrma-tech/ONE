@@ -40,7 +40,8 @@ export function ensureTodayTasks(date: ISODate = today()): Promise<number> {
         oneThing: review?.tomorrow_one_thing ?? null,
       });
       if (gen.some((g) => g.is_one_thing)) {
-        for (const t of tasks.filter((x) => x.due_date === date && x.is_one_thing && !x.deleted_at)) await repo.patch("tasks", t.id, { is_one_thing: false });
+        for (const t of tasks.filter((x) => x.due_date === date && x.is_one_thing && !x.deleted_at))
+          await repo.patch("tasks", t.id, { is_one_thing: false });
       }
       await repo.insertMany("tasks", gen);
       return gen.length;
@@ -56,25 +57,43 @@ export async function setTaskDone(t: Rows["tasks"], done: boolean): Promise<void
   const kind = t.is_one_thing ? "one_thing_done" : "task_done";
   if (done) {
     await award(kind, t.section, "tasks", t.id, { date: t.due_date ?? today(), quiet: true });
-    if (t.path_item_id) await repo.patch("path_items", t.path_item_id, { status: "done", done_at: new Date().toISOString() });
+    if (t.path_item_id)
+      await repo.patch("path_items", t.path_item_id, { status: "done", done_at: new Date().toISOString() });
   } else {
     await revoke(kind, "tasks", t.id);
     if (t.path_item_id) await repo.patch("path_items", t.path_item_id, { status: "todo", done_at: null });
   }
 }
 
-export async function addTask(title: string, section: string, date: ISODate = today(), oneThing = false): Promise<void> {
+export async function addTask(
+  title: string,
+  section: string,
+  date: ISODate = today(),
+  oneThing = false,
+): Promise<void> {
   const clean = title.trim();
   if (!clean) return;
   if (oneThing) {
     const same = await db.t("tasks").where("due_date").equals(date).toArray();
     for (const t of same.filter((x) => x.is_one_thing)) await repo.patch("tasks", t.id, { is_one_thing: false });
   }
-  await repo.insert("tasks", { title: clean, section, due_date: date, source: "manual", is_one_thing: oneThing, priority: oneThing ? 1 : 2 });
+  await repo.insert("tasks", {
+    title: clean,
+    section,
+    due_date: date,
+    source: "manual",
+    is_one_thing: oneThing,
+    priority: oneThing ? 1 : 2,
+  });
 }
 
 export async function makeOneThing(t: Rows["tasks"]): Promise<void> {
-  const same = await db.t("tasks").where("due_date").equals(t.due_date ?? today()).toArray();
-  for (const x of same.filter((y) => y.is_one_thing && y.id !== t.id)) await repo.patch("tasks", x.id, { is_one_thing: false });
+  const same = await db
+    .t("tasks")
+    .where("due_date")
+    .equals(t.due_date ?? today())
+    .toArray();
+  for (const x of same.filter((y) => y.is_one_thing && y.id !== t.id))
+    await repo.patch("tasks", x.id, { is_one_thing: false });
   await repo.patch("tasks", t.id, { is_one_thing: !t.is_one_thing });
 }

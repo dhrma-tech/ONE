@@ -55,7 +55,9 @@ export const ui = {
   setTheme(theme: Theme) {
     state = { ...state, theme };
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#000000" : "#f8f0fa");
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", theme === "dark" ? "#000000" : "#f8f0fa");
     ls.set("one.theme", theme);
     emit();
   },

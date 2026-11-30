@@ -16,7 +16,10 @@ export async function loadFactRows(): Promise<FactRows> {
   return out as unknown as FactRows;
 }
 
-export async function loadFacts(from: ISODate, to: ISODate): Promise<{ facts: Map<ISODate, DayFacts>; examMode: boolean; targets: ReturnType<typeof withDefaults> }> {
+export async function loadFacts(
+  from: ISODate,
+  to: ISODate,
+): Promise<{ facts: Map<ISODate, DayFacts>; examMode: boolean; targets: ReturnType<typeof withDefaults> }> {
   const [rows, s] = await Promise.all([loadFactRows(), getSettings()]);
   const targets = withDefaults(s?.targets);
   return { facts: buildFacts(range(from, to), rows, targets), examMode: !!s?.exam_mode, targets };

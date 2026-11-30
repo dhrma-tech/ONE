@@ -66,7 +66,14 @@ export async function checkAchievements(): Promise<void> {
     const fresh = newlyUnlocked(await achievementStats(), unlocked);
     for (const a of fresh) {
       await repo.insert("achievement_unlocks", { code: a.code, unlocked_at: new Date().toISOString() });
-      await repo.insert("xp_events", { kind: "achievement", section: "home", ref_table: "achievements", ref_id: a.code, points: 25, date: today() });
+      await repo.insert("xp_events", {
+        kind: "achievement",
+        section: "home",
+        ref_table: "achievements",
+        ref_id: a.code,
+        points: 25,
+        date: today(),
+      });
       toast.ok("Achievement: " + a.title, a.desc);
     }
   } finally {

@@ -2,7 +2,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/data/db";
 import type { DayFacts } from "@/domain/facts";
-import { masterLevel, overallCounts, sectionsDone, streak, type RuleCtx, type SectionDay, type StreakInfo } from "@/domain/rules";
+import {
+  masterLevel,
+  overallCounts,
+  sectionsDone,
+  streak,
+  type RuleCtx,
+  type SectionDay,
+  type StreakInfo,
+} from "@/domain/rules";
 import { levelFromXp } from "@/domain/levels";
 import { totals } from "@/domain/xp";
 import { addDays, today, type ISODate } from "@/lib/dates";
@@ -18,7 +26,11 @@ export interface Summary {
   todaySections: Record<SectionId, SectionDay>;
   overall: StreakInfo;
   sectionStreaks: Record<SectionId, StreakInfo>;
-  xp: { total: number; level: ReturnType<typeof levelFromXp>; bySection: Record<SectionId, { xp: number; level: number }> };
+  xp: {
+    total: number;
+    level: ReturnType<typeof levelFromXp>;
+    bySection: Record<SectionId, { xp: number; level: number }>;
+  };
   masterGrid: GridDay[];
   sectionGrid: Record<SectionId, GridDay[]>;
   dates: ISODate[];

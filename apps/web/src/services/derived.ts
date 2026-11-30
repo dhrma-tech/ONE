@@ -11,8 +11,13 @@ export async function refreshDerivedStats(force = false): Promise<void> {
   const prev = (s.derived_stats ?? {}) as { date?: string };
   if (!force && prev.date === today()) return;
   const sum = await computeSummary();
-  const active = (await db.t("path_stages").toArray()).filter((x) => !x.deleted_at && x.section === "career" && x.status === "active").sort((a, b) => a.order_no - b.order_no)[0];
-  const grid = sum.masterGrid.slice(-84).map((g) => g.level).join("");
+  const active = (await db.t("path_stages").toArray())
+    .filter((x) => !x.deleted_at && x.section === "career" && x.status === "active")
+    .sort((a, b) => a.order_no - b.order_no)[0];
+  const grid = sum.masterGrid
+    .slice(-84)
+    .map((g) => g.level)
+    .join("");
   await patchSettings({
     derived_stats: {
       date: today(),

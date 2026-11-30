@@ -36,7 +36,15 @@ export function generateTasks(g: GenInput): GenTask[] {
   const day = dow(g.date);
 
   if (g.oneThing?.trim()) {
-    add({ section: "career", title: g.oneThing.trim(), due_date: g.date, source: "review", source_ref: `onething:${g.date}`, priority: 1, is_one_thing: true });
+    add({
+      section: "career",
+      title: g.oneThing.trim(),
+      due_date: g.date,
+      source: "review",
+      source_ref: `onething:${g.date}`,
+      priority: 1,
+      is_one_thing: true,
+    });
   }
 
   for (const h of g.habits) {
@@ -45,29 +53,68 @@ export function generateTasks(g: GenInput): GenTask[] {
     if (g.minimal && h.section !== "career" && h.order_no > 1) continue;
     let title = h.title;
     if (g.examMode && h.title.startsWith("Block 3")) title = "Block 3: exam prep";
-    add({ section: h.section, title, due_date: g.date, source: "habit", source_ref: `habit:${h.id}:${g.date}`, priority: h.section === "career" ? 1 : 2 });
+    add({
+      section: h.section,
+      title,
+      due_date: g.date,
+      source: "habit",
+      source_ref: `habit:${h.id}:${g.date}`,
+      priority: h.section === "career" ? 1 : 2,
+    });
   }
 
   // First unfinished item of each active stage (one per lane) becomes today's path task.
   const active = g.stages.filter((s) => s.status === "active" && !s.deleted_at);
   for (const s of active) {
     if (g.minimal && s.section !== "career") continue;
-    const next = g.items.filter((i) => i.stage_id === s.id && i.status !== "done" && !i.deleted_at).sort((a, b) => a.order_no - b.order_no)[0];
-    if (next) add({ section: s.section, title: next.title, due_date: g.date, source: "path", source_ref: `path:${next.id}:${g.date}`, path_item_id: next.id, priority: 1 });
+    const next = g.items
+      .filter((i) => i.stage_id === s.id && i.status !== "done" && !i.deleted_at)
+      .sort((a, b) => a.order_no - b.order_no)[0];
+    if (next)
+      add({
+        section: s.section,
+        title: next.title,
+        due_date: g.date,
+        source: "path",
+        source_ref: `path:${next.id}:${g.date}`,
+        path_item_id: next.id,
+        priority: 1,
+      });
   }
 
   for (const n of g.notes) {
     if (n.next_review_at && n.next_review_at <= g.date)
-      add({ section: n.section, title: `Review note: ${n.title}`, due_date: g.date, source: "note", source_ref: `note:${n.id}:${n.review_stage}`, priority: 3 });
+      add({
+        section: n.section,
+        title: `Review note: ${n.title}`,
+        due_date: g.date,
+        source: "note",
+        source_ref: `note:${n.id}:${n.review_stage}`,
+        priority: 3,
+      });
   }
 
   for (const c of g.contacts) {
     if (c.status === "accepted" && c.follow_up_at && c.follow_up_at <= g.date)
-      add({ section: "persona", title: `Follow up with ${c.name}: one specific question about their work`, due_date: g.date, source: "followup", source_ref: `followup:${c.id}:${c.follow_up_at}`, priority: 2 });
+      add({
+        section: "persona",
+        title: `Follow up with ${c.name}: one specific question about their work`,
+        due_date: g.date,
+        source: "followup",
+        source_ref: `followup:${c.id}:${c.follow_up_at}`,
+        priority: 2,
+      });
   }
 
   for (const u of g.examUnits ?? [])
-    add({ section: "career", title: `Exam prep: ${u.label}`, due_date: g.date, source: "exam", source_ref: `exam:${u.id}:${g.date}`, priority: 1 });
+    add({
+      section: "career",
+      title: `Exam prep: ${u.label}`,
+      due_date: g.date,
+      source: "exam",
+      source_ref: `exam:${u.id}:${g.date}`,
+      priority: 1,
+    });
 
   return out;
 }

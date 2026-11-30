@@ -7,7 +7,9 @@ const HEADER = "> Managed by ONE. Edits made in Obsidian are overwritten on the 
 const fm = (o: Record<string, unknown>) =>
   `---\n${Object.entries(o)
     .filter(([, v]) => v !== null && v !== undefined && v !== "")
-    .map(([k, v]) => `${k}: ${Array.isArray(v) ? `[${v.map((x) => JSON.stringify(x)).join(", ")}]` : JSON.stringify(v)}`)
+    .map(
+      ([k, v]) => `${k}: ${Array.isArray(v) ? `[${v.map((x) => JSON.stringify(x)).join(", ")}]` : JSON.stringify(v)}`,
+    )
     .join("\n")}\n---\n`;
 
 /** Safe file/folder name (Windows + macOS + Obsidian friendly). */
@@ -19,7 +21,11 @@ export const safeName = (s: string, max = 80): string =>
     .slice(0, max)
     .replace(/[. ]+$/, "") || "untitled";
 
-export const slug = (s: string, max = 50) => safeName(s, max).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "post";
+export const slug = (s: string, max = 50) =>
+  safeName(s, max)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "post";
 
 export interface MirrorFile {
   path: string[]; // folders..., file name

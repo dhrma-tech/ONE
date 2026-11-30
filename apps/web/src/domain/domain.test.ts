@@ -8,7 +8,10 @@ import { range } from "@/lib/dates";
 import type { Rows } from "@/data/types.gen";
 
 const ctx: RuleCtx = { targets: DEFAULT_TARGETS, examMode: false };
-const F = (date: string, p: Partial<ReturnType<typeof emptyFacts>> = {}) => ({ ...emptyFacts(date, DEFAULT_TARGETS), ...p });
+const F = (date: string, p: Partial<ReturnType<typeof emptyFacts>> = {}) => ({
+  ...emptyFacts(date, DEFAULT_TARGETS),
+  ...p,
+});
 
 describe("done rules", () => {
   it("career: Block 1 ≥ 90 or exam study ≥ 120", () => {
@@ -91,12 +94,41 @@ describe("weekly grade", () => {
 describe("facts", () => {
   it("aggregates rows into days", () => {
     const empty = Object.fromEntries(
-      ["focus_sessions", "tasks", "meditation_sessions", "flashcard_reviews", "reading_sessions", "chess_events", "workouts", "diet_logs", "water_logs", "weigh_ins", "persona_daily", "speaking_recordings", "contacts", "presence_ticks", "posts", "github_snapshots", "daily_reviews", "problem_log", "video_progress", "xp_events", "units", "chess_snapshots"].map((k) => [k, []]),
+      [
+        "focus_sessions",
+        "tasks",
+        "meditation_sessions",
+        "flashcard_reviews",
+        "reading_sessions",
+        "chess_events",
+        "workouts",
+        "diet_logs",
+        "water_logs",
+        "weigh_ins",
+        "persona_daily",
+        "speaking_recordings",
+        "contacts",
+        "presence_ticks",
+        "posts",
+        "github_snapshots",
+        "daily_reviews",
+        "problem_log",
+        "video_progress",
+        "xp_events",
+        "units",
+        "chess_snapshots",
+      ].map((k) => [k, []]),
     ) as unknown as FactRows;
     const rows = {
       ...empty,
-      focus_sessions: [{ date: "2026-11-30", section: "career", kind: "block1", minutes: 60, phone_free: true }, { date: "2026-11-30", section: "career", kind: "block1", minutes: 40, phone_free: false }] as Rows["focus_sessions"][],
-      water_logs: [{ date: "2026-11-30", ml: 250 }, { date: "2026-11-30", ml: 500 }] as Rows["water_logs"][],
+      focus_sessions: [
+        { date: "2026-11-30", section: "career", kind: "block1", minutes: 60, phone_free: true },
+        { date: "2026-11-30", section: "career", kind: "block1", minutes: 40, phone_free: false },
+      ] as Rows["focus_sessions"][],
+      water_logs: [
+        { date: "2026-11-30", ml: 250 },
+        { date: "2026-11-30", ml: 500 },
+      ] as Rows["water_logs"][],
       contacts: [{ sent_at: "2026-11-30", status: "sent" }] as Rows["contacts"][],
     };
     const f = buildFacts(["2026-11-30"], rows, DEFAULT_TARGETS).get("2026-11-30")!;
@@ -112,10 +144,36 @@ describe("xp + achievements", () => {
   it("caps focus xp at 90/day", () => {
     expect(focusXp(90, 0)).toBe(45);
     expect(focusXp(200, 60)).toBe(30);
-    expect(totals([{ section: "career", points: 10 }, { section: "mind", points: 5 }]).bySection.career).toBe(10);
+    expect(
+      totals([
+        { section: "career", points: 10 },
+        { section: "mind", points: 5 },
+      ]).bySection.career,
+    ).toBe(10);
   });
   it("unlocks only new achievements", () => {
-    const base: AchStats = { pushDays: 1, block1Days: 0, overallStreak: 0, bestStreak: 0, reviews: 0, unitsCracked: 0, rapid: null, puzzlesSolved: 0, meditationStreak: 0, meditationSessions: 0, workouts: 0, weightGain: null, proteinWeek: false, postsPublished: 0, realConversations: 0, connections: 0, recordings: 0, booksFinished: 0, gradeA: false, level: 1 };
+    const base: AchStats = {
+      pushDays: 1,
+      block1Days: 0,
+      overallStreak: 0,
+      bestStreak: 0,
+      reviews: 0,
+      unitsCracked: 0,
+      rapid: null,
+      puzzlesSolved: 0,
+      meditationStreak: 0,
+      meditationSessions: 0,
+      workouts: 0,
+      weightGain: null,
+      proteinWeek: false,
+      postsPublished: 0,
+      realConversations: 0,
+      connections: 0,
+      recordings: 0,
+      booksFinished: 0,
+      gradeA: false,
+      level: 1,
+    };
     expect(newlyUnlocked(base, new Set()).map((a) => a.code)).toEqual(["first_push"]);
     expect(newlyUnlocked(base, new Set(["first_push"]))).toEqual([]);
     expect(ACHIEVEMENTS.length).toBeGreaterThanOrEqual(25);
@@ -125,16 +183,49 @@ describe("xp + achievements", () => {
 
 describe("task generation", () => {
   it("creates habit, path, note, follow-up tasks once", () => {
-    const habit = { id: "h1", section: "career", title: "Block 1", days: [1], active: true, order_no: 1 } as Rows["habits"];
+    const habit = {
+      id: "h1",
+      section: "career",
+      title: "Block 1",
+      days: [1],
+      active: true,
+      order_no: 1,
+    } as Rows["habits"];
     const stage = { id: "s1", section: "career", status: "active", deleted_at: null } as Rows["path_stages"];
-    const items = [{ id: "i2", stage_id: "s1", order_no: 2, status: "todo", title: "B", deleted_at: null }, { id: "i1", stage_id: "s1", order_no: 1, status: "todo", title: "A", deleted_at: null }] as Rows["path_items"][];
-    const notes = [{ id: "n1", section: "career", title: "RAG", next_review_at: "2026-11-29", review_stage: 1 }] as Rows["notes"][];
+    const items = [
+      { id: "i2", stage_id: "s1", order_no: 2, status: "todo", title: "B", deleted_at: null },
+      { id: "i1", stage_id: "s1", order_no: 1, status: "todo", title: "A", deleted_at: null },
+    ] as Rows["path_items"][];
+    const notes = [
+      { id: "n1", section: "career", title: "RAG", next_review_at: "2026-11-29", review_stage: 1 },
+    ] as Rows["notes"][];
     const contacts = [{ id: "c1", name: "Asha", status: "accepted", follow_up_at: "2026-11-30" }] as Rows["contacts"][];
-    const g = generateTasks({ date: "2026-11-30", habits: [habit], stages: [stage], items, notes, contacts, existingRefs: new Set(), examMode: false, minimal: false, oneThing: "Ship the parser" });
+    const g = generateTasks({
+      date: "2026-11-30",
+      habits: [habit],
+      stages: [stage],
+      items,
+      notes,
+      contacts,
+      existingRefs: new Set(),
+      examMode: false,
+      minimal: false,
+      oneThing: "Ship the parser",
+    });
     expect(g.map((t) => t.source)).toEqual(["review", "habit", "path", "note", "followup"]);
     expect(g.find((t) => t.source === "path")!.title).toBe("A");
     expect(g[0].is_one_thing).toBe(true);
-    const again = generateTasks({ date: "2026-11-30", habits: [habit], stages: [stage], items, notes, contacts, existingRefs: new Set(g.map((t) => t.source_ref)), examMode: false, minimal: false });
+    const again = generateTasks({
+      date: "2026-11-30",
+      habits: [habit],
+      stages: [stage],
+      items,
+      notes,
+      contacts,
+      existingRefs: new Set(g.map((t) => t.source_ref)),
+      examMode: false,
+      minimal: false,
+    });
     expect(again).toEqual([]);
   });
   it("schedules follow-ups 2-3 days after acceptance, skipping Sunday", () => {

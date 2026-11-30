@@ -31,8 +31,15 @@ export function sm2(card: Sm2Card, grade: number, on: ISODate): Sm2Card {
 }
 
 /** Today's session: all due reviews (oldest first), plus up to `maxNew` new cards minus new ones already started today. */
-export function todaysCards<T extends Sm2Card & { id: string; created_at?: string }>(cards: T[], today: ISODate, maxNew: number, newDoneToday: number): T[] {
-  const due = cards.filter((c) => !c.is_new && c.due_at && c.due_at <= today).sort((a, b) => (a.due_at! < b.due_at! ? -1 : 1));
+export function todaysCards<T extends Sm2Card & { id: string; created_at?: string }>(
+  cards: T[],
+  today: ISODate,
+  maxNew: number,
+  newDoneToday: number,
+): T[] {
+  const due = cards
+    .filter((c) => !c.is_new && c.due_at && c.due_at <= today)
+    .sort((a, b) => (a.due_at! < b.due_at! ? -1 : 1));
   const fresh = cards
     .filter((c) => c.is_new)
     .sort((a, b) => ((a.created_at ?? "") < (b.created_at ?? "") ? -1 : 1))
@@ -113,7 +120,10 @@ export function makeProblem(kind: DrillKind, rnd: () => number = Math.random): P
 // ---------- Stuck ladder ----------
 /** Target for the week containing `weekStart` (latest ladder row on or before it). */
 export function ladderTarget(rows: { week_start: ISODate; target_min: number }[], weekStart: ISODate): number | null {
-  return [...rows].filter((r) => r.week_start <= weekStart).sort((a, b) => (a.week_start < b.week_start ? 1 : -1))[0]?.target_min ?? null;
+  return (
+    [...rows].filter((r) => r.week_start <= weekStart).sort((a, b) => (a.week_start < b.week_start ? 1 : -1))[0]
+      ?.target_min ?? null
+  );
 }
 
 export const MEDITATION_PRESETS = [5, 10, 20];

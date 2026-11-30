@@ -12,23 +12,108 @@ export const SEED_VERSION = 1;
 type Seed<K extends TableName> = Partial<Rows[K]> & { key: string };
 
 const habits: Seed<"habits">[] = [
-  { key: "h-block1", section: "career", title: "Block 1: Python, no AI (90+ min)", days: [1, 2, 3, 4, 5, 6, 0], time: "18:10", minutes: 140, calendar: true, order_no: 1 },
-  { key: "h-block2", section: "career", title: "Block 2: LLM concepts", days: [1, 2, 3, 4, 5], time: "20:30", minutes: 120, calendar: false, order_no: 2 },
-  { key: "h-block3", section: "career", title: "Block 3: Python practice / project", days: [1, 2, 3, 4, 5], time: "22:30", minutes: 60, calendar: false, order_no: 3 },
+  {
+    key: "h-block1",
+    section: "career",
+    title: "Block 1: Python, no AI (90+ min)",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    time: "18:10",
+    minutes: 140,
+    calendar: true,
+    order_no: 1,
+  },
+  {
+    key: "h-block2",
+    section: "career",
+    title: "Block 2: LLM concepts",
+    days: [1, 2, 3, 4, 5],
+    time: "20:30",
+    minutes: 120,
+    calendar: false,
+    order_no: 2,
+  },
+  {
+    key: "h-block3",
+    section: "career",
+    title: "Block 3: Python practice / project",
+    days: [1, 2, 3, 4, 5],
+    time: "22:30",
+    minutes: 60,
+    calendar: false,
+    order_no: 3,
+  },
   { key: "h-push", section: "career", title: "One real GitHub push", days: [1, 2, 3, 4, 5, 6, 0], order_no: 4 },
-  { key: "h-gym", section: "body", title: "Gym 6:30 AM", days: [1, 3, 5], time: "06:30", minutes: 60, calendar: true, order_no: 1 },
+  {
+    key: "h-gym",
+    section: "body",
+    title: "Gym 6:30 AM",
+    days: [1, 3, 5],
+    time: "06:30",
+    minutes: 60,
+    calendar: true,
+    order_no: 1,
+  },
   { key: "h-bag", section: "body", title: "Pack the gym bag tonight", days: [0, 2, 4], time: "21:00", order_no: 2 },
   { key: "h-weigh", section: "body", title: "Sunday weigh-in (empty stomach)", days: [0], time: "06:15", order_no: 3 },
   { key: "h-meditate", section: "mind", title: "Meditate 10 min", days: [1, 2, 3, 4, 5, 6, 0], order_no: 1 },
   { key: "h-cards", section: "mind", title: "Flashcards (10 min)", days: [1, 2, 3, 4, 5, 6, 0], order_no: 2 },
   { key: "h-puzzles", section: "mind", title: "Chess puzzles", days: [1, 2, 3, 4, 5, 6, 0], order_no: 3 },
-  { key: "h-read", section: "mind", title: "15 min book at 11:45 PM (no phone)", days: [1, 2, 3, 4, 5, 6, 0], time: "23:45", order_no: 4 },
-  { key: "h-english", section: "persona", title: "10 min English narration + shadowing", days: [1, 2, 3, 4, 5, 6, 0], order_no: 1 },
-  { key: "h-record", section: "persona", title: "2-min recording on a random topic", days: [1, 2, 3, 4, 5, 6, 0], order_no: 2 },
-  { key: "h-outreach", section: "persona", title: "Outreach: 10 people + 3 companies", days: [1, 2, 3, 4, 5, 6], order_no: 3 },
-  { key: "h-convo", section: "persona", title: "One real conversation in English", days: [1, 2, 3, 4, 5, 6, 0], order_no: 4 },
-  { key: "h-review", section: "home", title: "Nightly review (11:30 PM)", days: [1, 2, 3, 4, 5, 6, 0], time: "23:30", minutes: 30, calendar: true, order_no: 1 },
-  { key: "h-weekly", section: "home", title: "Sunday weekly review (8:00 AM)", days: [0], time: "08:00", minutes: 45, calendar: true, order_no: 2 },
+  {
+    key: "h-read",
+    section: "mind",
+    title: "15 min book at 11:45 PM (no phone)",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    time: "23:45",
+    order_no: 4,
+  },
+  {
+    key: "h-english",
+    section: "persona",
+    title: "10 min English narration + shadowing",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    order_no: 1,
+  },
+  {
+    key: "h-record",
+    section: "persona",
+    title: "2-min recording on a random topic",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    order_no: 2,
+  },
+  {
+    key: "h-outreach",
+    section: "persona",
+    title: "Outreach: 10 people + 3 companies",
+    days: [1, 2, 3, 4, 5, 6],
+    order_no: 3,
+  },
+  {
+    key: "h-convo",
+    section: "persona",
+    title: "One real conversation in English",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    order_no: 4,
+  },
+  {
+    key: "h-review",
+    section: "home",
+    title: "Nightly review (11:30 PM)",
+    days: [1, 2, 3, 4, 5, 6, 0],
+    time: "23:30",
+    minutes: 30,
+    calendar: true,
+    order_no: 1,
+  },
+  {
+    key: "h-weekly",
+    section: "home",
+    title: "Sunday weekly review (8:00 AM)",
+    days: [0],
+    time: "08:00",
+    minutes: 45,
+    calendar: true,
+    order_no: 2,
+  },
 ];
 
 interface StageSeed {
@@ -44,40 +129,276 @@ interface StageSeed {
 
 const stages: StageSeed[] = [
   // CAREER: Python lane (gates beat dates)
-  { key: "py-w1", section: "career", lane: "python", week: 1, title: "Week 1: Diagnostic + PY4E Course 1 review", description: "No AI, no Google, 20 minutes: FizzBuzz, is-prime, sum of evens 1..N, largest in list without max(), count vowels. Then PY4E Course 1 review + Exercism basics.", gate: "FizzBuzz + largest-in-list from memory in under 5 minutes.", items: ["Diagnostic: FizzBuzz", "Diagnostic: is-prime", "Diagnostic: sum of evens 1..N", "Diagnostic: largest in list without max()", "Diagnostic: count vowels", "PY4E Course 1 review", "Exercism Python basics (5 exercises)"] },
-  { key: "py-w2", section: "career", lane: "python", week: 2, title: "Weeks 2-3: PY4E Course 2 (data structures)", gate: "Log file analyser and JSON task manager both run, written by hand.", items: ["PY4E Course 2: strings and files", "PY4E Course 2: lists and dictionaries", "PY4E Course 2: tuples", "Project: log file analyser", "Project: JSON task manager"] },
-  { key: "py-w4", section: "career", lane: "python", week: 4, title: "Week 4: PY4E Course 3 (web data & APIs)", description: "Most important week.", gate: "First raw Anthropic API call with requests, no SDK, working end to end.", items: ["PY4E Course 3: HTTP and urllib", "PY4E Course 3: parsing JSON and XML", "PY4E Course 3: web APIs", "Project: raw Anthropic API call with requests"] },
-  { key: "py-w5", section: "career", lane: "python", week: 5, title: "Weeks 5-6: OOP, errors, venv, async, typing, SQLite", gate: "Modify a feature in one AI-built project by hand, no Claude Code.", items: ["Classes and objects", "Error handling", "venv and packaging basics", "async basics", "Type hints", "SQLite basics", "Refactor the task manager", "Milestone: hand-modify an AI-built project"] },
-  { key: "py-later1", section: "career", lane: "python", week: 7, title: "Agents with LangChain / LangGraph", items: ["LangChain basics", "LangGraph agent", "Build: small agent for Rocky"] },
-  { key: "py-later2", section: "career", lane: "python", week: 10, title: "Full-stack AI apps & deployment", items: ["Backend API", "Frontend", "Deploy an AI app"] },
-  { key: "py-later3", section: "career", lane: "python", week: 14, title: "Advanced: fine-tuning, LLM internals", items: ["Fine-tuning basics", "Transformer internals", "Evals in depth"] },
+  {
+    key: "py-w1",
+    section: "career",
+    lane: "python",
+    week: 1,
+    title: "Week 1: Diagnostic + PY4E Course 1 review",
+    description:
+      "No AI, no Google, 20 minutes: FizzBuzz, is-prime, sum of evens 1..N, largest in list without max(), count vowels. Then PY4E Course 1 review + Exercism basics.",
+    gate: "FizzBuzz + largest-in-list from memory in under 5 minutes.",
+    items: [
+      "Diagnostic: FizzBuzz",
+      "Diagnostic: is-prime",
+      "Diagnostic: sum of evens 1..N",
+      "Diagnostic: largest in list without max()",
+      "Diagnostic: count vowels",
+      "PY4E Course 1 review",
+      "Exercism Python basics (5 exercises)",
+    ],
+  },
+  {
+    key: "py-w2",
+    section: "career",
+    lane: "python",
+    week: 2,
+    title: "Weeks 2-3: PY4E Course 2 (data structures)",
+    gate: "Log file analyser and JSON task manager both run, written by hand.",
+    items: [
+      "PY4E Course 2: strings and files",
+      "PY4E Course 2: lists and dictionaries",
+      "PY4E Course 2: tuples",
+      "Project: log file analyser",
+      "Project: JSON task manager",
+    ],
+  },
+  {
+    key: "py-w4",
+    section: "career",
+    lane: "python",
+    week: 4,
+    title: "Week 4: PY4E Course 3 (web data & APIs)",
+    description: "Most important week.",
+    gate: "First raw Anthropic API call with requests, no SDK, working end to end.",
+    items: [
+      "PY4E Course 3: HTTP and urllib",
+      "PY4E Course 3: parsing JSON and XML",
+      "PY4E Course 3: web APIs",
+      "Project: raw Anthropic API call with requests",
+    ],
+  },
+  {
+    key: "py-w5",
+    section: "career",
+    lane: "python",
+    week: 5,
+    title: "Weeks 5-6: OOP, errors, venv, async, typing, SQLite",
+    gate: "Modify a feature in one AI-built project by hand, no Claude Code.",
+    items: [
+      "Classes and objects",
+      "Error handling",
+      "venv and packaging basics",
+      "async basics",
+      "Type hints",
+      "SQLite basics",
+      "Refactor the task manager",
+      "Milestone: hand-modify an AI-built project",
+    ],
+  },
+  {
+    key: "py-later1",
+    section: "career",
+    lane: "python",
+    week: 7,
+    title: "Agents with LangChain / LangGraph",
+    items: ["LangChain basics", "LangGraph agent", "Build: small agent for Rocky"],
+  },
+  {
+    key: "py-later2",
+    section: "career",
+    lane: "python",
+    week: 10,
+    title: "Full-stack AI apps & deployment",
+    items: ["Backend API", "Frontend", "Deploy an AI app"],
+  },
+  {
+    key: "py-later3",
+    section: "career",
+    lane: "python",
+    week: 14,
+    title: "Advanced: fine-tuning, LLM internals",
+    items: ["Fine-tuning basics", "Transformer internals", "Evals in depth"],
+  },
   // CAREER: LLM lane (parallel)
-  { key: "llm-w1", section: "career", lane: "llm", week: 1, title: "W1: What LLMs are", items: ["Tokens", "Context window", "Temperature", "Ship + share one thing"] },
-  { key: "llm-w2", section: "career", lane: "llm", week: 2, title: "W2: Prompt engineering", items: ["System prompts", "Few-shot", "Chain-of-thought", "Ship + share one thing"] },
-  { key: "llm-w3", section: "career", lane: "llm", week: 3, title: "W3: Structured output", items: ["JSON from models", "Schemas and validation", "Ship + share one thing"] },
-  { key: "llm-w4", section: "career", lane: "llm", week: 4, title: "W4: Tool calling", description: "Converges with the first raw API call in Python.", items: ["Tool-calling concepts", "Tool call via raw API", "Ship + share one thing"] },
-  { key: "llm-w5", section: "career", lane: "llm", week: 5, title: "W5: Embeddings, chunking, RAG, evals", items: ["Embeddings", "Chunking", "RAG pipeline", "Evaluation", "Article: A RAG chunking experiment"] },
-  { key: "llm-w6", section: "career", lane: "llm", week: 6, title: "W6: Agents", items: ["ReAct", "Tool use", "Multi-agent", "Ship + share one thing"] },
+  {
+    key: "llm-w1",
+    section: "career",
+    lane: "llm",
+    week: 1,
+    title: "W1: What LLMs are",
+    items: ["Tokens", "Context window", "Temperature", "Ship + share one thing"],
+  },
+  {
+    key: "llm-w2",
+    section: "career",
+    lane: "llm",
+    week: 2,
+    title: "W2: Prompt engineering",
+    items: ["System prompts", "Few-shot", "Chain-of-thought", "Ship + share one thing"],
+  },
+  {
+    key: "llm-w3",
+    section: "career",
+    lane: "llm",
+    week: 3,
+    title: "W3: Structured output",
+    items: ["JSON from models", "Schemas and validation", "Ship + share one thing"],
+  },
+  {
+    key: "llm-w4",
+    section: "career",
+    lane: "llm",
+    week: 4,
+    title: "W4: Tool calling",
+    description: "Converges with the first raw API call in Python.",
+    items: ["Tool-calling concepts", "Tool call via raw API", "Ship + share one thing"],
+  },
+  {
+    key: "llm-w5",
+    section: "career",
+    lane: "llm",
+    week: 5,
+    title: "W5: Embeddings, chunking, RAG, evals",
+    items: ["Embeddings", "Chunking", "RAG pipeline", "Evaluation", "Article: A RAG chunking experiment"],
+  },
+  {
+    key: "llm-w6",
+    section: "career",
+    lane: "llm",
+    week: 6,
+    title: "W6: Agents",
+    items: ["ReAct", "Tool use", "Multi-agent", "Ship + share one thing"],
+  },
   // MIND
-  { key: "mind-1", section: "mind", lane: "main", week: 1, title: "Foundation: chess + meditation", gate: "Meditate 7 days in a row; play 2 rapid games and review one loss.", items: ["Meditate 7 days in a row", "Play 2 rapid games (15+10) this week", "Review one loss with Bobby", "Set your Chess.com username in Settings"] },
-  { key: "mind-2", section: "mind", lane: "main", week: 3, title: "Focus ladder", gate: "One 45-minute phone-free block.", items: ["25-min phone-free blocks", "+5 min per week", "Stuck ladder 15 → 45 min"] },
-  { key: "mind-3", section: "mind", lane: "main", week: 6, title: "Unlock later modules", items: ["Cube: under 2 minutes", "Mental math 5 min/day", "Memory palace 2×15 min/week"] },
+  {
+    key: "mind-1",
+    section: "mind",
+    lane: "main",
+    week: 1,
+    title: "Foundation: chess + meditation",
+    gate: "Meditate 7 days in a row; play 2 rapid games and review one loss.",
+    items: [
+      "Meditate 7 days in a row",
+      "Play 2 rapid games (15+10) this week",
+      "Review one loss with Bobby",
+      "Set your Chess.com username in Settings",
+    ],
+  },
+  {
+    key: "mind-2",
+    section: "mind",
+    lane: "main",
+    week: 3,
+    title: "Focus ladder",
+    gate: "One 45-minute phone-free block.",
+    items: ["25-min phone-free blocks", "+5 min per week", "Stuck ladder 15 → 45 min"],
+  },
+  {
+    key: "mind-3",
+    section: "mind",
+    lane: "main",
+    week: 6,
+    title: "Unlock later modules",
+    items: ["Cube: under 2 minutes", "Mental math 5 min/day", "Memory palace 2×15 min/week"],
+  },
   // BODY
-  { key: "body-1", section: "body", lane: "main", week: 1, title: "Weeks 1-4: Full body A/B", description: "Rotation A, B, A then B, A, B. One warm-up set, stop with ~2 reps left, session under 60 minutes.", gate: "12 sessions logged.", items: ["Week 1: A, B, A done", "Week 2: B, A, B done", "First Sunday weigh-in", "Hit protein 5 of 7 days", "Weeks 3-4 done"] },
-  { key: "body-2", section: "body", lane: "main", week: 5, title: "Week 5: Deload", items: ["Same exercises, about half the sets"] },
-  { key: "body-3", section: "body", lane: "main", week: 6, title: "Weeks 6-12: 4-day upper/lower", description: "Detail after week 4.", items: ["Write Upper A/B and Lower A/B templates", "Reach 53-55 kg by week 12"] },
+  {
+    key: "body-1",
+    section: "body",
+    lane: "main",
+    week: 1,
+    title: "Weeks 1-4: Full body A/B",
+    description: "Rotation A, B, A then B, A, B. One warm-up set, stop with ~2 reps left, session under 60 minutes.",
+    gate: "12 sessions logged.",
+    items: [
+      "Week 1: A, B, A done",
+      "Week 2: B, A, B done",
+      "First Sunday weigh-in",
+      "Hit protein 5 of 7 days",
+      "Weeks 3-4 done",
+    ],
+  },
+  {
+    key: "body-2",
+    section: "body",
+    lane: "main",
+    week: 5,
+    title: "Week 5: Deload",
+    items: ["Same exercises, about half the sets"],
+  },
+  {
+    key: "body-3",
+    section: "body",
+    lane: "main",
+    week: 6,
+    title: "Weeks 6-12: 4-day upper/lower",
+    description: "Detail after week 4.",
+    items: ["Write Upper A/B and Lower A/B templates", "Reach 53-55 kg by week 12"],
+  },
   // PERSONA
-  { key: "per-1", section: "persona", lane: "main", week: 1, title: "Week 1: Greeting + one question daily", gate: "7 days of greetings; baseline recording done.", items: ["Baseline recording: best project (2 min)", "Phone drill: answer within 3 rings (14 days)", "Days 1-3: one scripted call to a known person"] },
-  { key: "per-2", section: "persona", lane: "main", week: 2, title: "Week 2: 3-minute conversations with classmates", items: ["3-min conversations", "2 LinkedIn + 3 X posts", "70 connection requests"] },
-  { key: "per-3", section: "persona", lane: "main", week: 3, title: "Week 3: Initiate with seniors/professors", items: ["Initiate with a senior", "Initiate with a professor", "First article: Calling the Anthropic API with raw requests"] },
-  { key: "per-4", section: "persona", lane: "main", week: 4, title: "Week 4: Lead a club session or open a pitch", gate: "20 job posts + 8 conversations logged in Market Intel.", items: ["Lead a club session", "Lead the intro at the next pitch", "Day 30 baseline redo"] },
+  {
+    key: "per-1",
+    section: "persona",
+    lane: "main",
+    week: 1,
+    title: "Week 1: Greeting + one question daily",
+    gate: "7 days of greetings; baseline recording done.",
+    items: [
+      "Baseline recording: best project (2 min)",
+      "Phone drill: answer within 3 rings (14 days)",
+      "Days 1-3: one scripted call to a known person",
+    ],
+  },
+  {
+    key: "per-2",
+    section: "persona",
+    lane: "main",
+    week: 2,
+    title: "Week 2: 3-minute conversations with classmates",
+    items: ["3-min conversations", "2 LinkedIn + 3 X posts", "70 connection requests"],
+  },
+  {
+    key: "per-3",
+    section: "persona",
+    lane: "main",
+    week: 3,
+    title: "Week 3: Initiate with seniors/professors",
+    items: [
+      "Initiate with a senior",
+      "Initiate with a professor",
+      "First article: Calling the Anthropic API with raw requests",
+    ],
+  },
+  {
+    key: "per-4",
+    section: "persona",
+    lane: "main",
+    week: 4,
+    title: "Week 4: Lead a club session or open a pitch",
+    gate: "20 job posts + 8 conversations logged in Market Intel.",
+    items: ["Lead a club session", "Lead the intro at the next pitch", "Day 30 baseline redo"],
+  },
 ];
 
 const projects: Seed<"projects">[] = [
-  { key: "p-rocky", name: "Rocky", status: "building", notes: "Always-on personal AI agent for the Windows laptop. The build focus.", order_no: 1 },
+  {
+    key: "p-rocky",
+    name: "Rocky",
+    status: "building",
+    notes: "Always-on personal AI agent for the Windows laptop. The build focus.",
+    order_no: 1,
+  },
   { key: "p-sih", name: "SIH", status: "paused", notes: "Deadline-driven minimum only.", order_no: 2 },
   { key: "p-eureka", name: "Eureka", status: "paused", notes: "Deadline-driven minimum only.", order_no: 3 },
-  { key: "p-python", name: "python-foundations", repo: "https://github.com/dhrma-tech/python-foundations", status: "building", notes: "All Python practice goes here.", order_no: 4 },
+  {
+    key: "p-python",
+    name: "python-foundations",
+    repo: "https://github.com/dhrma-tech/python-foundations",
+    status: "building",
+    notes: "All Python practice goes here.",
+    order_no: 4,
+  },
 ];
 
 const templates: Seed<"exercise_templates">[] = [
@@ -158,7 +479,12 @@ const gradeScale: Seed<"grade_scale">[] = [
   [46, "CD", 5],
   [40, "DD", 4],
   [0, "FF", 0],
-].map(([min_pct, grade, points]) => ({ key: `gs-${grade}`, min_pct: min_pct as number, grade: grade as string, points: points as number }));
+].map(([min_pct, grade, points]) => ({
+  key: `gs-${grade}`,
+  min_pct: min_pct as number,
+  grade: grade as string,
+  points: points as number,
+}));
 
 const sem3Subjects: [string, number, boolean, string][] = [
   ["Engineering Mathematics III", 1, true, "theory"],
@@ -177,7 +503,10 @@ function rows<K extends TableName>(table: K, seeds: Seed<K>[]): Rows[K][] {
 
 async function putMissing<K extends TableName>(table: K, list: Rows[K][]) {
   const existing = new Set((await db.t(table).bulkGet(list.map((r) => r.id))).filter(Boolean).map((r) => r!.id));
-  await repo.putRaw(table, list.filter((r) => !existing.has(r.id)));
+  await repo.putRaw(
+    table,
+    list.filter((r) => !existing.has(r.id)),
+  );
 }
 
 /** Applies seed content once per SEED_VERSION. Safe to call on every start. */
@@ -186,7 +515,14 @@ export async function applySeed(): Promise<boolean> {
   if ((meta?.value as number) >= SEED_VERSION) return false;
 
   await putMissing("profile", [
-    repo.build("profile", { id: seedId("profile"), name: "Dharmaraj Aparadh", tagline: "AI Engineer in training", target_title: "AI Engineer", lock_in_start_date: today(), timezone: "Asia/Kolkata" }),
+    repo.build("profile", {
+      id: seedId("profile"),
+      name: "Dharmaraj Aparadh",
+      tagline: "AI Engineer in training",
+      target_title: "AI Engineer",
+      lock_in_start_date: today(),
+      timezone: "Asia/Kolkata",
+    }),
   ]);
   await putMissing("settings", [
     repo.build("settings", {
@@ -206,9 +542,30 @@ export async function applySeed(): Promise<boolean> {
   stages.forEach((s, i) => {
     const id = seedId(`path_stages:${s.key}`);
     stageRows.push(
-      repo.build("path_stages", { id, section: s.section, lane: s.lane, order_no: i, title: s.title, description: s.description ?? null, gate_criteria: s.gate ?? null, target_week: s.week ?? null, status: i === 0 || s.key === "llm-w1" || s.key.endsWith("-1") ? "active" : "todo" }),
+      repo.build("path_stages", {
+        id,
+        section: s.section,
+        lane: s.lane,
+        order_no: i,
+        title: s.title,
+        description: s.description ?? null,
+        gate_criteria: s.gate ?? null,
+        target_week: s.week ?? null,
+        status: i === 0 || s.key === "llm-w1" || s.key.endsWith("-1") ? "active" : "todo",
+      }),
     );
-    s.items.forEach((title, j) => itemRows.push(repo.build("path_items", { id: seedId(`path_items:${s.key}:${j}`), stage_id: id, section: s.section, order_no: j, title, target_week: s.week ?? null })));
+    s.items.forEach((title, j) =>
+      itemRows.push(
+        repo.build("path_items", {
+          id: seedId(`path_items:${s.key}:${j}`),
+          stage_id: id,
+          section: s.section,
+          order_no: j,
+          title,
+          target_week: s.week ?? null,
+        }),
+      ),
+    );
   });
   await putMissing("path_stages", stageRows);
   await putMissing("path_items", itemRows);
@@ -227,7 +584,17 @@ export async function applySeed(): Promise<boolean> {
   ]);
   await putMissing(
     "subjects",
-    sem3Subjects.map(([name, rank, ese, kind], i) => repo.build("subjects", { id: seedId(`subjects:sem3:${i}`), semester_id: sem3, name, importance_rank: rank, has_ese: ese, kind, order_no: i })),
+    sem3Subjects.map(([name, rank, ese, kind], i) =>
+      repo.build("subjects", {
+        id: seedId(`subjects:sem3:${i}`),
+        semester_id: sem3,
+        name,
+        importance_rank: rank,
+        has_ese: ese,
+        kind,
+        order_no: i,
+      }),
+    ),
   );
 
   // Stuck ladder from the lock-in week: 15 → 20 → 25 → 30 → 45
@@ -235,7 +602,9 @@ export async function applySeed(): Promise<boolean> {
   const w0 = weekStart(today());
   await putMissing(
     "stuck_ladder",
-    [15, 20, 25, 30, 45].map((m, i) => repo.build("stuck_ladder", { id: seedId(`stuck_ladder:${i}`), week_start: addDays(w0, i * 7), target_min: m })),
+    [15, 20, 25, 30, 45].map((m, i) =>
+      repo.build("stuck_ladder", { id: seedId(`stuck_ladder:${i}`), week_start: addDays(w0, i * 7), target_min: m }),
+    ),
   );
 
   await db.meta.put({ key: "seed_version", value: SEED_VERSION });

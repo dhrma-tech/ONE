@@ -7,10 +7,26 @@ export interface Quote {
 }
 
 export const QUOTES: Quote[] = [
-  { text: "Waste no more time arguing about what a good man should be. Be one.", by: "Marcus Aurelius", source: "Meditations" },
-  { text: "The impediment to action advances action. What stands in the way becomes the way.", by: "Marcus Aurelius", source: "Meditations" },
-  { text: "It is not that we have a short time to live, but that we waste a lot of it.", by: "Seneca", source: "On the Shortness of Life" },
-  { text: "First say to yourself what you would be; and then do what you have to do.", by: "Epictetus", source: "Discourses" },
+  {
+    text: "Waste no more time arguing about what a good man should be. Be one.",
+    by: "Marcus Aurelius",
+    source: "Meditations",
+  },
+  {
+    text: "The impediment to action advances action. What stands in the way becomes the way.",
+    by: "Marcus Aurelius",
+    source: "Meditations",
+  },
+  {
+    text: "It is not that we have a short time to live, but that we waste a lot of it.",
+    by: "Seneca",
+    source: "On the Shortness of Life",
+  },
+  {
+    text: "First say to yourself what you would be; and then do what you have to do.",
+    by: "Epictetus",
+    source: "Discourses",
+  },
   { text: "Well done is better than well said.", by: "Benjamin Franklin", source: "Poor Richard's Almanack" },
   { text: "Simplicity is prerequisite for reliability.", by: "Edsger W. Dijkstra" },
   { text: "Talk is cheap. Show me the code.", by: "Linus Torvalds" },

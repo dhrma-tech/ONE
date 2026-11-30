@@ -8,7 +8,8 @@ export function topoOrder(): TableName[] {
     if (done.has(t)) return;
     if (stack.has(t)) throw new Error(`cycle at ${t}`);
     stack.add(t);
-    for (const c of Object.values((TABLES[t] as TableDef).cols) as Col[]) if (c.ref && c.ref !== t) visit(c.ref as TableName, stack);
+    for (const c of Object.values((TABLES[t] as TableDef).cols) as Col[])
+      if (c.ref && c.ref !== t) visit(c.ref as TableName, stack);
     stack.delete(t);
     done.add(t);
     out.push(t);

@@ -10,7 +10,8 @@ export function xLength(text: string): number {
   const without = urls.reduce((t, u) => t.replace(u, ""), text);
   return [...without].length + urls.length * 23;
 }
-export const postLength = (platform: "x" | "linkedin", text: string) => (platform === "x" ? xLength(text) : [...text].length);
+export const postLength = (platform: "x" | "linkedin", text: string) =>
+  platform === "x" ? xLength(text) : [...text].length;
 
 export const xIntentUrl = (text: string) => `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
 /** LinkedIn's share URL only takes a link, so ONE copies the text and opens the composer. */
@@ -20,9 +21,11 @@ export const LINKEDIN_COMPOSER = "https://www.linkedin.com/feed/?shareActive=tru
 export function postHints(platform: "x" | "linkedin", text: string): string[] {
   const h: string[] = [];
   if (platform === "linkedin" && /(^|\s)#\w/.test(text)) h.push("No hashtags on LinkedIn.");
-  if (platform === "x" && /\bday\s*\d+\s*(of|\/)/i.test(text)) h.push('Skip "day N of learning". Say the specific thing that clicked.');
+  if (platform === "x" && /\bday\s*\d+\s*(of|\/)/i.test(text))
+    h.push('Skip "day N of learning". Say the specific thing that clicked.');
   if (postLength(platform, text) > LIMITS[platform]) h.push(`Over ${LIMITS[platform]} characters.`);
-  if (/\b(job|internship|hiring|opportunit(y|ies))\b/i.test(text) && platform === "linkedin") h.push("Careful: this reads like a job ask.");
+  if (/\b(job|internship|hiring|opportunit(y|ies))\b/i.test(text) && platform === "linkedin")
+    h.push("Careful: this reads like a job ask.");
   return h;
 }
 
@@ -48,7 +51,8 @@ export const LADDER = [
 ];
 
 /** Suggested rung from the lock-in start (week 1-4, capped). */
-export const ladderRung = (start: ISODate | null, today: ISODate): number => (start ? Math.min(4, Math.floor(daysBetween(start, today) / 7) + 1) : 1);
+export const ladderRung = (start: ISODate | null, today: ISODate): number =>
+  start ? Math.min(4, Math.floor(daysBetween(start, today) / 7) + 1) : 1;
 
 /** Count skills across market-intel rows (case-insensitive, trimmed), most frequent first. */
 export function topSkills(rows: { skills: string[] }[], n = 10): { skill: string; count: number }[] {
@@ -65,14 +69,23 @@ export function topSkills(rows: { skills: string[] }[], n = 10): { skill: string
   return [...m.values()].sort((a, b) => b.count - a.count || a.skill.localeCompare(b.skill)).slice(0, n);
 }
 
-export const parseSkills = (s: string): string[] => [...new Set(s.split(/[,;\n]/).map((x) => x.trim()).filter(Boolean))];
+export const parseSkills = (s: string): string[] => [
+  ...new Set(
+    s
+      .split(/[,;\n]/)
+      .map((x) => x.trim())
+      .filter(Boolean),
+  ),
+];
 
 /** Opus/WebM at ~32 kbps where supported (Chrome/Edge), else MP4/AAC (iOS Safari). */
 export function pickRecorderMime(isSupported: (m: string) => boolean): string | null {
-  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac"]) if (isSupported(m)) return m;
+  for (const m of ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/aac"])
+    if (isSupported(m)) return m;
   return null;
 }
-export const extFor = (mime: string) => (mime.includes("webm") ? "webm" : mime.includes("mp4") ? "m4a" : mime.includes("aac") ? "aac" : "bin");
+export const extFor = (mime: string) =>
+  mime.includes("webm") ? "webm" : mime.includes("mp4") ? "m4a" : mime.includes("aac") ? "aac" : "bin";
 
 export const FOLLOW_UP_QUESTIONS = [
   "What does a normal week look like on your team?",

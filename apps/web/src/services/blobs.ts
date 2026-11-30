@@ -8,7 +8,14 @@ export type Bucket = "progress-photos" | "recordings" | "pyq";
 const localKey = (bucket: Bucket, object: string) => `${bucket}/local/${object}`;
 
 export async function saveBlob(bucket: Bucket, object: string, blob: Blob): Promise<void> {
-  await db.blobs.put({ path: localKey(bucket, object), bucket, blob, mime: blob.type || "application/octet-stream", uploaded: 0, created_at: new Date().toISOString() });
+  await db.blobs.put({
+    path: localKey(bucket, object),
+    bucket,
+    blob,
+    mime: blob.type || "application/octet-stream",
+    uploaded: 0,
+    created_at: new Date().toISOString(),
+  });
 }
 
 const urlCache = new Map<string, { url: string; until: number }>();

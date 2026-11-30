@@ -3,10 +3,32 @@ import type { SectionId } from "@/lib/sections";
 import { levelFromXp } from "./levels";
 
 export type XpKind =
-  | "task_done" | "one_thing_done" | "block1_done" | "focus_minutes" | "video_done" | "note_reviewed" | "problem_solved"
-  | "problem_logged" | "unit_cracked" | "gate_passed" | "workout_logged" | "workout_minimum" | "weigh_in" | "diet_logged"
-  | "water_target" | "meditation" | "flashcards_session" | "reading_session" | "book_finished" | "recording"
-  | "conversation" | "contact_talked" | "outreach_day" | "post_published" | "review_submitted" | "weekly_review"
+  | "task_done"
+  | "one_thing_done"
+  | "block1_done"
+  | "focus_minutes"
+  | "video_done"
+  | "note_reviewed"
+  | "problem_solved"
+  | "problem_logged"
+  | "unit_cracked"
+  | "gate_passed"
+  | "workout_logged"
+  | "workout_minimum"
+  | "weigh_in"
+  | "diet_logged"
+  | "water_target"
+  | "meditation"
+  | "flashcards_session"
+  | "reading_session"
+  | "book_finished"
+  | "recording"
+  | "conversation"
+  | "contact_talked"
+  | "outreach_day"
+  | "post_published"
+  | "review_submitted"
+  | "weekly_review"
   | "achievement";
 
 export const XP: Record<XpKind, number> = {

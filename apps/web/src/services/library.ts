@@ -25,13 +25,22 @@ export function sortQueue(videos: QueueVideo[]): QueueVideo[] {
 }
 
 export async function loadQueue(section?: string): Promise<QueueVideo[]> {
-  const [videos, progress, items, stages] = await Promise.all([db.t("videos").toArray(), db.t("video_progress").toArray(), db.t("path_items").toArray(), db.t("path_stages").toArray()]);
+  const [videos, progress, items, stages] = await Promise.all([
+    db.t("videos").toArray(),
+    db.t("video_progress").toArray(),
+    db.t("path_items").toArray(),
+    db.t("path_stages").toArray(),
+  ]);
   const prog = new Map(progress.filter((p) => !p.deleted_at).map((p) => [p.video_id, p]));
   const stageOrder = new Map(stages.map((s) => [s.id, (s.target_week ?? 99) * 100 + s.order_no]));
   const itemOrder = new Map(items.map((i) => [i.id, (stageOrder.get(i.stage_id) ?? 9999) * 100 + i.order_no]));
   const list = videos
     .filter((v) => !v.deleted_at && v.approved && !v.rejected && (!section || v.section === section))
-    .map((v) => ({ ...v, progress: prog.get(v.id), pathOrder: v.path_item_id ? (itemOrder.get(v.path_item_id) ?? 1e8) : 1e9 }))
+    .map((v) => ({
+      ...v,
+      progress: prog.get(v.id),
+      pathOrder: v.path_item_id ? (itemOrder.get(v.path_item_id) ?? 1e8) : 1e9,
+    }))
     .filter((v) => v.progress?.status !== "done");
   return sortQueue(list);
 }

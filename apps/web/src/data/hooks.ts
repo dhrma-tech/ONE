@@ -12,12 +12,15 @@ export function useRows<K extends TableName>(
   return useLiveQuery(async () => {
     const all = (await db.t(table).toArray()) as Rows[K][];
     return all.filter((r) => !r.deleted_at && (!filter || filter(r)));
-     
   }, [table, ...deps]);
 }
 
 /** Live rows where an indexed column equals a value. */
-export function useWhere<K extends TableName>(table: K, index: string, value: string | number | null | undefined): Rows[K][] | undefined {
+export function useWhere<K extends TableName>(
+  table: K,
+  index: string,
+  value: string | number | null | undefined,
+): Rows[K][] | undefined {
   return useLiveQuery(async () => {
     if (value === null || value === undefined) return [];
     const rows = (await db.table(table).where(index).equals(value).toArray()) as Rows[K][];

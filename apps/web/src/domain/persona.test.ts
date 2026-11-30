@@ -1,4 +1,15 @@
-import { baselineDue, extFor, ladderRung, nextBaseline, parseSkills, pickRecorderMime, postHints, topSkills, xIntentUrl, xLength } from "./persona";
+import {
+  baselineDue,
+  extFor,
+  ladderRung,
+  nextBaseline,
+  parseSkills,
+  pickRecorderMime,
+  postHints,
+  topSkills,
+  xIntentUrl,
+  xLength,
+} from "./persona";
 
 describe("posts", () => {
   it("counts X URLs as 23 characters", () => {
@@ -31,7 +42,11 @@ describe("speaking + ladder + intel", () => {
     expect(ladderRung("2026-11-27", "2027-03-01")).toBe(4);
   });
   it("tallies skills case-insensitively", () => {
-    const t = topSkills([{ skills: ["Python", "RAG"] }, { skills: ["python", "LangChain"] }, { skills: ["RAG", "Python "] }]);
+    const t = topSkills([
+      { skills: ["Python", "RAG"] },
+      { skills: ["python", "LangChain"] },
+      { skills: ["RAG", "Python "] },
+    ]);
     expect(t[0]).toEqual({ skill: "Python", count: 3 });
     expect(t[1]).toEqual({ skill: "RAG", count: 2 });
     expect(parseSkills("Python, RAG;  evals\nPython")).toEqual(["Python", "RAG", "evals"]);

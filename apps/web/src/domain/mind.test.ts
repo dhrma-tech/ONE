@@ -32,7 +32,7 @@ describe("SM-2", () => {
 describe("cube + math + ladder", () => {
   it("makes valid scrambles", () => {
     let seed = 1;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const s = scramble(25, rnd).split(" ");
     expect(s).toHaveLength(25);
     for (let i = 1; i < s.length; i++) expect(s[i][0]).not.toBe(s[i - 1][0]);

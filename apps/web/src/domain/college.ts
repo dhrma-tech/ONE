@@ -103,13 +103,16 @@ export function planMilestones(units: PlanUnit[], from: ISODate, blockDays = 4):
     unit_ids: [],
   }));
   const ordered = [...units].sort(
-    (a, b) => (a.examDate ?? "9999").localeCompare(b.examDate ?? "9999") || a.importance - b.importance || a.number - b.number,
+    (a, b) =>
+      (a.examDate ?? "9999").localeCompare(b.examDate ?? "9999") || a.importance - b.importance || a.number - b.number,
   );
   const cap = Math.max(1, Math.ceil(ordered.length / nBlocks));
   for (const u of ordered) {
     const deadline = u.examDate ? addDays(u.examDate, -1) : lastExam;
     let target = blocks.find((b) => b.unit_ids.length < cap && b.end_date <= deadline);
-    target ??= [...blocks].filter((b) => b.start_date <= deadline).sort((a, b) => a.unit_ids.length - b.unit_ids.length)[0];
+    target ??= [...blocks]
+      .filter((b) => b.start_date <= deadline)
+      .sort((a, b) => a.unit_ids.length - b.unit_ids.length)[0];
     target ??= blocks[0];
     target.unit_ids.push(u.id);
   }

@@ -85,7 +85,10 @@ export const repo = {
     if (!rows.length) return rows;
     await db.transaction("rw", db.table(table), db.outbox, async () => {
       await db.t(table).bulkPut(rows);
-      await enqueue(table, rows.map((r) => r.id));
+      await enqueue(
+        table,
+        rows.map((r) => r.id),
+      );
     });
     notify();
     return rows;
@@ -132,7 +135,11 @@ export const repo = {
     if (!rows.length) return;
     await db.transaction("rw", db.table(table), db.outbox, async () => {
       await db.t(table).bulkPut(rows);
-      if (queue) await enqueue(table, rows.map((r) => r.id));
+      if (queue)
+        await enqueue(
+          table,
+          rows.map((r) => r.id),
+        );
     });
     notify();
   },
@@ -140,4 +147,5 @@ export const repo = {
   build,
 };
 
-export const alive = <T extends { deleted_at?: string | null }>(r: T | undefined | null): r is T => !!r && !r.deleted_at;
+export const alive = <T extends { deleted_at?: string | null }>(r: T | undefined | null): r is T =>
+  !!r && !r.deleted_at;

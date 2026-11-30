@@ -36,17 +36,55 @@ const firstOn = (from: ISODate, days: number[]): ISODate => {
 
 export async function buildCalendarEvents(from: ISODate = today()): Promise<PushEvent[]> {
   const live = <T extends { deleted_at: string | null }>(x: T[]) => x.filter((r) => !r.deleted_at);
-  const [habits, exams, subjects, hackathons, settings] = await Promise.all([db.t("habits").toArray().then(live), db.t("exams").toArray().then(live), db.t("subjects").toArray().then(live), db.t("hackathons").toArray().then(live), getSettings()]);
+  const [habits, exams, subjects, hackathons, settings] = await Promise.all([
+    db.t("habits").toArray().then(live),
+    db.t("exams").toArray().then(live),
+    db.t("subjects").toArray().then(live),
+    db.t("hackathons").toArray().then(live),
+    getSettings(),
+  ]);
   const t = withDefaults(settings?.targets);
   const out: PushEvent[] = [];
-  const recurring = (key: string, summary: string, days: number[], time: string, minutes: number, reminder = false, description?: string) => {
+  const recurring = (
+    key: string,
+    summary: string,
+    days: number[],
+    time: string,
+    minutes: number,
+    reminder = false,
+    description?: string,
+  ) => {
     if (!days.length || !time) return;
     const d = firstOn(from, days);
-    out.push({ key, summary, description, start: addMin(d, time, 0), end: addMin(d, time, Math.max(15, minutes)), rrule: `RRULE:FREQ=WEEKLY;BYDAY=${days.map((x) => BYDAY[x]).join(",")}`, reminder });
+    out.push({
+      key,
+      summary,
+      description,
+      start: addMin(d, time, 0),
+      end: addMin(d, time, Math.max(15, minutes)),
+      rrule: `RRULE:FREQ=WEEKLY;BYDAY=${days.map((x) => BYDAY[x]).join(",")}`,
+      reminder,
+    });
   };
   // The nightly review: the only event with a reminder.
-  recurring("review", "ONE · Nightly review", [0, 1, 2, 3, 4, 5, 6], t.review_time, 30, true, "Open ONE → Home → Nightly review. Then lights out.");
-  recurring("weekly-review", "ONE · Weekly review", [0], t.weekly_review_time, 45, false, "Grade the week, top 3 wins/fails, next week's 3 priorities.");
+  recurring(
+    "review",
+    "ONE · Nightly review",
+    [0, 1, 2, 3, 4, 5, 6],
+    t.review_time,
+    30,
+    true,
+    "Open ONE → Home → Nightly review. Then lights out.",
+  );
+  recurring(
+    "weekly-review",
+    "ONE · Weekly review",
+    [0],
+    t.weekly_review_time,
+    45,
+    false,
+    "Grade the week, top 3 wins/fails, next week's 3 priorities.",
+  );
   recurring("gym", "Gym", t.gym_days, t.gym_time, 60);
   for (const h of habits) {
     if (!h.calendar || !h.active || !h.time || h.section === "home" || /^gym/i.test(h.title)) continue;
@@ -55,9 +93,24 @@ export async function buildCalendarEvents(from: ISODate = today()): Promise<Push
   const subj = new Map(subjects.map((s) => [s.id, s.name]));
   for (const e of exams) {
     if (e.date < from) continue;
-    out.push(e.start_time ? { key: `exam:${e.id}`, summary: `${e.kind.toUpperCase()}: ${subj.get(e.subject_id) ?? "Exam"}`, start: `${e.date}T${e.start_time.slice(0, 5)}`, end: addMin(e.date, e.start_time.slice(0, 5), 180) } : { key: `exam:${e.id}`, summary: `${e.kind.toUpperCase()}: ${subj.get(e.subject_id) ?? "Exam"}`, start: e.date });
+    out.push(
+      e.start_time
+        ? {
+            key: `exam:${e.id}`,
+            summary: `${e.kind.toUpperCase()}: ${subj.get(e.subject_id) ?? "Exam"}`,
+            start: `${e.date}T${e.start_time.slice(0, 5)}`,
+            end: addMin(e.date, e.start_time.slice(0, 5), 180),
+          }
+        : {
+            key: `exam:${e.id}`,
+            summary: `${e.kind.toUpperCase()}: ${subj.get(e.subject_id) ?? "Exam"}`,
+            start: e.date,
+          },
+    );
   }
-  for (const h of hackathons) if (h.deadline && h.deadline >= from && h.status !== "skipped") out.push({ key: `hackathon:${h.id}`, summary: `Deadline: ${h.name}`, start: h.deadline });
+  for (const h of hackathons)
+    if (h.deadline && h.deadline >= from && h.status !== "skipped")
+      out.push({ key: `hackathon:${h.id}`, summary: `Deadline: ${h.name}`, start: h.deadline });
   return out;
 }
 

@@ -7,20 +7,35 @@ import { api, ApiError } from "@/lib/api";
 import { today } from "@/lib/dates";
 import { getSettings } from "./settings";
 
-export type Provider = "google" | "github" | "leetcode" | "chesscom" | "buffer" | "youtube" | "apple_music" | "obsidian";
+export type Provider =
+  "google" | "github" | "leetcode" | "chesscom" | "buffer" | "youtube" | "apple_music" | "obsidian";
 
-export async function setStatus(provider: Provider, status: "connected" | "error" | "stale" | "off", error?: string, meta?: Record<string, unknown>) {
+export async function setStatus(
+  provider: Provider,
+  status: "connected" | "error" | "stale" | "off",
+  error?: string,
+  meta?: Record<string, unknown>,
+) {
   const cur = (await db.t("integration_status").where("provider").equals(provider).toArray())[0];
-  await repo.upsertBy("integration_status", { provider }, {
-    status,
-    last_error: error ?? null,
-    ...(status === "connected" ? { last_ok_at: new Date().toISOString() } : {}),
-    meta: { ...(cur?.meta ?? {}), ...(meta ?? {}) },
-  });
+  await repo.upsertBy(
+    "integration_status",
+    { provider },
+    {
+      status,
+      last_error: error ?? null,
+      ...(status === "connected" ? { last_ok_at: new Date().toISOString() } : {}),
+      meta: { ...(cur?.meta ?? {}), ...(meta ?? {}) },
+    },
+  );
 }
 
 export function useStatus(provider: Provider) {
-  return useLiveQuery(async () => (await db.t("integration_status").where("provider").equals(provider).toArray()).find((r) => !r.deleted_at) ?? null, [provider]);
+  return useLiveQuery(
+    async () =>
+      (await db.t("integration_status").where("provider").equals(provider).toArray()).find((r) => !r.deleted_at) ??
+      null,
+    [provider],
+  );
 }
 
 const errMsg = (e: unknown) => (e instanceof ApiError ? e.code : String((e as Error)?.message ?? e));
@@ -29,7 +44,9 @@ export async function refreshLeetcode(): Promise<boolean> {
   const u = (await getSettings())?.usernames?.leetcode;
   if (!u) return false;
   try {
-    const r = await api.get<{ easy: number; medium: number; hard: number; total: number; ranking: number | null }>(`/api/leetcode?u=${encodeURIComponent(u)}`);
+    const r = await api.get<{ easy: number; medium: number; hard: number; total: number; ranking: number | null }>(
+      `/api/leetcode?u=${encodeURIComponent(u)}`,
+    );
     await repo.upsertBy("leetcode_snapshots", { date: today() }, r);
     await setStatus("leetcode", "connected");
     return true;
@@ -40,8 +57,23 @@ export async function refreshLeetcode(): Promise<boolean> {
 }
 
 export interface ChessResult {
-  stats: { rapid: number | null; blitz: number | null; bullet: number | null; daily: number | null; puzzles: number | null; puzzle_rush_best: number | null };
-  games: { url: string; end_time: string; time_class: string; result: string; accuracy: number | null; opponent: string; pgn: string }[];
+  stats: {
+    rapid: number | null;
+    blitz: number | null;
+    bullet: number | null;
+    daily: number | null;
+    puzzles: number | null;
+    puzzle_rush_best: number | null;
+  };
+  games: {
+    url: string;
+    end_time: string;
+    time_class: string;
+    result: string;
+    accuracy: number | null;
+    opponent: string;
+    pgn: string;
+  }[];
 }
 
 export async function refreshChess(): Promise<boolean> {
@@ -50,7 +82,8 @@ export async function refreshChess(): Promise<boolean> {
   try {
     const r = await api.get<ChessResult>(`/api/chesscom?u=${encodeURIComponent(u)}`);
     await repo.upsertBy("chess_snapshots", { date: today() }, r.stats);
-    for (const g of r.games.slice(0, 20)) await repo.upsertBy("chess_games", { url: g.url }, { ...g, archive_url: null });
+    for (const g of r.games.slice(0, 20))
+      await repo.upsertBy("chess_games", { url: g.url }, { ...g, archive_url: null });
     await setStatus("chesscom", "connected");
     return true;
   } catch (e) {
@@ -61,8 +94,17 @@ export async function refreshChess(): Promise<boolean> {
 
 export async function refreshGithub(): Promise<boolean> {
   try {
-    const r = await api.get<{ contributions: number; pushes_today: number; pushes_week: number; calendar: { date: string; count: number }[] }>(`/api/github`);
-    await repo.upsertBy("github_snapshots", { date: today() }, { contributions: r.contributions, pushes_today: r.pushes_today, calendar: r.calendar });
+    const r = await api.get<{
+      contributions: number;
+      pushes_today: number;
+      pushes_week: number;
+      calendar: { date: string; count: number }[];
+    }>(`/api/github`);
+    await repo.upsertBy(
+      "github_snapshots",
+      { date: today() },
+      { contributions: r.contributions, pushes_today: r.pushes_today, calendar: r.calendar },
+    );
     await setStatus("github", "connected", undefined, { pushes_week: r.pushes_week });
     return true;
   } catch (e) {
@@ -85,5 +127,9 @@ export async function refreshIfStale(p: "leetcode" | "chesscom" | "github"): Pro
 }
 
 export function useLatest<K extends "leetcode_snapshots" | "chess_snapshots" | "github_snapshots">(table: K) {
-  return useLiveQuery(async () => (await db.t(table).toArray()).filter((r) => !r.deleted_at).sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null, [table]);
+  return useLiveQuery(
+    async () =>
+      (await db.t(table).toArray()).filter((r) => !r.deleted_at).sort((a, b) => (a.date < b.date ? 1 : -1))[0] ?? null,
+    [table],
+  );
 }

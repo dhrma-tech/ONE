@@ -12,7 +12,16 @@ export type Command =
   | { kind: "review" }
   | { kind: "note"; text: string };
 
-const SECTION_TAGS: Record<string, string> = { career: "career", c: "career", mind: "mind", m: "mind", body: "body", b: "body", persona: "persona", p: "persona" };
+const SECTION_TAGS: Record<string, string> = {
+  career: "career",
+  c: "career",
+  mind: "mind",
+  m: "mind",
+  body: "body",
+  b: "body",
+  persona: "persona",
+  p: "persona",
+};
 
 export function parseCommand(input: string): Command | null {
   const s = input.trim().replace(/\s+/g, " ");
@@ -23,10 +32,12 @@ export function parseCommand(input: string): Command | null {
     return { kind: "water", ml: Math.round(m[2] === "l" || (n < 10 && !m[2]) ? n * 1000 : n) };
   }
   if ((m = l.match(/^(?:log )?weight (\d{2,3}(?:\.\d+)?)\s*(?:kg)?$/))) return { kind: "weight", kg: Number(m[1]) };
-  if ((m = l.match(/^(?:start )?focus(?: (\d{1,3}))?(?: ?min)?$/))) return { kind: "focus", minutes: m[1] ? Number(m[1]) : 25 };
+  if ((m = l.match(/^(?:start )?focus(?: (\d{1,3}))?(?: ?min)?$/)))
+    return { kind: "focus", minutes: m[1] ? Number(m[1]) : 25 };
   if ((m = l.match(/^(?:log )?protein (\d{1,3})\s*g?$/))) return { kind: "protein", grams: Number(m[1]) };
   if ((m = l.match(/^(?:log )?(?:kcal|calories|cal) (\d{2,4})$/))) return { kind: "kcal", calories: Number(m[1]) };
-  if ((m = l.match(/^(?:log )?(?:meditate|meditation) (\d{1,3})(?: ?min)?$/))) return { kind: "meditate", minutes: Number(m[1]) };
+  if ((m = l.match(/^(?:log )?(?:meditate|meditation) (\d{1,3})(?: ?min)?$/)))
+    return { kind: "meditate", minutes: Number(m[1]) };
   if ((m = l.match(/^(?:log )?english (\d{1,3})(?: ?min)?$/))) return { kind: "english", minutes: Number(m[1]) };
   if (l === "theme" || l === "toggle theme") return { kind: "theme" };
   if (l === "review" || l === "nightly review") return { kind: "review" };

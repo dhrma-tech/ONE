@@ -8,7 +8,11 @@ export function firstReview(created: ISODate): { next_review_at: ISODate; review
 }
 
 /** Grade a due review. Remembered → next interval (null after 90 days: graduated). Forgot → back to day 1. */
-export function gradeReview(stage: number, remembered: boolean, on: ISODate): { next_review_at: ISODate | null; review_stage: number } {
+export function gradeReview(
+  stage: number,
+  remembered: boolean,
+  on: ISODate,
+): { next_review_at: ISODate | null; review_stage: number } {
   if (!remembered) return { next_review_at: addDays(on, 1), review_stage: 0 };
   const next = stage + 1;
   if (next >= REVIEW_DAYS.length) return { next_review_at: null, review_stage: REVIEW_DAYS.length };
@@ -38,9 +42,16 @@ export function pickNews(items: NewsIn[], already: string[] = [], cap = NEWS_CAP
   const all = [...uniq.values()].sort((a, b) => b.sc - a.sc || b.ts - a.ts);
   const room = Math.max(0, cap - already.length);
   const out: NewsIn[] = [];
-  for (const [g, q] of Object.entries(QUOTA)) for (const i of all.filter((x) => x.g === g).slice(0, q)) if (out.length < room) out.push(i);
+  for (const [g, q] of Object.entries(QUOTA))
+    for (const i of all.filter((x) => x.g === g).slice(0, q)) if (out.length < room) out.push(i);
   for (const i of all) if (out.length < room && !out.includes(i)) out.push(i);
   return out;
 }
 
-export const normUrl = (u: string) => u.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/[?#].*$/, "").replace(/\/$/, "");
+export const normUrl = (u: string) =>
+  u
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\/(www\.)?/, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/$/, "");

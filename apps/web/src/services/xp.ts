@@ -5,7 +5,13 @@ import { today, type ISODate } from "@/lib/dates";
 import { toast } from "@/ui/overlay";
 
 /** Award XP once per (kind, ref_table, ref_id). Returns points awarded (0 if already awarded). */
-export async function award(kind: XpKind, section: string, ref_table = "", ref_id = "", opts: { date?: ISODate; points?: number; quiet?: boolean } = {}): Promise<number> {
+export async function award(
+  kind: XpKind,
+  section: string,
+  ref_table = "",
+  ref_id = "",
+  opts: { date?: ISODate; points?: number; quiet?: boolean } = {},
+): Promise<number> {
   const existing = await db.t("xp_events").where("[kind+ref_table+ref_id]").equals([kind, ref_table, ref_id]).first();
   const points = opts.points ?? XP[kind];
   if (points <= 0) return 0;

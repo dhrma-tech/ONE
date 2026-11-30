@@ -99,7 +99,13 @@ export async function pull(remote: RemoteApi): Promise<{ pulled: number; conflic
           if (!l || r.updated_at >= l.updated_at) {
             if (l && pending.has(`${t}:${r.id}`) && r.updated_at > l.updated_at) {
               conflicts++;
-              void db.sync_log.add({ at: nowIso(), kind: "conflict", table: t, row_id: r.id, message: "remote newer than unsynced local edit; remote kept" });
+              void db.sync_log.add({
+                at: nowIso(),
+                kind: "conflict",
+                table: t,
+                row_id: r.id,
+                message: "remote newer than unsynced local edit; remote kept",
+              });
             }
             toPut.push(r);
           }

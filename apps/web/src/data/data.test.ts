@@ -89,7 +89,11 @@ describe("sync", () => {
     expect(remote.store.get("tasks")!.get(t.id)!.user_id).toBe("u1");
 
     // Another device edits it later
-    remote.serverWrite("tasks", { ...remote.store.get("tasks")!.get(t.id)!, title: "Meditate 10", updated_at: "2099-01-01T00:00:00.000Z" } as unknown as BaseRow);
+    remote.serverWrite("tasks", {
+      ...remote.store.get("tasks")!.get(t.id)!,
+      title: "Meditate 10",
+      updated_at: "2099-01-01T00:00:00.000Z",
+    } as unknown as BaseRow);
     const r2 = await pull(remote);
     expect(r2.pulled).toBeGreaterThan(0);
     expect((await db.t("tasks").get(t.id))!.title).toBe("Meditate 10");
@@ -101,7 +105,11 @@ describe("sync", () => {
   it("does not let an older remote row overwrite a newer local one", async () => {
     const remote = fakeRemote();
     const t = await repo.insert("tasks", { section: "body", title: "local newest" });
-    remote.serverWrite("tasks", { ...t, title: "old remote", updated_at: "2000-01-01T00:00:00.000Z" } as unknown as BaseRow);
+    remote.serverWrite("tasks", {
+      ...t,
+      title: "old remote",
+      updated_at: "2000-01-01T00:00:00.000Z",
+    } as unknown as BaseRow);
     await pull(remote);
     expect((await db.t("tasks").get(t.id))!.title).toBe("local newest");
   });
