@@ -5,7 +5,7 @@ import { db } from "@/data/db";
 import { repo } from "@/data/repo";
 import { api } from "@/lib/api";
 import { today } from "@/lib/dates";
-import { NEWS_CAP, pickNews, type NewsIn } from "@/domain/career";
+import { NEWS_CAP, normUrl, pickNews, type NewsIn } from "@/domain/career";
 import { Button, Card, Chip, Empty, IconButton, toast } from "@/ui";
 
 export default function News() {
@@ -72,11 +72,16 @@ export default function News() {
                 <IconButton
                   icon="book"
                   size="sm"
-                  label="Save to reading list"
+                  label={n.saved ? "Saved to reading list" : "Save to reading list"}
+                  disabled={n.saved}
                   onClick={async () => {
-                    await repo.insert("reading_list", { url: n.url, title: n.title });
+                    if (n.saved) return;
+                    const existing = (await db.t("reading_list").toArray()).some(
+                      (r) => !r.deleted_at && normUrl(r.url) === normUrl(n.url),
+                    );
+                    if (!existing) await repo.insert("reading_list", { url: n.url, title: n.title });
                     await repo.patch("news_items", n.id, { saved: true });
-                    toast.ok("Saved to Reading.");
+                    toast.ok(existing ? "Already in Reading." : "Saved to Reading.");
                   }}
                 />
                 <IconButton
