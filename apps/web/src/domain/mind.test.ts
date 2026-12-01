@@ -43,6 +43,7 @@ describe("cube + math + ladder", () => {
     expect(ao5([null, null, 1, 2, 3])).toBeNull();
     expect(ao5([1, 2, 3])).toBeNull();
     expect(fmtMs(83450)).toBe("1:23.45");
+    expect(fmtMs(119996)).toBe("2:00.00");
     expect(fmtMs(null)).toBe("DNF");
   });
   it("generates drills with correct answers", () => {

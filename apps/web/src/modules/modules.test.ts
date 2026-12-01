@@ -49,8 +49,12 @@ describe("thumbnails", () => {
     expect(youtubeId("https://youtu.be/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
     expect(youtubeId("https://www.youtube.com/shorts/dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
     expect(youtubeId("dQw4w9WgXcQ")).toBe("dQw4w9WgXcQ");
+    expect(youtubeId("https://youtu.be/short")).toBeNull();
+    expect(youtubeId("https://youtu.be/too-long-id-here")).toBeNull();
     expect(youtubeId("https://example.com/x")).toBeNull();
     expect(fmtDuration(3725)).toBe("1:02:05");
+    expect(fmtDuration(65.9)).toBe("1:05");
+    expect(fmtDuration(-5)).toBe("");
   });
   it("parses bulk lists and JSON", () => {
     expect(parseBulk("https://youtu.be/dQw4w9WgXcQ\ndQw4w9WgXcQ\nnope").map((x) => x.youtube_id)).toEqual([

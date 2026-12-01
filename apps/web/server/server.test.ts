@@ -65,6 +65,9 @@ describe("server helpers", () => {
   it("parses YouTube ISO durations", () => {
     expect(parseIsoDuration("PT1H2M5S")).toBe(3725);
     expect(parseIsoDuration("PT45S")).toBe(45);
+    expect(parseIsoDuration("P")).toBeNull();
+    expect(parseIsoDuration("PT")).toBeNull();
+    expect(parseIsoDuration("")).toBeNull();
   });
   it("routes and 404s", async () => {
     expect(

@@ -4,8 +4,8 @@ import { env, json, type Handler } from "../http.js";
 import { requireUser } from "../auth.js";
 
 export function parseIsoDuration(d: string): number | null {
-  const m = d.match(/^P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
-  if (!m) return null;
+  const m = d.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);
+  if (!m || m.slice(1).every((g) => g === undefined)) return null;
   const [, D, H, M, S] = m.map((x) => Number(x || 0));
   return D * 86400 + H * 3600 + M * 60 + S;
 }

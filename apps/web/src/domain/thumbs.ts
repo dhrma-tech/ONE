@@ -19,7 +19,10 @@ export function youtubeId(input: string): string | null {
   try {
     const u = new URL(s);
     const host = u.hostname.replace(/^www\.|^m\./, "");
-    if (host === "youtu.be") return u.pathname.slice(1, 12) || null;
+    if (host === "youtu.be") {
+      const m = u.pathname.match(/^\/([\w-]{11})(?:\/|$)/);
+      return m ? m[1] : null;
+    }
     if (host.endsWith("youtube.com") || host.endsWith("youtube-nocookie.com")) {
       const v = u.searchParams.get("v");
       if (v && /^[\w-]{11}$/.test(v)) return v;
@@ -33,9 +36,10 @@ export function youtubeId(input: string): string | null {
 }
 
 export const fmtDuration = (s: number | null | undefined): string => {
-  if (!s) return "";
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const x = s % 60;
+  if (s === null || s === undefined || !Number.isFinite(s) || s <= 0) return "";
+  const total = Math.floor(s);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const x = total % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")}` : `${m}:${String(x).padStart(2, "0")}`;
 };

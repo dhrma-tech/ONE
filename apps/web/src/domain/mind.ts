@@ -78,9 +78,11 @@ export function ao5(times: (number | null)[]): number | null {
 }
 
 export const fmtMs = (ms: number | null): string => {
-  if (ms === null || !Number.isFinite(ms)) return "DNF";
-  const s = ms / 1000;
-  return s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}` : s.toFixed(2);
+  if (ms === null || !Number.isFinite(ms) || ms < 0) return "DNF";
+  const cs = Math.round(ms / 10);
+  const mins = Math.floor(cs / 6000);
+  const sec = ((cs % 6000) / 100).toFixed(2);
+  return mins > 0 ? `${mins}:${sec.padStart(5, "0")}` : sec;
 };
 
 // ---------- Mental math ----------
