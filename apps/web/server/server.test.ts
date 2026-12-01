@@ -1,5 +1,5 @@
 import { parseLeetcode } from "./routes/leetcode";
-import { extractTitle, isPublicHost } from "./routes/linkTitle";
+import { extractTitle, fetchPublicHtml, isPublicHost } from "./routes/linkTitle";
 import { parseIsoDuration } from "./routes/video";
 import { handle } from "./router";
 
@@ -27,17 +27,40 @@ describe("server helpers", () => {
     expect(isPublicHost("example.com")).toBe(true);
     for (const h of [
       "localhost",
+      "localhost.",
       "127.0.0.1",
       "10.0.0.5",
+      "100.64.0.1",
       "192.168.1.1",
       "172.20.0.1",
       "169.254.169.254",
+      "198.18.0.1",
       "[::1]",
       "printer.local",
+      "db.internal.",
     ])
       expect(isPublicHost(h)).toBe(false);
     expect(extractTitle("<html><head><title>A &amp; B</title></head>")).toBe("A & B");
     expect(extractTitle('<meta property="og:title" content="OG wins"><title>x</title>')).toBe("OG wins");
+  });
+  it("blocks SSRF redirects to private hosts and allows safe public redirects", async () => {
+    const origFetch = globalThis.fetch;
+    try {
+      globalThis.fetch = vi
+        .fn()
+        .mockResolvedValueOnce(new Response(null, { status: 302, headers: { location: "http://127.0.0.1/admin" } }));
+      expect(await fetchPublicHtml(new URL("https://example.com/start"))).toBeNull();
+
+      globalThis.fetch = vi
+        .fn()
+        .mockResolvedValueOnce(new Response(null, { status: 301, headers: { location: "https://example.org/final" } }))
+        .mockResolvedValueOnce(new Response("<title>OK</title>", { status: 200 }));
+      const res = await fetchPublicHtml(new URL("https://example.com/start"));
+      expect(res?.status).toBe(200);
+      expect(await res?.text()).toBe("<title>OK</title>");
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
   it("parses YouTube ISO durations", () => {
     expect(parseIsoDuration("PT1H2M5S")).toBe(3725);
