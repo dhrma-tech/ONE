@@ -77,3 +77,6 @@ Added `.vscode/extensions.json`, `SECURITY.md`, package repository fields, DEPLO
 
 ### Housekeeping (2026-11-30)
 Whole repo Prettier-formatted (generated packs ignored); CI now runs `pnpm format:check`. Fixed verifyState accepting non-canonical base64url signatures (was a flaky test). 100 unit tests passing.
+
+### Hardening & docs (2026-12-01)
+Blocked SSRF via redirects in `/api/link-title` (`fetchPublicHtml` validates every hop + CGNAT/benchmarking ranges), tightened `youtu.be` ID and ISO/cube duration formatting, removed redundant dynamic `dates` import in `seed.ts`, prevented duplicate reading-list inserts from News room, expanded domain/server unit tests (101 passing), and added `docs/USER-GUIDE.md` linked from `README.md`. `pnpm format:check`, `pnpm check`, and `pnpm db:check` all green.
