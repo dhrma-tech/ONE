@@ -36,10 +36,14 @@ describe("college marks", () => {
     expect(subjectResult(th(8, 6, null), scale).warn).toMatch(/Need 26\/60/);
     expect(subjectResult(th(2, 2, null), scale).warn).toMatch(/Start now/);
   });
-  it("handles practicals (CA 60 + ESE 40) and close calls", () => {
+  it("handles practicals (CA 60 + ESE 40), audit subjects and close calls", () => {
     expect(
       subjectResult({ kind: "practical", credits: 1, ca: 30, mse: null, ese: 12, has_ese: true }, scale),
     ).toMatchObject({ total: 42, pass: true, warn: "Close to failing. Too close." });
+    expect(subjectResult({ kind: "audit", credits: 0, ca: null, mse: null, ese: null, has_ese: false }, scale)).toEqual(
+      { total: null, max: 0, pct: null, pass: null, grade: null, points: null, warn: null },
+    );
+    expect(subjectResult({ ...th(15, 15, 30), grade_point: 8 }, scale).points).toBe(8);
   });
   it("computes SGPA weighted by credits", () => {
     expect(
@@ -120,6 +124,9 @@ describe("notes review + news cap", () => {
         Array.from({ length: 10 }, (_, i) => `https://x.com/z/${i}`),
       ),
     ).toHaveLength(0);
+    expect(
+      pickNews([mk(1, "hn"), { ...mk(2, "hn"), u: "https://www.x.com/hn/1/?utm_source=hn" }], ["https://x.com/hn/0"]),
+    ).toHaveLength(1);
   });
 });
 

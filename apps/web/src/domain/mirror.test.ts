@@ -1,4 +1,4 @@
-import { bookFile, journalFile, noteFile, postFile, safeName, weeklyFile } from "./mirror";
+import { bookFile, journalFile, noteFile, postFile, readingFile, safeName, slug, weeklyFile } from "./mirror";
 import type { Rows } from "@/data/types.gen";
 
 const base = { id: "x1", created_at: "2026-11-30T10:00:00Z", updated_at: "2026-11-30T10:00:00Z", deleted_at: null };
@@ -64,5 +64,17 @@ describe("obsidian mirror markdown", () => {
     expect(b.content.indexOf("2026-12-01")).toBeLessThan(b.content.indexOf("2026-12-02"));
     expect(b.content).toContain("a / b");
     expect(safeName('a/b:c*?"d<e>|f.')).toBe("a b c d e f");
+    expect(safeName("///...")).toBe("untitled");
+    expect(slug("!!!")).toBe("post");
+    const rf = readingFile({
+      ...base,
+      url: "https://example.com/a",
+      title: null,
+      saved_at: "2026-12-01T09:00:00Z",
+      read_at: "2026-12-01T10:00:00Z",
+      takeaway: "Use deterministic ids",
+    } as Rows["reading_list"]);
+    expect(rf.path).toEqual(["ONE", "Career", "Reading", "https example.com a.md"]);
+    expect(rf.content).toContain("**Takeaway:** Use deterministic ids");
   });
 });

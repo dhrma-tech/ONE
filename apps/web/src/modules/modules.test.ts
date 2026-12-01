@@ -26,6 +26,11 @@ describe("command parser", () => {
       section: "career",
     });
     expect(parseCommand("protein 30g")).toEqual({ kind: "protein", grams: 30 });
+    expect(parseCommand("kcal 2400")).toEqual({ kind: "kcal", calories: 2400 });
+    expect(parseCommand("english 15 min")).toEqual({ kind: "english", minutes: 15 });
+    expect(parseCommand("toggle theme")).toEqual({ kind: "theme" });
+    expect(parseCommand("nightly review")).toEqual({ kind: "review" });
+    expect(parseCommand("note Check backprop math")).toEqual({ kind: "note", text: "Check backprop math" });
     expect(parseCommand("meditate 10 min")).toEqual({ kind: "meditate", minutes: 10 });
     expect(parseCommand("hello there")).toBeNull();
     expect(describeCmd({ kind: "water", ml: 250 })).toBe("Log 250 ml water");
