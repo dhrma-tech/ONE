@@ -10,6 +10,6 @@ pnpm install
 pnpm dev            # http://localhost:5173 (local mode: no keys needed)
 pnpm check          # typecheck + lint + tests + build
 ```
-Deploy: `docs/DEPLOY.md`. Testing and install: `docs/TESTING.md`. Node version: `.nvmrc`.
+Deploy: `docs/DEPLOY.md`. User guide: `docs/USER-GUIDE.md`. Testing and install: `docs/TESTING.md`. Schema: `docs/SCHEMA.md`. Security: `SECURITY.md`. Node version: `.nvmrc`.
 
 Licence: GPL-3.0-only (includes BOBBY). See `THIRD_PARTY_NOTICES.md`.
