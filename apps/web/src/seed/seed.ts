@@ -5,7 +5,7 @@ import { repo, seedId } from "@/data/repo";
 import type { TableName } from "@/data/schema";
 import type { Rows } from "@/data/types.gen";
 import { DEFAULT_TARGETS } from "@/domain/targets";
-import { today } from "@/lib/dates";
+import { addDays, today, weekStart } from "@/lib/dates";
 
 export const SEED_VERSION = 1;
 
@@ -598,7 +598,6 @@ export async function applySeed(): Promise<boolean> {
   );
 
   // Stuck ladder from the lock-in week: 15 → 20 → 25 → 30 → 45
-  const { weekStart, addDays } = await import("@/lib/dates");
   const w0 = weekStart(today());
   await putMissing(
     "stuck_ladder",

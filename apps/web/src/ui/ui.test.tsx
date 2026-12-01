@@ -43,7 +43,7 @@ describe("PillButton and Pager", () => {
   it("renders a link pill and a finite pager", () => {
     const onPage = vi.fn();
     render(
-      <MemoryRouter>
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <PillButton to="/career">Show all</PillButton>
         <Pager page={0} pages={3} onPage={onPage} total={50} />
       </MemoryRouter>,
