@@ -13,6 +13,7 @@ Needs Node 20+ (`.nvmrc`) and pnpm 10.
 ```
 pnpm install
 pnpm dev            # http://localhost:5173, local mode: no keys needed
+pnpm local          # production build + API at http://localhost:4173 (install the PWAs from here)
 ```
 Optional: `pnpm build:chess` once to build the chess app (downloads Pyodide and Stockfish assets).
 
@@ -23,6 +24,7 @@ Optional: `pnpm build:chess` once to build the chess app (downloads Pyodide and 
 | `pnpm check` | typecheck + lint + unit tests + build (run before every commit) |
 | `pnpm format` / `pnpm format:check` | Prettier |
 | `pnpm build` / `pnpm build:all` | Web build / chess app + web build (what Vercel runs) |
+| `pnpm local` | Production build served at http://localhost:4173 **with** the API: PWAs, service worker, offline and integrations on this machine |
 | `pnpm preview` | Serve the production build at http://localhost:4173 (service worker on) |
 | `pnpm e2e` | Playwright against the production build (run `pnpm build` first) |
 | `pnpm db:check` | Run every migration on a local Postgres (PGlite) and verify RLS, views, triggers |

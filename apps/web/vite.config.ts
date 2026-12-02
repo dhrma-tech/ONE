@@ -1,4 +1,4 @@
-import { defineConfig, loadEnv, type Connect, type Plugin, type ViteDevServer } from "vite";
+import { createServer, defineConfig, loadEnv, type Connect, type Plugin, type ResolvedConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolve, join, extname, normalize } from "node:path";
@@ -53,17 +53,23 @@ function chessStatic(): Connect.NextHandleFunction {
   };
 }
 
-/** Serves /api/* in dev and preview through the same router the Vercel function uses. */
+type Loader = (id: string) => Promise<Record<string, unknown>>;
+
+/**
+ * Serves /api/* through the same router the Vercel function uses: always in dev, and in preview
+ * only with `--mode localhost` (`pnpm local`: production build + API on localhost). Plain preview
+ * (e2e) stays API-less so tests never hit the network.
+ */
 function devApi(): Plugin {
-  const mount = (server: ViteDevServer) => {
+  const mount = (config: ResolvedConfig, middlewares: Connect.Server, load: Loader) => {
     // Server-only keys from .env.local (Vite exposes only VITE_* to the client). Real env vars win.
-    const fileEnv = loadEnv(server.config.mode, server.config.envDir || server.config.root, "");
+    const fileEnv = loadEnv(config.mode, config.envDir || config.root, "");
     for (const [k, v] of Object.entries(fileEnv))
       if (!k.startsWith("VITE_") && process.env[k] === undefined) process.env[k] = v;
-    server.middlewares.use(async (req, res, next) => {
+    middlewares.use(async (req, res, next) => {
       if (!req.url?.startsWith("/api/")) return next();
       try {
-        const mod = (await server.ssrLoadModule("/server/node-adapter.ts")) as typeof import("./server/node-adapter");
+        const mod = (await load("/server/node-adapter.ts")) as typeof import("./server/node-adapter");
         await mod.handleNode(req, res);
       } catch (e) {
         res.statusCode = 500;
@@ -77,9 +83,24 @@ function devApi(): Plugin {
     configureServer(server) {
       server.middlewares.use(chessStatic());
       server.middlewares.use(sectionFallback());
-      mount(server);
+      mount(server.config, server.middlewares, (id) => server.ssrLoadModule(id));
     },
     configurePreviewServer(server) {
+      if (server.config.mode === "localhost") {
+        // A small SSR-only Vite instance just to load the TypeScript server code.
+        let ssr: ReturnType<typeof createServer> | null = null;
+        mount(server.config, server.middlewares, async (id) => {
+          ssr ??= createServer({
+            root: server.config.root,
+            configFile: false,
+            logLevel: "error",
+            appType: "custom",
+            server: { middlewareMode: true, hmr: false, ws: false },
+            optimizeDeps: { noDiscovery: true, entries: [] },
+          });
+          return (await ssr).ssrLoadModule(id);
+        });
+      }
       server.middlewares.use(sectionFallback());
     },
   };

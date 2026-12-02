@@ -23,6 +23,7 @@
     "build:chess": "pnpm --filter @one/chess build",
     "build:all": "pnpm build:chess && pnpm build",
     "preview": "pnpm --filter @one/web preview",
+    "local": "pnpm build && pnpm --filter @one/web serve",
     "typecheck": "pnpm --filter @one/web typecheck",
     "lint": "pnpm --filter @one/web lint",
     "test": "pnpm --filter @one/web test",
