@@ -1157,7 +1157,7 @@ button.chip:hover {
 /* ---------- Banner ---------- */
 .banner {
   position: relative;
-  height: 240px;
+  height: 150px;
   border: 1px dashed var(--border);
   overflow: hidden;
   background: var(--scene-sky);
@@ -1174,7 +1174,7 @@ button.chip:hover {
 }
 @media (max-width: 767px) {
   .banner {
-    height: 160px;
+    height: 110px;
   }
 }
 

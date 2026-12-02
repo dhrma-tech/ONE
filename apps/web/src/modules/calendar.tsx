@@ -72,7 +72,7 @@ export function CalendarToday({ className = "" }: { className?: string }) {
       {state === "off" ? (
         <Empty glyph="◷">
           Calendar not connected.{" "}
-          <Link to="/settings/integrations" className="accent">
+          <Link to="/settings/integrations" className="accent link-inline">
             Connect it
           </Link>{" "}
           to see today here.

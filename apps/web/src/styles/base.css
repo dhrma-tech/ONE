@@ -51,6 +51,11 @@ a {
   color: inherit;
   text-decoration: none;
 }
+/* Links inside a sentence need more than colour (WCAG 1.4.1). */
+.link-inline {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
 button,
 input,

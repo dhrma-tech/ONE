@@ -3,7 +3,7 @@
   position: relative;
 }
 .hero .banner {
-  height: 260px;
+  height: 170px;
 }
 .hero-card {
   position: relative;
@@ -75,16 +75,21 @@
 }
 @media (max-width: 767px) {
   .hero .banner {
-    height: 150px;
+    height: 110px;
   }
+  /* Only the avatar overlaps the short banner; the name sits below the art. */
   .hero-card {
-    margin-top: -40px;
+    margin-top: 8px;
     padding: 0 var(--s-2);
     gap: var(--s-3);
   }
   .avatar {
     width: 76px;
     height: 76px;
+    margin-top: -40px;
+  }
+  .hero-name {
+    font-size: 24px;
   }
   .avatar span {
     font-size: 28px;
@@ -215,7 +220,12 @@
   position: relative;
 }
 .section-hero .banner {
-  height: 220px;
+  height: 150px;
+}
+@media (max-width: 767px) {
+  .section-hero .banner {
+    height: 110px;
+  }
 }
 .section-title-row {
   display: flex;

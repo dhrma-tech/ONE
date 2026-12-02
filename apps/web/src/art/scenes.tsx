@@ -1,4 +1,6 @@
-// Original pixel-style banner scenes for ONE. Drawn on an 8px grid in an 800x240 viewBox.
+// Original pixel-style banner scenes for ONE. Drawn on an 8px grid in an 800x240 space.
+// The frame shows the content band (y 28-228) scaled to fit the banner height; sky, stars and
+// floor run past both sides so short, wide banners stay full-bleed without cropping the art.
 // Colours come from theme tokens and section accents, so scenes recolour with the theme.
 // Loops use .anim-* classes and only run while the parent Banner has data-anim="on".
 import type { CSSProperties, ReactNode } from "react";
@@ -77,8 +79,10 @@ function Stars({
 
 function Frame({ children, label }: { children: ReactNode; label: string }) {
   return (
-    <svg className="scene" viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
-      <rect width="800" height="240" fill={V("scene-sky")} />
+    <svg className="scene" viewBox="0 28 800 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
+      <rect x={-2400} y={-200} width={5600} height={700} fill={V("scene-sky")} />
+      <Stars n={26} x0={-1600} x1={-8} maxY={150} seed={11} />
+      <Stars n={26} x0={808} x1={2400} maxY={150} seed={23} />
       {children}
     </svg>
   );
@@ -87,8 +91,8 @@ function Frame({ children, label }: { children: ReactNode; label: string }) {
 function Floor({ y = 200 }: { y?: number }) {
   return (
     <g>
-      <R x={0} y={y} w={800} h={240 - y} f={DIM} o={0.35} />
-      <R x={0} y={y} w={800} h={2} f={INK} o={0.25} />
+      <R x={-2400} y={y} w={5600} h={500 - y} f={DIM} o={0.35} />
+      <R x={-2400} y={y} w={5600} h={2} f={INK} o={0.25} />
     </g>
   );
 }

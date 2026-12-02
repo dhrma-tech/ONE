@@ -40,7 +40,7 @@ function ChessCom({ onReview }: { onReview: (pgn: string, url: string, color: "w
       <Card className="span-4" title="Chess.com">
         <Empty glyph="♞">
           Set your Chess.com username in{" "}
-          <Link className="accent" to="/settings/profile">
+          <Link className="accent link-inline" to="/settings/profile">
             Settings
           </Link>
           .

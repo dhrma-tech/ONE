@@ -49,7 +49,7 @@ function LeetCodeCard() {
       {!user ? (
         <Empty glyph="#">
           Set your LeetCode username in{" "}
-          <Link to="/settings/profile" className="accent">
+          <Link to="/settings/profile" className="accent link-inline">
             Settings
           </Link>
           .
