@@ -169,7 +169,7 @@ export default function StyleGuide() {
         <Card className="span-6" title="Type" eyebrow="Fonts">
           <div className="stack">
             <span className="display" style={{ fontSize: 40 }}>
-              Pixelify display 42
+              Bricolage display 42
             </span>
             <span>Geist Pixel Square UI text, weight 500.</span>
             <span className="num" style={{ fontSize: 28 }}>

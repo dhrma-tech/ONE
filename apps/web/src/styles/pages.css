@@ -31,7 +31,7 @@
   object-fit: cover;
 }
 .avatar span {
-  font: 500 40px/1 var(--font-display);
+  font: 600 40px/1 var(--font-display);
   color: var(--accent-career);
 }
 .hero-id {
@@ -40,7 +40,7 @@
 }
 .hero-name {
   font-size: clamp(26px, 3.2vw, 40px);
-  letter-spacing: 0.02em;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 .hero-stats {
@@ -115,7 +115,7 @@
   --check-color: var(--accent-career);
 }
 .one-thing-title {
-  font: 500 var(--fs-xl) / 1.25 var(--font-display);
+  font: 600 var(--fs-xl) / 1.25 var(--font-display);
 }
 .one-thing[data-done="1"] .one-thing-title {
   text-decoration: line-through;
@@ -156,7 +156,7 @@
   height: 44px;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-sm);
-  font: 500 28px/1 var(--font-display);
+  font: 600 28px/1 var(--font-display);
 }
 .grade-A {
   color: var(--success);
@@ -309,7 +309,7 @@
   transform: scale(0.98);
 }
 .big-btn .v {
-  font: 500 var(--fs-2xl) / 1 var(--font-display);
+  font: 600 var(--fs-2xl) / 1 var(--font-display);
 }
 .breath {
   width: min(300px, 70vw);
@@ -349,7 +349,7 @@
   background: var(--card);
 }
 .counter .v {
-  font: 500 var(--fs-3xl) / 1 var(--font-display);
+  font: 600 var(--fs-3xl) / 1 var(--font-display);
 }
 .flash {
   min-height: 220px;
