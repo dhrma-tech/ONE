@@ -58,3 +58,39 @@ self.addEventListener("message", (e) => {
   if ((e.data as { type?: string })?.type === "SKIP_WAITING") void self.skipWaiting();
 });
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+
+// Web Push: notifications from Claude (one_notify) and ONE's reminders. Tapping opens that page in ONE,
+// focusing an open window when there is one.
+self.addEventListener("push", (e) => {
+  let p: { title?: string; body?: string; url?: string; tag?: string } = {};
+  try {
+    p = e.data?.json() ?? {};
+  } catch {
+    p = { title: e.data?.text() };
+  }
+  e.waitUntil(
+    self.registration.showNotification(p.title || "ONE", {
+      body: p.body || "",
+      tag: p.tag,
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      data: { url: p.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data as { url?: string })?.url || "/", self.location.origin).href;
+  e.waitUntil(
+    (async () => {
+      const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const win = wins.find((w) => new URL(w.url).origin === self.location.origin);
+      if (win) {
+        await win.focus();
+        return win.navigate(url);
+      }
+      return self.clients.openWindow(url);
+    })(),
+  );
+});

@@ -12,9 +12,9 @@ You are building **ONE**: Dharma's distraction-free, all-in-one lock-in app. Rea
 Everything is in `docs/brief/`. **Start at `docs/brief/00-START-HERE.md`.** The numbered files are the source of truth. If two files conflict, the higher-numbered, more specific file wins for its own topic, and you note the conflict in `docs/DECISIONS.md`.
 
 ## Non-negotiable product rules
-1. **No AI features inside the app.** No LLM calls, no chatbot, no AI tutor, no AI tagging/OCR. (Stockfish chess analysis is a chess engine, not AI in this sense, and is allowed.)
+1. **No AI features inside the app.** No LLM calls, no chatbot, no AI tutor, no AI tagging/OCR. (Stockfish chess analysis is a chess engine, not AI in this sense, and is allowed.) Claude working *from outside* through the ONE connector (`/api/mcp`) is allowed (Dharma's decision, 2026-12-02): the app itself still never calls an LLM.
 2. **No infinite scroll.** Every list ends.
-3. **No push notifications, no badges.** The only nudge is a Google Calendar reminder for the 11:30 PM review.
+3. **Notifications: only these, no badges.** Claude's `one_notify` pings, and ONE's own reminders (review, gym, follow-ups), each switchable in Settings › Notifications, each at most once a day. Plus the Google Calendar reminder for the 11:30 PM review. Nothing else nudges. (Changed by Dharma on 2026-12-02; was "no push notifications".)
 4. **No distraction surfaces.** No recommendations, no related videos, no feeds. The News room is hard-capped.
 5. **Dark mode by default** (pure black). Light lavender theme as a toggle.
 6. **Must stay free.** If anything needs money, stop and ask.

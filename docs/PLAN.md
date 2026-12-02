@@ -399,6 +399,15 @@ Exit: `apps/desktop` builds an `.msi` locally (or blocker logged), Obsidian dire
 ### Phase 17: Deployment + final QA + docs [x]
 Exit: `vercel.json` complete, deploy steps documented, README/SCHEMA/TESTING/USER-GUIDE, Definition of Done reviewed, final PROGRESS summary.
 
+### Phase 18: Claude access, live Obsidian, notifications [x] (added 2026-12-02 at Dharma's request)
+- [x] ONE connector: `/api/mcp` (MCP, stateless JSON), tools schema/today/query/create/update/delete/obsidian/notify, secret-header auth, Origin check
+- [x] Realtime: migration 0004 (generated), client subscribes and pulls on change; `onRemoteChange` hook
+- [x] Live Obsidian mirror (changed files only) + day files + list files; same files via the connector
+- [x] Notifications: `notifications` (synced) + `push_subscriptions` (server-only) tables, Web Push (SW push/click), reminders cron + pure rules, Settings › Notifications, desktop `toast` command
+- [x] Settings › Claude (connector URL, setup), `.mcp.json` for Claude Code, docs
+- [~] Live checks need the deployed ONE + Supabase + keys (NEEDS-FROM-DHARMA.md)
+Exit: unit tests for connector/reminders/mirror; MCP Inspector lists and calls tools against the local server; e2e + a11y green.
+
 ---
 
 ## 10. Risks & mitigations

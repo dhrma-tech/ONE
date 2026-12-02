@@ -40,3 +40,13 @@ Daily reference for using ONE in local mode or synced with Supabase.
 - `Ctrl+Alt+O` opens ONE from anywhere. Closing the window keeps it in the tray; Quit is in the tray menu.
 - **Focus nudge:** while a focus block runs, a blocklisted window in front (Instagram, YouTube, Reddit, Netflix, Facebook, X by default) brings ONE back with a full-screen overlay. "Close it" sends you back; "I need it" unlocks after 10 seconds and buys 5 minutes. Edit the list in Settings > Desktop. It reads window titles only and never touches your network.
 - Links to other sites open in your default browser.
+
+## Claude
+
+- Claude (claude.ai, the phone app, Claude Desktop, Claude Code) can read and change everything in ONE through the ONE connector: "what's left today?", "log 500 ml water", "move my gym to Thursday", "delete that note". Changes show up in ONE within seconds and land in Obsidian.
+- Setup: Settings › Claude.
+
+## Notifications
+
+- Claude can ping you ("one_notify"). ONE also reminds you at review time, before gym, and when follow-ups are due. Each once a day at most; switch any off in Settings › Notifications.
+- Turn push on per device in Settings › Notifications. iPhone: from the Home Screen app.

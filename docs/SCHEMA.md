@@ -68,6 +68,8 @@ One row. App preferences, usernames, targets and flags.
 | `music_url` | text | Apple Music embed URL |
 | `obsidian` | jsonb | required; default `'{}'::jsonb`; Obsidian mirror state {folder_name, last_mirror_at, error} |
 | `seed_version` | integer | required; default `0`; Seed content version applied |
+| `derived_stats` | jsonb | required; default `'{}'::jsonb`; Stats computed by the app (streaks, level, current focus, grid) for public_stats |
+| `reminders` | jsonb | required; default `'{}'::jsonb`; ONE reminders on/off and times {review, gym, followups}; see domain/reminders.ts |
 
 #### `tasks`
 Daily tasks from paths, habits, reviews, follow-ups, calendar or manual entry.
@@ -229,6 +231,22 @@ Status per integration for the Settings page.
 | `meta` | jsonb | required; default `'{}'::jsonb` |
 
 Unique per user: (provider).
+
+#### `notifications`
+Notifications sent by Claude (notify tool) or ONE's reminders. Pushed to devices; listed in Settings.
+
+| Column | Type | Notes |
+|---|---|---|
+| `title` | text | required; Short title |
+| `body` | text | One or two lines |
+| `url` | text | In-app path to open, e.g. /career/notes |
+| `source` | text | required; default `'claude'`; claude / reminder |
+| `kind` | text | Reminder kind (review / gym / followups / custom) |
+| `dedupe_key` | text | Same key = sent once (e.g. reminder:review:2026-12-02) |
+| `pushed_at` | timestamptz | When web push was sent |
+| `read_at` | timestamptz | When opened in ONE |
+
+Unique per user: (dedupe_key).
 
 ### Library
 
@@ -905,6 +923,20 @@ Encrypted third-party tokens (AES-256-GCM). RLS on with NO policies: service rol
 | `tag` | text | required |
 
 Unique per user: (provider).
+
+#### `push_subscriptions` (server only)
+Web Push endpoints per device. Service role only.
+
+| Column | Type | Notes |
+|---|---|---|
+| `endpoint` | text | required |
+| `p256dh` | text | required |
+| `auth` | text | required |
+| `device` | text | Browser / OS label |
+| `last_ok_at` | timestamptz |  |
+| `failures` | integer | required; default `0` |
+
+Unique per user: (endpoint).
 
 #### `api_cache` (server only)
 Server-side cache for third-party responses. Service role only.

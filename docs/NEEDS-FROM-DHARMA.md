@@ -12,6 +12,11 @@ Only what truly needs you. Everything works without it in local mode. Step-by-st
 - [ ] **Buffer**: connect X + LinkedIn, personal API key → `BUFFER_ACCESS_TOKEN`.
 - [ ] **Chess.com contact** for the polite User-Agent (an email or URL you're fine with Chess.com seeing) → `CHESSCOM_USER_AGENT_CONTACT`.
 
+## Claude connector + notifications (DEPLOY.md §6a, §6b)
+- [ ] `ONE_MCP_TOKEN` in Vercel (command in §6a), then add the ONE connector in claude.ai (No sign in + header `x-api-key`). Claude Code: set `ONE_URL` and `ONE_MCP_TOKEN` in your shell.
+- [ ] VAPID keys in Vercel (`pnpm --filter @one/web exec web-push generate-vapid-keys`), then Settings › Notifications › Turn on, on each device.
+- [ ] Paste the pg_cron SQL from §6b into Supabase (your URL + CRON_SECRET) so reminders run every 15 minutes.
+
 ## Desktop app (DEPLOY.md §6)
 - [ ] GitHub repo variable `ONE_URL` = your Vercel URL, then run the *Desktop* workflow and install the `.msi` from its artifact.
 

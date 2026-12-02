@@ -6,6 +6,7 @@ One place to lock in. A distraction-free, local-first app for career, mind, body
 - **Data:** IndexedDB first (Dexie), synced to Supabase Postgres with RLS. Without Supabase it runs in local mode.
 - **Server:** one Vercel function (`apps/web/api`) for integrations: GitHub, LeetCode, Chess.com, YouTube, Google Calendar, Buffer, news, public stats.
 - **Desktop:** Tauri wrapper (`apps/desktop`) adding direct Obsidian writes, a focus nudge, tray and `Ctrl+Alt+O`.
+- **Claude:** the ONE connector (`/api/mcp`) lets Claude read and edit everything live; notifications via Web Push. Setup: `docs/DEPLOY.md` §6a-6b.
 - **Chess:** BOBBY (Stockfish + Pyodide) in an isolated iframe on `/mind/chess` only.
 
 ## Quick start (Windows PowerShell or Git Bash)

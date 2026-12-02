@@ -6,6 +6,7 @@ import { Icon, IconButton, Toaster } from "@/ui";
 import { ui, useUI } from "@/data/ui";
 import { FocusBar } from "@/modules/focus";
 import { DesktopLink } from "@/modules/desktop";
+import { NotificationListener } from "@/modules/notifications";
 import { CommandPalette, HelpSheet } from "@/modules/palette";
 import { MusicCorner } from "@/modules/music";
 
@@ -178,6 +179,7 @@ export function Shell({ children }: { children?: ReactNode }) {
       <HelpSheet />
       <MusicCorner />
       <DesktopLink />
+      <NotificationListener />
       <Toaster />
     </div>
   );

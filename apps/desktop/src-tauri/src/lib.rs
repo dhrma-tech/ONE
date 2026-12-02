@@ -21,10 +21,11 @@ use tauri::window::Color;
 use tauri::{AppHandle, Manager, State, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
+use tauri_plugin_notification::NotificationExt;
 
 /// The deployed ONE URL, fixed at build time (`ONE_URL=https://... pnpm desktop:build`).
 const ONE_URL: Option<&str> = option_env!("ONE_URL");
-const COMMANDS: [&str; 7] = ["status", "pick", "write", "blocklist", "focus", "release", "dismiss"];
+const COMMANDS: [&str; 8] = ["status", "pick", "write", "blocklist", "focus", "release", "dismiss", "toast"];
 /// A forgotten session stops nudging after this long.
 const MAX_FOCUS_MS: u64 = 4 * 60 * 60 * 1000;
 /// Time to close the tab after "Close it" before the next nudge.
@@ -45,6 +46,7 @@ const BRIDGE_JS: &str = r#"
     focus: (label) => call("focus", { label }),
     release: () => call("release"),
     dismiss: (minutes) => call("dismiss", { minutes }),
+    toast: (title, body) => call("toast", { title, body }),
   };
 })();
 "#;
@@ -205,6 +207,19 @@ fn dismiss(app: AppHandle, desk: State<'_, Desk>, minutes: u32) {
     }
 }
 
+/// Windows pop-up for a ONE notification (Claude or a reminder) while the window is hidden in the tray.
+#[tauri::command]
+fn toast(app: AppHandle, title: String, body: String) -> Result<(), String> {
+    let title: String = title.chars().take(120).collect();
+    let body: String = body.chars().take(400).collect();
+    app.notification()
+        .builder()
+        .title(title)
+        .body(body)
+        .show()
+        .map_err(|e| e.to_string())
+}
+
 fn nudge(app: &AppHandle, site: &str, label: &str) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
@@ -299,8 +314,9 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
         .invoke_handler(tauri::generate_handler![
-            status, pick, write, blocklist, focus, release, dismiss
+            status, pick, write, blocklist, focus, release, dismiss, toast
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("desktop.json");

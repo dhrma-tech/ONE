@@ -10,6 +10,7 @@ fn main() {
             "focus",
             "release",
             "dismiss",
+            "toast",
         ]),
     ))
     .expect("failed to run tauri-build");

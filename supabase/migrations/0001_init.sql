@@ -60,6 +60,7 @@ create table if not exists public.settings (
   obsidian jsonb not null default '{}'::jsonb,
   seed_version integer not null default 0,
   derived_stats jsonb not null default '{}'::jsonb,
+  reminders jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   synced_at timestamptz not null default now(),
@@ -86,6 +87,7 @@ comment on column public.settings.music_url is 'Apple Music embed URL';
 comment on column public.settings.obsidian is 'Obsidian mirror state {folder_name, last_mirror_at, error}';
 comment on column public.settings.seed_version is 'Seed content version applied';
 comment on column public.settings.derived_stats is 'Stats computed by the app (streaks, level, current focus, grid) for public_stats';
+comment on column public.settings.reminders is 'ONE reminders on/off and times {review, gym, followups}; see domain/reminders.ts';
 
 -- path_stages: Planning engine stages per section (and lane, e.g. python / llm).
 create table if not exists public.path_stages (
@@ -443,6 +445,68 @@ alter table public.integration_secrets enable row level security;
 -- server only: RLS enabled with no policies, so only the service role can read/write.
 revoke all on public.integration_secrets from anon, authenticated;
 comment on table public.integration_secrets is 'Encrypted third-party tokens (AES-256-GCM). RLS on with NO policies: service role only.';
+
+-- notifications: Notifications sent by Claude (notify tool) or ONE's reminders. Pushed to devices; listed in Settings.
+create table if not exists public.notifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  title text not null,
+  body text,
+  url text,
+  source text not null default 'claude' check (source in ('claude','reminder')),
+  kind text,
+  dedupe_key text,
+  pushed_at timestamptz,
+  read_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create index if not exists notifications_user_synced on public.notifications (user_id, synced_at);
+create index if not exists notifications_created_at on public.notifications (user_id, created_at);
+create index if not exists notifications_read_at on public.notifications (user_id, read_at);
+create unique index if not exists notifications_uq0 on public.notifications (user_id, dedupe_key) where deleted_at is null;
+drop trigger if exists notifications_touch on public.notifications;
+create trigger notifications_touch before insert or update on public.notifications for each row execute function public.one_touch();
+alter table public.notifications enable row level security;
+drop policy if exists "notifications_owner" on public.notifications;
+create policy "notifications_owner" on public.notifications for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.notifications from anon;
+comment on table public.notifications is 'Notifications sent by Claude (notify tool) or ONE''s reminders. Pushed to devices; listed in Settings.';
+comment on column public.notifications.title is 'Short title';
+comment on column public.notifications.body is 'One or two lines';
+comment on column public.notifications.url is 'In-app path to open, e.g. /career/notes';
+comment on column public.notifications.source is 'claude | reminder';
+comment on column public.notifications.kind is 'Reminder kind (review | gym | followups | custom)';
+comment on column public.notifications.dedupe_key is 'Same key = sent once (e.g. reminder:review:2026-12-02)';
+comment on column public.notifications.pushed_at is 'When web push was sent';
+comment on column public.notifications.read_at is 'When opened in ONE';
+
+-- push_subscriptions: Web Push endpoints per device. Service role only.
+create table if not exists public.push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  endpoint text not null,
+  p256dh text not null,
+  auth text not null,
+  device text,
+  last_ok_at timestamptz,
+  failures integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create index if not exists push_subscriptions_user_synced on public.push_subscriptions (user_id, synced_at);
+create unique index if not exists push_subscriptions_uq0 on public.push_subscriptions (user_id, endpoint);
+drop trigger if exists push_subscriptions_touch on public.push_subscriptions;
+create trigger push_subscriptions_touch before insert or update on public.push_subscriptions for each row execute function public.one_touch();
+alter table public.push_subscriptions enable row level security;
+-- server only: RLS enabled with no policies, so only the service role can read/write.
+revoke all on public.push_subscriptions from anon, authenticated;
+comment on table public.push_subscriptions is 'Web Push endpoints per device. Service role only.';
+comment on column public.push_subscriptions.device is 'Browser / OS label';
 
 -- api_cache: Server-side cache for third-party responses. Service role only.
 create table if not exists public.api_cache (

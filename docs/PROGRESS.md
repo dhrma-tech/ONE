@@ -1,10 +1,10 @@
 # Progress
 
 ## Current state
-- **Phase:** all 17 phases built. Remaining work is Dharma's (accounts, keys, device tests): `docs/NEEDS-FROM-DHARMA.md`.
-- **Last finished:** Phase 16 (Tauri desktop) and Phase 17 (deploy docs + final QA), 2026-12-02
-- **Next:** Dharma deploys (`docs/DEPLOY.md`), then the manual tests in `docs/TESTING.md`. Optional later: toolchain upgrade (React 19, newer Vite/TS/ESLint) as one task.
-- **Blockers:** none for code. Live integrations, real installs and the Notion import wait on Dharma.
+- **Phase:** 18 (Claude access, live Obsidian, notifications) built. Everything else waits on Dharma's accounts/keys: `docs/NEEDS-FROM-DHARMA.md`.
+- **Last finished:** Phase 18, 2026-12-02
+- **Next:** Dharma deploys (DEPLOY.md §1-6b), adds the ONE connector in claude.ai, turns push on per device. Optional later: XP for rows Claude creates; toolchain upgrade.
+- **Blockers:** none for code. Live checks of the connector, push and reminders need the deployed ONE.
 
 ## How to resume
 Read CLAUDE.md → this file → docs/PLAN.md (§9 phases, ticked tasks). Run `pnpm install && pnpm check`.
@@ -92,3 +92,13 @@ Fixes: dev API now loads server-only vars from `apps/web/.env.local` (keys were 
 
 ## Final summary
 ONE is feature-complete against the brief: Home, CAREER (9 tabs), MIND (incl. BOBBY chess), BODY, PERSONA, Settings, nightly + weekly review, Obsidian mirror, 5 PWAs with offline shell, Supabase sync with RLS, one Vercel function for all integrations, Notion importer, portfolio widget branch, and a Windows desktop app. Definition of done (PLAN.md §12): 9 met, 5 waiting only on Dharma's accounts or devices. Everything runs today in local mode; `docs/DEPLOY.md` takes it live.
+
+### Phase 18: Claude access, live Obsidian, notifications (2026-12-02)
+Dharma asked for Claude (claude.ai, mobile, Desktop, Code) to read/edit everything live, Obsidian in real time, and notifications. Built:
+ONE connector `/api/mcp` (remote MCP, stateless JSON; tools one_schema/today/query/create/update/delete/obsidian/notify; `ONE_MCP_TOKEN` via x-api-key or Bearer; Origin check; column validation; owner-only; soft deletes). Verified with the official MCP Inspector CLI against the local server.
+Realtime: migration 0004 adds every synced table to `supabase_realtime`; clients subscribe and pull on any change (`onRemoteChange`).
+Live Obsidian: changed-files-only mirror 2.5 s after local or synced-in changes; new day files (incl. tasks by due_date) and list files; the connector serves the same files.
+Notifications: `notifications` (synced) + `push_subscriptions` (server-only), Web Push with `web-push` 3.6.7, SW push/click handlers, Settings › Notifications (device push, reminder switches, paged history), reminders cron `/api/cron/reminders` (pure rules in domain/reminders.ts, every 15 min via Supabase pg_cron), desktop `toast` command (desktop 0.2.0). CLAUDE.md rule 3 updated by Dharma's decision; DECISIONS logged.
+Also: Settings › Claude, `.mcp.json` for Claude Code, Dexie v2, fixed grids stretching under route tabs.
+Checks: 124 unit, 74 e2e incl. a11y on the new pages, db:check (4 migrations) green.
+

@@ -25,6 +25,8 @@ import { TARGET_LABELS, type Targets } from "@/domain/targets";
 import { appleMusicEmbed } from "@/modules/music";
 import { obsidian, useObsidian } from "@/modules/obsidian";
 import { DesktopSettings } from "@/modules/desktop";
+import { NotificationSettings } from "@/modules/notifications";
+import { ClaudeSettings } from "@/modules/claude";
 import { compressImage } from "@/services/blobs";
 
 const TABS = [
@@ -35,6 +37,8 @@ const TABS = [
   { id: "modules", label: "Modules" },
   { id: "targets", label: "Targets" },
   { id: "data", label: "Data" },
+  { id: "notifications", label: "Notifications" },
+  { id: "claude", label: "Claude" },
   { id: "desktop", label: "Desktop" },
   { id: "account", label: "Account" },
 ];
@@ -634,6 +638,8 @@ export default function Settings() {
           <Route path="modules" element={<Modules />} />
           <Route path="targets" element={<TargetsTab />} />
           <Route path="data" element={<Data />} />
+          <Route path="notifications" element={<NotificationSettings />} />
+          <Route path="claude" element={<ClaudeSettings />} />
           <Route path="desktop" element={<DesktopSettings />} />
           <Route path="account" element={<Account />} />
           <Route path="*" element={<Navigate to="profile" replace />} />

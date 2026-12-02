@@ -34,6 +34,7 @@ export interface SettingsRow extends BaseRow {
   obsidian: any;
   seed_version: number;
   derived_stats: any;
+  reminders: any;
 }
 
 /** Daily tasks from paths, habits, reviews, follow-ups, calendar or manual entry. */
@@ -169,6 +170,28 @@ export interface IntegrationSecretsRow extends BaseRow {
   ciphertext: string;
   iv: string;
   tag: string;
+}
+
+/** Notifications sent by Claude (notify tool) or ONE's reminders. Pushed to devices; listed in Settings. */
+export interface NotificationsRow extends BaseRow {
+  title: string;
+  body?: string | null;
+  url?: string | null;
+  source: string;
+  kind?: string | null;
+  dedupe_key?: string | null;
+  pushed_at?: string | null;
+  read_at?: string | null;
+}
+
+/** Web Push endpoints per device. Service role only. */
+export interface PushSubscriptionsRow extends BaseRow {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  device?: string | null;
+  last_ok_at?: string | null;
+  failures: number;
 }
 
 /** Server-side cache for third-party responses. Service role only. */
@@ -710,6 +733,8 @@ export interface Rows {
   calendar_links: CalendarLinksRow;
   integration_status: IntegrationStatusRow;
   integration_secrets: IntegrationSecretsRow;
+  notifications: NotificationsRow;
+  push_subscriptions: PushSubscriptionsRow;
   api_cache: ApiCacheRow;
   videos: VideosRow;
   video_progress: VideoProgressRow;

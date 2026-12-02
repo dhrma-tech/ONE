@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "one": {
+      "type": "http",
+      "url": "${ONE_URL:-http://localhost:4173}/api/mcp",
+      "headers": {
+        "x-api-key": "${ONE_MCP_TOKEN:-}"
+      }
+    }
+  }
+}

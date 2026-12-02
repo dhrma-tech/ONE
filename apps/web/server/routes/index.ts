@@ -11,6 +11,9 @@ import { authUrl, callback, disconnect, events, push } from "./google.js";
 import { bufferChannels, bufferPost } from "./buffer.js";
 import { publicStats, publicStatsOptions } from "./publicStats.js";
 import { cronDaily } from "./cron.js";
+import { cronReminders, pushKey, pushSubscribe, pushTest, pushUnsubscribe } from "./notify.js";
+import { mcpHandler } from "../mcp.js";
+import { pushConfigured } from "../push.js";
 import { env } from "../http.js";
 
 /** Which integrations the server is configured for (no secrets, just booleans). */
@@ -24,6 +27,8 @@ const config: Handler = async () =>
     chesscom_contact: !!env("CHESSCOM_USER_AGENT_CONTACT"),
     encryption: !!env("TOKEN_ENCRYPTION_KEY"),
     owner: !!env("ONE_OWNER_USER_ID"),
+    mcp: env("ONE_MCP_TOKEN").length >= 32,
+    push: pushConfigured(),
   });
 
 export const routes: Record<string, Handler> = {
@@ -45,4 +50,12 @@ export const routes: Record<string, Handler> = {
   "GET /api/public-stats": publicStats,
   "OPTIONS /api/public-stats": publicStatsOptions,
   "GET /api/cron/daily": cronDaily,
+  "GET /api/cron/reminders": cronReminders,
+  "GET /api/push/key": pushKey,
+  "POST /api/push/subscribe": pushSubscribe,
+  "POST /api/push/unsubscribe": pushUnsubscribe,
+  "POST /api/push/test": pushTest,
+  "POST /api/mcp": mcpHandler,
+  "GET /api/mcp": mcpHandler,
+  "DELETE /api/mcp": mcpHandler,
 };

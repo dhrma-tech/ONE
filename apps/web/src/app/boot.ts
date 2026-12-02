@@ -12,6 +12,8 @@ export function boot(): Promise<void> {
       console.error("[seed]", e);
     }
     startSync();
+    // Obsidian: rewrite changed files a few seconds after any change (local or synced in).
+    void import("@/modules/obsidian").then((m) => m.startLiveMirror());
     // Background chores after first paint: derived public stats, daily calendar re-sync, saved appearance.
     setTimeout(() => {
       void import("@/services/derived").then((m) => m.refreshDerivedStats()).catch(() => undefined);

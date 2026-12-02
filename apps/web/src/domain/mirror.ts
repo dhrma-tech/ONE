@@ -1,6 +1,7 @@
 // Markdown for the Obsidian mirror. ONE owns these files: every file says so, and ONE overwrites them.
-import type { Rows } from "@/data/types.gen";
-import { isoWeek } from "@/lib/dates";
+import type { Rows } from "../data/types.gen";
+import { isoWeek } from "../lib/dates.js";
+import { TABLES, SYNC_TABLES, type TableDef } from "../data/schema.js";
 
 const HEADER = "> Managed by ONE. Edits made in Obsidian are overwritten on the next mirror.";
 
@@ -129,4 +130,93 @@ ${HEADER}
 ${p.body}
 `;
   return { path: ["ONE", "Persona", "Posts", `${date}-${slug(p.body.split("\n")[0] ?? "post")}.md`], content };
+}
+
+// ---------- Everything else: one file per day + one file per list ----------
+
+/** Tables with their own dedicated files above, or not worth mirroring. */
+const DEDICATED = new Set(["daily_reviews", "weekly_grades", "notes", "reading_list", "books", "posts"]);
+const NOT_MIRRORED = new Set(["settings", "integration_status", "xp_events"]);
+const BASE = new Set(["id", "user_id", "created_at", "updated_at", "synced_at", "deleted_at"]);
+const TITLE_KEYS = ["title", "name", "label", "exercise", "kind", "provider", "url"];
+
+type AnyRow = Record<string, unknown> & { id: string; deleted_at?: string | null };
+
+const pretty = (t: string) => t.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+function cell(v: unknown): string | null {
+  if (v === null || v === undefined || v === "") return null;
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (Array.isArray(v))
+    return v.length ? v.map((x) => (typeof x === "object" ? JSON.stringify(x) : String(x))).join(", ") : null;
+  if (typeof v === "object") {
+    const s = JSON.stringify(v);
+    return s === "{}" ? null : s.length > 240 ? `${s.slice(0, 237)}...` : s;
+  }
+  return String(v).replace(/\s*\n\s*/g, " ");
+}
+
+/** One bullet per row: bold title, then the other non-empty fields. */
+function record(row: AnyRow, def: TableDef, skip: string[] = []): string {
+  const cols = Object.keys(def.cols).filter((c) => !BASE.has(c) && !skip.includes(c));
+  const tk = TITLE_KEYS.find((k) => cols.includes(k) && cell(row[k]));
+  const parts = cols
+    .filter((c) => c !== tk)
+    .map((c) => [c, cell(row[c])] as const)
+    .filter(([, v]) => v !== null)
+    .map(([c, v]) => `${c.replace(/_/g, " ")}: ${v}`);
+  return `- ${tk ? `**${cell(row[tk])}**` : `\`${row.id.slice(0, 8)}\``}${parts.length ? ` · ${parts.join(" · ")}` : ""}`;
+}
+
+const mirrored = (t: string) => !DEDICATED.has(t) && !NOT_MIRRORED.has(t) && SYNC_TABLES.includes(t as never);
+/** The column that puts a row on a day: "date", or "due_date" for tasks. */
+const dateKey = (t: string): string | null => {
+  const cols = (TABLES as Record<string, TableDef>)[t].cols;
+  return "date" in cols ? "date" : "due_date" in cols ? "due_date" : null;
+};
+const dated = (t: string) => dateKey(t) !== null;
+
+/** Which tables the day/list files read. */
+export const MIRROR_TABLES = SYNC_TABLES.filter((t) => mirrored(t));
+
+/** ONE/Days/<date>.md: everything logged on that day, grouped by table. */
+export function dayFiles(rows: Partial<Record<string, AnyRow[]>>): MirrorFile[] {
+  const byDate = new Map<string, Map<string, AnyRow[]>>();
+  for (const t of MIRROR_TABLES.filter(dated)) {
+    const key = dateKey(t)!;
+    for (const r of rows[t] ?? []) {
+      const d = r[key];
+      if (r.deleted_at || typeof d !== "string") continue;
+      const day = byDate.get(d) ?? new Map<string, AnyRow[]>();
+      day.set(t, [...(day.get(t) ?? []), r]);
+      byDate.set(d, day);
+    }
+  }
+  return [...byDate.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, tables]) => {
+      const sections = [...tables.entries()].map(
+        ([t, list]) =>
+          `## ${pretty(t)}\n${list.map((r) => record(r, (TABLES as Record<string, TableDef>)[t], [dateKey(t)!])).join("\n")}`,
+      );
+      return {
+        path: ["ONE", "Days", `${date}.md`],
+        content: `${fm({ date, type: "day-log" })}\n${HEADER}\n\n# ${date}\n\n${sections.join("\n\n")}\n`,
+      };
+    });
+}
+
+/** ONE/Data/<Table>.md: every row of each list-like table (contacts, projects, ideas, videos...). */
+export function tableFiles(rows: Partial<Record<string, AnyRow[]>>): MirrorFile[] {
+  return MIRROR_TABLES.filter((t) => !dated(t))
+    .map((t) => {
+      const def = (TABLES as Record<string, TableDef>)[t];
+      const live = (rows[t] ?? []).filter((r) => !r.deleted_at);
+      if (!live.length) return null;
+      return {
+        path: ["ONE", "Data", `${pretty(t)}.md`],
+        content: `${fm({ type: "table", table: t, rows: live.length })}\n${HEADER}\n\n# ${pretty(t)}\n\n> ${def.doc}\n\n${live.map((r) => record(r, def)).join("\n")}\n`,
+      };
+    })
+    .filter((f): f is MirrorFile => f !== null);
 }

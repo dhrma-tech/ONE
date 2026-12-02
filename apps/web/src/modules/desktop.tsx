@@ -22,6 +22,8 @@ export interface DesktopBridge {
   focus(label: string): Promise<void>;
   release(): Promise<void>;
   dismiss(minutes: number): Promise<void>;
+  /** Windows pop-up (desktop app 0.2+). Optional: older desktop builds don't have it. */
+  toast?(title: string, body: string): Promise<void>;
 }
 
 export const desktop = (): DesktopBridge | undefined =>

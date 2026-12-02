@@ -13,6 +13,8 @@ const ROUTES = [
   "/persona/compose",
   "/settings/integrations",
   "/settings/desktop",
+  "/settings/notifications",
+  "/settings/claude",
   "/review/week",
   "/ui",
 ];

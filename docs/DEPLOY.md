@@ -61,6 +61,35 @@ Then ONE → Settings → Integrations: Connect Google (do this in Chrome/Edge, 
 Without `ONE_URL` the app bundles the web build and runs in local mode (its own IndexedDB, no sync).
 Build locally instead: install Rust (rustup) and Visual Studio Build Tools (C++ workload), then `pnpm desktop:build` with `ONE_URL` set.
 
+## 6a. Claude connector (claude.ai, mobile, Claude Desktop, Claude Code)
+Claude reads and edits ONE live through `https://<vercel-url>/api/mcp` (an MCP server inside the same Vercel function).
+1. Generate a secret: `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"` → Vercel env `ONE_MCP_TOKEN` → redeploy. (`ONE_OWNER_USER_ID` must be set too.)
+2. claude.ai → Settings → Connectors → **Add custom connector**: name `ONE`, URL `https://<vercel-url>/api/mcp`. Authentication: **No sign in**. Request headers: `x-api-key` = the secret. Enable it in a chat with the "+" button. The mobile apps and Claude Desktop connect through the same cloud path.
+3. Claude Code: set `ONE_URL` and `ONE_MCP_TOKEN` in your shell; the repo's `.mcp.json` picks them up (approve it once). Or: `claude mcp add --transport http one https://<vercel-url>/api/mcp --header "x-api-key: <secret>"`. To let Claude Code read the vault files directly too: `claude --add-dir "<vault folder>"`.
+4. Tools: `one_schema`, `one_today`, `one_query`, `one_create`, `one_update`, `one_delete` (soft delete, restorable), `one_obsidian` (the vault files, built from the database), `one_notify`.
+
+Edits land in Supabase; every open ONE (browser tab, installed app, desktop app) gets them in a second or two via Supabase Realtime, and the live Obsidian mirror writes them to the vault (needs ONE open somewhere with the vault picked: the desktop app in the tray is ideal).
+Rotate the secret any time: new `ONE_MCP_TOKEN` in Vercel + the connector header. Note: XP is awarded by the app for actions done in ONE; rows Claude creates count for streaks and done rules (they are computed from your logs) but do not award XP.
+
+## 6b. Notifications (Claude pings + ONE reminders)
+1. Keys: `pnpm --filter @one/web exec web-push generate-vapid-keys` → Vercel env `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:` you) → redeploy.
+2. Each device: ONE → Settings → Notifications → **Turn on** → Send test. iPhone: only from the Home Screen app (iOS 16.4+). The desktop app shows Windows pop-ups on its own while it sits in the tray.
+3. Reminders every 15 minutes (Vercel Hobby cron is daily only, so Supabase runs it). Supabase → SQL Editor:
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule(
+     'one-reminders',
+     '*/15 * * * *',
+     $$ select net.http_get(
+          url := 'https://<vercel-url>/api/cron/reminders',
+          headers := jsonb_build_object('Authorization', 'Bearer <CRON_SECRET>'),
+          timeout_milliseconds := 10000
+        ) $$
+   );
+   ```
+   Stop it: `select cron.unschedule('one-reminders');`. Each reminder fires at most once a day; switch them off in Settings › Notifications.
+
 ## 7. Variables
 | Variable | Where | Needed for |
 | --- | --- | --- |
@@ -76,7 +105,9 @@ Build locally instead: install Rust (rustup) and Visual Studio Build Tools (C++ 
 | `YOUTUBE_API_KEY` | server | Video durations (oEmbed works without) |
 | `BUFFER_ACCESS_TOKEN` | server | Post queue |
 | `CHESSCOM_USER_AGENT_CONTACT` | server | Polite Chess.com User-Agent |
-| `ONE_URL` | GitHub Actions variable | Desktop app target URL |
+| `ONE_MCP_TOKEN` | server | The Claude connector's secret (32+ chars) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | server | Web Push |
+| `ONE_URL` | GitHub Actions variable (and your shell, for Claude Code's `.mcp.json`) | Desktop app target URL; Claude Code connector URL |
 
 Missing a server variable? That route returns 409 and the UI falls back. Nothing breaks.
 

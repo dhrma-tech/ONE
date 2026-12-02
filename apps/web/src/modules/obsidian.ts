@@ -3,7 +3,20 @@
 // Desktop (Tauri): direct writes through the bridge in apps/desktop. iPhone/Safari: unsupported, skipped silently.
 import { useSyncExternalStore } from "react";
 import { db } from "@/data/db";
-import { bookFile, journalFile, noteFile, postFile, readingFile, weeklyFile, type MirrorFile } from "@/domain/mirror";
+import {
+  MIRROR_TABLES,
+  bookFile,
+  dayFiles,
+  journalFile,
+  noteFile,
+  postFile,
+  readingFile,
+  tableFiles,
+  weeklyFile,
+  type MirrorFile,
+} from "@/domain/mirror";
+import { onLocalWrite } from "@/data/repo";
+import { onRemoteChange } from "@/data/syncRunner";
 import type { ISODate } from "@/lib/dates";
 import { patchSettings, getSettings } from "@/services/settings";
 import { desktop } from "@/modules/desktop";
@@ -55,7 +68,8 @@ async function getHandle(): Promise<DirHandle | null> {
   return ((await db.meta.get("obsidian_handle"))?.value as DirHandle | undefined) ?? null;
 }
 
-async function writeAll(files: MirrorFile[]): Promise<number> {
+/** `silent`: never prompt (background/live writes); throws "no_permission" instead. */
+async function writeAll(files: MirrorFile[], silent = false): Promise<number> {
   const d = desktop();
   const s = await getSettings();
   const ob = (s?.obsidian ?? {}) as { folder_name?: string; desktop_path?: string };
@@ -66,6 +80,7 @@ async function writeAll(files: MirrorFile[]): Promise<number> {
   const root = await getHandle();
   if (!root) throw new Error("No Obsidian folder chosen.");
   if (root.queryPermission && (await root.queryPermission({ mode: "readwrite" })) !== "granted") {
+    if (silent) throw new Error("no_permission");
     if (!root.requestPermission || (await root.requestPermission({ mode: "readwrite" })) !== "granted")
       throw new Error("Folder permission denied.");
   }
@@ -90,6 +105,12 @@ async function done(n: number, error: string | null = null) {
 const live = <T extends { deleted_at: string | null }>(x: T[]) => x.filter((r) => !r.deleted_at);
 
 export async function collectAll(): Promise<MirrorFile[]> {
+  const rest: Record<string, never[]> = {};
+  await Promise.all(
+    MIRROR_TABLES.map(async (t) => {
+      rest[t] = (await db.table(t).toArray()) as never[];
+    }),
+  );
   const [reviews, grades, notes, reading, books, sessions, posts] = await Promise.all([
     db.t("daily_reviews").toArray().then(live),
     db.t("weekly_grades").toArray().then(live),
@@ -111,7 +132,46 @@ export async function collectAll(): Promise<MirrorFile[]> {
       ),
     ),
     ...posts.map(postFile),
+    ...dayFiles(rest),
+    ...tableFiles(rest),
   ];
+}
+
+// ---------- Live mirror: rewrite only files whose content changed, a few seconds after any change ----------
+const written = new Map<string, string>(); // path -> content last written this session
+let liveTimer: ReturnType<typeof setTimeout> | undefined;
+let liveBusy = false;
+
+/** One live pass. Returns files written (0 when nothing changed or no silent access to the vault). */
+export async function mirrorChanged(): Promise<number> {
+  if (!state.folder || liveBusy) return 0;
+  liveBusy = true;
+  try {
+    const changed = (await collectAll()).filter((f) => written.get(f.path.join("/")) !== f.content);
+    if (!changed.length) return 0;
+    await writeAll(changed, true);
+    for (const f of changed) written.set(f.path.join("/"), f.content);
+    return changed.length;
+  } catch {
+    return 0; // no permission without a click (browser) or vault missing: try again on the next change
+  } finally {
+    liveBusy = false;
+  }
+}
+
+const scheduleLive = () => {
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => void mirrorChanged(), 2500);
+};
+
+let liveStarted = false;
+/** Start live mirroring: local edits and changes synced in (e.g. from Claude) both trigger a pass. */
+export function startLiveMirror() {
+  if (liveStarted || typeof window === "undefined") return;
+  liveStarted = true;
+  onLocalWrite(scheduleLive);
+  onRemoteChange(scheduleLive);
+  setTimeout(scheduleLive, 4000);
 }
 
 export const obsidian = {

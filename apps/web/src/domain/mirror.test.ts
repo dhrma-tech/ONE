@@ -78,3 +78,25 @@ describe("obsidian mirror markdown", () => {
     expect(rf.content).toContain("**Takeaway:** Use deterministic ids");
   });
 });
+
+describe("mirror: day and list files", () => {
+  it("groups dated rows (incl. tasks by due_date) into one file per day and lists the rest", async () => {
+    const { dayFiles, tableFiles } = await import("./mirror");
+    const rows = {
+      tasks: [
+        { id: "t1", section: "career", title: "Block 1", due_date: "2026-12-02", done_at: "2026-12-02T05:00:00Z" },
+        { id: "t2", section: "body", title: "Gym", due_date: "2026-12-02", deleted_at: "2026-12-02T06:00:00Z" },
+      ],
+      water_logs: [{ id: "w1", date: "2026-12-02", ml: 500 }],
+      contacts: [{ id: "c1", name: "Asha", tier: "A", status: "sent" }],
+    };
+    const days = dayFiles(rows as never);
+    expect(days.map((f) => f.path.join("/"))).toEqual(["ONE/Days/2026-12-02.md"]);
+    expect(days[0].content).toContain("## Tasks\n- **Block 1**");
+    expect(days[0].content).not.toContain("Gym"); // deleted
+    expect(days[0].content).toContain("## Water logs\n- `w1`");
+    const lists = tableFiles(rows as never);
+    expect(lists.map((f) => f.path.join("/"))).toEqual(["ONE/Data/Contacts.md"]);
+    expect(lists[0].content).toContain("- **Asha** · tier: A · status: sent");
+  });
+});

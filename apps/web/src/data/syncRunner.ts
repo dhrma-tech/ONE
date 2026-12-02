@@ -49,6 +49,13 @@ export const useSyncState = () =>
     () => state,
   );
 
+/** Fires after a sync pulled rows from the server (e.g. edits made by Claude through the ONE connector). */
+const remoteListeners = new Set<() => void>();
+export const onRemoteChange = (f: () => void) => {
+  remoteListeners.add(f);
+  return () => remoteListeners.delete(f);
+};
+
 let running = false;
 let again = false;
 export async function syncNow(): Promise<void> {
@@ -66,6 +73,7 @@ export async function syncNow(): Promise<void> {
   try {
     const r = await syncOnce(supabaseRemote(supabase), uid);
     set({ status: r.errors.length ? "error" : "idle", last: r, lastAt: new Date().toISOString() });
+    if (r.pulled > 0) remoteListeners.forEach((f) => f());
   } catch (e) {
     set({ status: "error", last: { pushed: 0, pulled: 0, conflicts: 0, errors: [String(e)] } });
   } finally {
@@ -94,4 +102,19 @@ export function startSync() {
     if (!document.hidden) void syncNow();
   });
   void syncNow();
+  void subscribeRealtime(() => {
+    clearTimeout(t);
+    t = setTimeout(() => void syncNow(), 400);
+  });
+}
+
+/**
+ * Supabase Realtime: any row change for this user (RLS-filtered by the server) triggers a pull,
+ * so edits from another device or from Claude arrive within a second or two.
+ * Needs the tables in the supabase_realtime publication (migration 0004).
+ */
+async function subscribeRealtime(onChange: () => void) {
+  const supabase = await getSupabase();
+  if (!supabase) return;
+  supabase.channel("one-changes").on("postgres_changes", { event: "*", schema: "public" }, onChange).subscribe();
 }
