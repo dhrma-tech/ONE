@@ -1,10 +1,10 @@
 # Progress
 
 ## Current state
-- **Phase:** 16 (Tauri desktop) next
-- **Last finished:** Phase 15 (a11y + performance pass)
-- **Next:** Phase 16 Tauri desktop (install rustup; build blocked → log in NEEDS), then Phase 17 deploy docs + final QA
-- **Blockers:** none (all secrets mocked via local mode; see NEEDS-FROM-DHARMA.md)
+- **Phase:** all 17 phases built. Remaining work is Dharma's (accounts, keys, device tests): `docs/NEEDS-FROM-DHARMA.md`.
+- **Last finished:** Phase 16 (Tauri desktop) and Phase 17 (deploy docs + final QA), 2026-12-02
+- **Next:** Dharma deploys (`docs/DEPLOY.md`), then the manual tests in `docs/TESTING.md`. Optional later: toolchain upgrade (React 19, newer Vite/TS/ESLint) as one task.
+- **Blockers:** none for code. Live integrations, real installs and the Notion import wait on Dharma.
 
 ## How to resume
 Read CLAUDE.md → this file → docs/PLAN.md (§9 phases, ticked tasks). Run `pnpm install && pnpm check`.
@@ -80,3 +80,15 @@ Whole repo Prettier-formatted (generated packs ignored); CI now runs `pnpm forma
 
 ### Hardening & docs (2026-12-01)
 Blocked SSRF via redirects in `/api/link-title` (`fetchPublicHtml` validates every hop + CGNAT/benchmarking ranges), tightened `youtu.be` ID and ISO/cube duration formatting, removed redundant dynamic `dates` import in `seed.ts`, prevented duplicate reading-list inserts from News room, expanded domain/server unit tests (101 passing), and added `docs/USER-GUIDE.md` linked from `README.md`. `pnpm format:check`, `pnpm check`, and `pnpm db:check` all green.
+
+### Phase 16: Tauri desktop (2026-12-02)
+`apps/desktop` (Tauri 2.13): one window loading the deployed ONE URL (build-time `ONE_URL`) or the bundled web build in local mode. Bridge `window.oneDesktop` = 7 app commands behind an app manifest + runtime capability scoped to the main window and the ONE origin. Obsidian vault writes confined to the natively picked folder (relative .md only, atomic). Focus nudge: during focus, the foreground window title is matched against a blocklist every 1.5 s; a hit brings ONE forward with a full-screen overlay (10 s wait before a 5 min snooze). No hosts file, no admin. Tray (Open/Quit; close hides to tray), Ctrl+Alt+O, single instance, external links open in the default browser.
+Web: Settings › Desktop (blocklist), `DesktopLink` in the shell, login by email code (`verifyOtp`) because magic links can't reach the desktop app or iPhone home-screen apps.
+No Rust/MSVC on the dev machine, so `.github/workflows/desktop.yml` builds on windows-latest: 8 Rust tests, .msi (2.8 MB) + setup .exe. Extracted build launched on Windows 11: window, WebView2 and close-to-tray verified.
+
+### Phase 17: deployment + final QA + docs (2026-12-02)
+DEPLOY.md rewritten step by step (Supabase SQL editor migrations, email template with code, auth URLs, first login + owner lock, Vercel root `apps/web`, every integration, desktop, portfolio, free-tier limits, troubleshooting). README covers setup, scripts, env, deploy, and installing the 5 PWAs + desktop. TESTING.md desktop checks, USER-GUIDE sign-in + desktop sections, NEEDS trimmed to Dharma-only items.
+Fixes: dev API now loads server-only vars from `apps/web/.env.local` (keys were invisible to `pnpm dev`); removed the dead `seed:remote` script; DEPLOY had the wrong Vercel root; NEEDS referenced a non-existent `pnpm db:push`. Tests added: desktop bridge (blocklist, focus sync, nudge), login code, JSON export/import round-trip + merge, a11y on /settings/desktop. Audit: no AI calls, no notification APIs, no infinite scroll.
+
+## Final summary
+ONE is feature-complete against the brief: Home, CAREER (9 tabs), MIND (incl. BOBBY chess), BODY, PERSONA, Settings, nightly + weekly review, Obsidian mirror, 5 PWAs with offline shell, Supabase sync with RLS, one Vercel function for all integrations, Notion importer, portfolio widget branch, and a Windows desktop app. Definition of done (PLAN.md §12): 9 met, 5 waiting only on Dharma's accounts or devices. Everything runs today in local mode; `docs/DEPLOY.md` takes it live.

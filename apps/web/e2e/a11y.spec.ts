@@ -12,6 +12,7 @@ const ROUTES = [
   "/persona/speak",
   "/persona/compose",
   "/settings/integrations",
+  "/settings/desktop",
   "/review/week",
   "/ui",
 ];

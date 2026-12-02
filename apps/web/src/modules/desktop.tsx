@@ -186,8 +186,15 @@ export function DesktopSettings() {
     <div className="bento">
       <Card className="span-5" title="This app" eyebrow={st ? `ONE desktop ${st.version}` : "Loading…"}>
         <ul className="stack small">
-          <li>Source: {st?.url ?? "bundled build (local mode)"}</li>
-          <li>Vault: {st?.vault ?? "not picked yet (Integrations › Obsidian mirror)"}</li>
+          <li>Source: {st?.url ? <span className="num break">{st.url}</span> : "bundled build (local mode)"}</li>
+          <li>
+            Vault:{" "}
+            {st?.vault ? (
+              <span className="num break">{st.vault}</span>
+            ) : (
+              "not picked yet (Integrations › Obsidian mirror)"
+            )}
+          </li>
           <li>
             Open from anywhere: <Kbd>Ctrl</Kbd> <Kbd>Alt</Kbd> <Kbd>O</Kbd>. Closing the window keeps it in the tray.
           </li>

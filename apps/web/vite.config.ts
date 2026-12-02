@@ -1,4 +1,4 @@
-import { defineConfig, type Connect, type Plugin, type ViteDevServer } from "vite";
+import { defineConfig, loadEnv, type Connect, type Plugin, type ViteDevServer } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolve, join, extname, normalize } from "node:path";
@@ -56,6 +56,10 @@ function chessStatic(): Connect.NextHandleFunction {
 /** Serves /api/* in dev and preview through the same router the Vercel function uses. */
 function devApi(): Plugin {
   const mount = (server: ViteDevServer) => {
+    // Server-only keys from .env.local (Vite exposes only VITE_* to the client). Real env vars win.
+    const fileEnv = loadEnv(server.config.mode, server.config.envDir || server.config.root, "");
+    for (const [k, v] of Object.entries(fileEnv))
+      if (!k.startsWith("VITE_") && process.env[k] === undefined) process.env[k] = v;
     server.middlewares.use(async (req, res, next) => {
       if (!req.url?.startsWith("/api/")) return next();
       try {

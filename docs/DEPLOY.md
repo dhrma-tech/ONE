@@ -1,40 +1,107 @@
-# Deploy checklist
+# Deploy
 
-Short version. Everything works in local mode without any of this.
+ONE runs fully in local mode (IndexedDB, no login) with none of this. Deploying adds sync across devices, the five installable apps on one URL, and the server integrations. Everything below is free tier. If any screen asks for a card, stop: something is wrong.
 
-## 1. Supabase (free tier)
-1. Create a project. Copy the URL, anon key and service role key.
-2. Apply migrations in `supabase/` (`pnpm db:check` validates them first).
-3. Create your user, copy its id into `ONE_OWNER_USER_ID`.
+Order: Supabase → Vercel → Supabase auth URLs → first login → integrations → desktop app → portfolio.
+
+## 1. Supabase (free)
+1. supabase.com → New project. Region: Mumbai (`ap-south-1`). Save the database password somewhere safe (ONE never needs it).
+2. **Schema.** Project → SQL Editor → paste and run each file in order:
+   1. `supabase/migrations/0001_init.sql` (tables, triggers, RLS)
+   2. `supabase/migrations/0002_views.sql` (`daily_summary`, `weekly_summary`, `public_stats`)
+   3. `supabase/migrations/0003_storage.sql` (private buckets for photos and recordings)
+
+   `pnpm db:check` runs the same files against a local Postgres first if you want proof before pasting.
+3. **Keys.** Project Settings → API: copy the Project URL, the `anon` public key and the `service_role` key.
+4. **Email template.** Authentication → Emails → Templates → *Magic Link*. Replace the body with:
+   ```html
+   <h2>Sign in to ONE</h2>
+   <p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
+   <p>Or type this code: <strong>{{ .Token }}</strong></p>
+   ```
+   The code is how the desktop app and iPhone home-screen apps sign in (the link opens in the default browser, which has separate storage).
 
 ## 2. Vercel (Hobby, free)
-1. Import the repo. Root stays the repo root; `vercel.json` handles the rest.
-2. Add every variable from `.env.example` under Project Settings > Environment Variables.
-3. Deploy. The daily cron in `vercel.json` starts on its own.
+1. vercel.com → Add New → Project → import `dhrma-tech/ONE`.
+2. **Root Directory: `apps/web`.** Framework: Vite. Leave the build settings alone; `apps/web/vercel.json` sets the build (`pnpm --dir ../.. build:all`, which builds the chess app too), the rewrites for the five apps, the headers and the daily cron.
+3. Environment Variables (Production, and Preview if you use previews). See the table in section 7. Minimum for sync: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_ORIGIN`, `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET`.
+   - Generate each secret: `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`
+   - `APP_ORIGIN` = your Vercel URL, e.g. `https://one-dharma.vercel.app` (no trailing slash).
+4. Deploy. `VITE_*` values are baked in at build time: after changing one, redeploy.
 
-## 3. Variables
-| Variable | Needed for |
-| --- | --- |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Client sync |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ONE_OWNER_USER_ID` | Server routes, cron, import |
-| `APP_ORIGIN`, `PORTFOLIO_ORIGIN` | OAuth redirects, public stats CORS |
-| `TOKEN_ENCRYPTION_KEY`, `CRON_SECRET` | Stored tokens, cron auth |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Calendar |
-| `GITHUB_TOKEN`, `GITHUB_USERNAME` | GitHub grid |
-| `YOUTUBE_API_KEY` | Video metadata |
-| `BUFFER_ACCESS_TOKEN` | Post queue |
-| `CHESSCOM_USER_AGENT_CONTACT` | Chess.com polite UA |
+## 3. Supabase auth URLs
+Authentication → URL Configuration:
+- Site URL: your Vercel URL.
+- Redirect URLs: `https://<vercel-url>/auth/callback` and `http://localhost:5173/auth/callback`.
 
-Missing a variable? That feature returns 409 and the UI falls back. Nothing breaks.
+## 4. First login (creates your account)
+1. Open the Vercel URL → enter your email → switch on **First login on a new Supabase project** → Send.
+2. Click the link (or type the code). Your local data and the seed content upload on first sign-in.
+3. Authentication → Users → copy your user id → Vercel env `ONE_OWNER_USER_ID` → redeploy. From now on the API serves only you, and the cron and public stats know whose data to use.
+4. Authentication → Sign In / Providers → turn **off** "Allow new users to sign up".
 
-## 4. After deploy
-Install the PWAs (see `docs/TESTING.md`), connect integrations in Settings, then switch on public stats if you want the portfolio widget.
+## 5. Integrations (each optional, each fails gracefully)
+| Integration | Steps | Variables |
+|---|---|---|
+| GitHub grid | github.com → Settings → Developer settings → Fine-grained token, public repositories read-only | `GITHUB_TOKEN`, `GITHUB_USERNAME` |
+| Google Calendar | console.cloud.google.com → new project → enable *Google Calendar API* → OAuth consent screen: External, add yourself as test user, then **Publish app** (In production; tokens in Testing mode die after 7 days; click through the "unverified app" screen once) → Credentials → OAuth client ID → Web application → redirect URIs `https://<vercel-url>/api/google/callback` and `http://localhost:5173/api/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` |
+| YouTube durations | Google Cloud → enable *YouTube Data API v3* → API key (restrict it to that API) | `YOUTUBE_API_KEY` |
+| Buffer queue | Connect X and LinkedIn in Buffer → Settings → API → personal key | `BUFFER_ACCESS_TOKEN` |
+| Chess.com | An email or URL Chess.com may see in the User-Agent | `CHESSCOM_USER_AGENT_CONTACT` |
+| LeetCode, Chess.com usernames, Apple Music | No keys. Enter in ONE → Settings | none |
 
-## 5. Troubleshooting
+Then ONE → Settings → Integrations: Connect Google (do this in Chrome/Edge, not the desktop app; Google blocks sign-in inside embedded windows), Test each, Mirror Obsidian.
+
+## 6. Desktop app (Windows, optional)
+1. GitHub → the ONE repo → Settings → Secrets and variables → Actions → **Variables** → New: `ONE_URL` = your Vercel URL.
+2. Actions → *Desktop* → Run workflow (main). About 10 minutes.
+3. Open the run → Artifacts → `one-desktop-windows` → unzip → run `ONE_0.1.0_x64_en-US.msi` (or the `-setup.exe`). SmartScreen warns because it is unsigned: More info → Run anyway.
+4. Sign in with the email code. Settings → Integrations → Obsidian mirror → Choose folder. Settings → Desktop → blocklist.
+
+Without `ONE_URL` the app bundles the web build and runs in local mode (its own IndexedDB, no sync).
+Build locally instead: install Rust (rustup) and Visual Studio Build Tools (C++ workload), then `pnpm desktop:build` with `ONE_URL` set.
+
+## 7. Variables
+| Variable | Where | Needed for |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | client (build time) | Sync and login. Empty = local mode |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | server | Server routes, cron, Notion import. Never prefix with `VITE_` |
+| `ONE_OWNER_USER_ID` | server | Single-user lock, cron, public stats |
+| `APP_ORIGIN` | server | Google OAuth return URL |
+| `PORTFOLIO_ORIGIN` | server | The only origin allowed to read `/api/public-stats` |
+| `TOKEN_ENCRYPTION_KEY` | server | Encrypts stored OAuth tokens (AES-256-GCM) and signs OAuth state |
+| `CRON_SECRET` | server | Vercel Cron bearer token |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | server | Calendar read + push |
+| `GITHUB_TOKEN`, `GITHUB_USERNAME` | server | Contribution grid, pushes |
+| `YOUTUBE_API_KEY` | server | Video durations (oEmbed works without) |
+| `BUFFER_ACCESS_TOKEN` | server | Post queue |
+| `CHESSCOM_USER_AGENT_CONTACT` | server | Polite Chess.com User-Agent |
+| `ONE_URL` | GitHub Actions variable | Desktop app target URL |
+
+Missing a server variable? That route returns 409 and the UI falls back. Nothing breaks.
+
+## 8. Portfolio widget
+1. Merge branch `feat/live-from-one` in `dhrma-tech/DHARMA`.
+2. Portfolio's Vercel project: `NEXT_PUBLIC_ONE_URL` = ONE's URL. ONE's Vercel project: `PORTFOLIO_ORIGIN` = portfolio URL (exact, no trailing slash). Redeploy both.
+3. ONE → Settings → Public stats → switch on what may be public (all off by default). The widget hides itself on any failure.
+
+## 9. Free-tier limits to respect
+| Service | Limit | How ONE stays inside |
+|---|---|---|
+| Supabase | Pauses after ~1 week idle; 500 MB DB; 1 GB storage | Daily cron touches the DB; photos compressed; recordings Opus 32 kbps |
+| Vercel Hobby | 12 functions; cron once a day | One router function; one daily cron, on-demand refresh in the UI |
+| YouTube API | Daily quota | Metadata fetched once per video, cached |
+| Buffer free | 3 channels, 10 queued posts per channel | Fallbacks: X intent, LinkedIn copy-and-open |
+
+## 10. Troubleshooting
 | Symptom | Fix |
 | --- | --- |
-| Calendar says "reconnect" | Refresh token revoked or expired. Reconnect in Settings > Integrations. |
-| Route returns 409 | That feature's env vars are missing. Add them and redeploy. |
-| Public stats blocked by CORS | `PORTFOLIO_ORIGIN` must match the portfolio URL exactly, no trailing slash. |
-| Cron never runs | Check `CRON_SECRET` is set and the cron shows under Vercel > Settings > Cron Jobs. |
-| Old UI after deploy | The service worker serves the cached shell. Reload twice or close all tabs. |
+| Login link opens a browser tab but the installed app stays signed out | Expected on iPhone and desktop app. Type the code from the same email. No code in the email? Section 1, step 4 |
+| "Signups not allowed" on first login | You turned sign-ups off before the first login. Turn it on, sign in, turn it off |
+| Calendar says "reconnect" | Refresh token revoked or expired (Testing-mode app?). Publish the consent screen, reconnect in Settings → Integrations |
+| Route returns 409 | That feature's env vars are missing. Add them and redeploy |
+| Public stats blocked by CORS | `PORTFOLIO_ORIGIN` must match the portfolio URL exactly, no trailing slash |
+| Cron never runs | `CRON_SECRET` set? Vercel → Settings → Cron Jobs lists it? |
+| Old UI after deploy | The service worker serves the cached shell. Reload twice or close all tabs |
+| Supabase project paused | Dashboard → Restore. Happens only after a week with no use |
+| Desktop app shows a blank window | Wrong `ONE_URL` (must be https). Rebuild with the right variable |

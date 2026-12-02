@@ -29,4 +29,14 @@ Daily reference for using ONE in local mode or synced with Supabase.
 
 - **Offline:** The service worker caches the shell and static assets; edits write to IndexedDB first and queue in the outbox until back online.
 - **JSON export/import:** Available under Settings for full backup or merge restore.
-- **Obsidian mirror:** Available on desktop browsers with File System Access (Chrome/Edge) and writes Markdown files under `ONE/` (Journal, Weekly, Career/Notes, Career/Reading, Mind/Books, Persona/Posts). Hidden on iOS Safari where directory handles are unsupported.
+- **Obsidian mirror:** Available in the desktop app (no permission prompts) and on desktop browsers with File System Access (Chrome/Edge); writes Markdown files under `ONE/` (Journal, Weekly, Career/Notes, Career/Reading, Mind/Books, Persona/Posts). Hidden on iOS Safari where directory handles are unsupported.
+
+## Signing in
+
+- One email carries a link and a code. Click the link in the same browser, or type the code. Desktop app and iPhone home-screen apps: always type the code (the link opens a different browser).
+
+## Desktop app (Windows)
+
+- `Ctrl+Alt+O` opens ONE from anywhere. Closing the window keeps it in the tray; Quit is in the tray menu.
+- **Focus nudge:** while a focus block runs, a blocklisted window in front (Instagram, YouTube, Reddit, Netflix, Facebook, X by default) brings ONE back with a full-screen overlay. "Close it" sends you back; "I need it" unlocks after 10 seconds and buys 5 minutes. Edit the list in Settings > Desktop. It reads window titles only and never touches your network.
+- Links to other sites open in your default browser.

@@ -170,6 +170,11 @@ svg {
   letter-spacing: -0.02em;
 }
 
+/* Long paths and URLs wrap instead of overflowing. */
+.break {
+  overflow-wrap: anywhere;
+}
+
 .row {
   display: flex;
   align-items: center;

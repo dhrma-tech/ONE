@@ -393,10 +393,10 @@ Exit: `/api/public-stats` returns only flagged stats; DHARMA branch `feat/live-f
 ### Phase 15: Art + motion + a11y + performance pass [x]
 Exit: 6 original scenes; axe checks clean; Lighthouse ≥ 90 targets recorded in TESTING.md.
 
-### Phase 16: Tauri desktop
+### Phase 16: Tauri desktop [x]
 Exit: `apps/desktop` builds an `.msi` locally (or blocker logged), Obsidian direct write, focus overlay blocker, tray, `Ctrl+Alt+O`.
 
-### Phase 17: Deployment + final QA + docs
+### Phase 17: Deployment + final QA + docs [x]
 Exit: `vercel.json` complete, deploy steps documented, README/SCHEMA/TESTING/USER-GUIDE, Definition of Done reviewed, final PROGRESS summary.
 
 ---
@@ -420,17 +420,17 @@ Exit: `vercel.json` complete, deploy steps documented, README/SCHEMA/TESTING/USE
 See `docs/NEEDS-FROM-DHARMA.md` (kept in sync).
 
 ## 12. Definition of done (from brief 16)
-- [ ] All pages and features in 06-10 work on Windows (Chrome + Edge) and iPhone 13 (Safari, standalone).
-- [ ] All 5 PWAs install and open to the right section; data is shared.
-- [ ] No AI features anywhere. No infinite scroll. No notifications except the Calendar review reminder.
-- [ ] Design matches the heyalok.com style (dark default, pure black), full-width desktop with no dead gutters, original animated banners, smooth motion, reduced-motion support.
-- [ ] Supabase schema documented in `docs/SCHEMA.md`; `daily_summary`, `weekly_summary` and `public_stats` views exist and are readable.
-- [ ] Integrations work or fail gracefully: Google Calendar, GitHub, LeetCode, Chess.com, YouTube, Apple Music, Buffer.
-- [ ] Nightly review auto-fills, saves, awards XP, and mirrors to Obsidian (Chrome/Edge + desktop).
-- [ ] Weekly grade computed correctly; Sunday review screen works.
-- [ ] Notion import scripts run (dry-run + real) on Dharma's export.
-- [ ] Portfolio widget live in the DHARMA repo, showing only public stats.
-- [ ] Tauri desktop app builds and runs on Windows.
-- [ ] JSON export/import works.
-- [ ] CI green. README explains setup, env vars, dev, build, deploy, and installing the 5 PWAs + the desktop app.
-- [ ] PROGRESS.md has a final summary; NEEDS-FROM-DHARMA.md lists only what truly needs him.
+- [~] All pages and features in 06-10 work on Windows (Chrome + Edge) and iPhone 13 (Safari, standalone). *Chrome desktop + phone profile verified by e2e and manual runs; Edge and a real iPhone are Dharma tests (NEEDS).*
+- [~] All 5 PWAs install and open to the right section; data is shared. *Manifests, scopes and section scoping verified by e2e; real installs are Dharma tests.*
+- [x] No AI features anywhere. No infinite scroll. No notifications except the Calendar review reminder. *Audited 2026-12-02: no LLM calls, no Notification/Push/Badge APIs, every list pages and ends.*
+- [x] Design matches the heyalok.com style (dark default, pure black), full-width desktop with no dead gutters, original animated banners, smooth motion, reduced-motion support.
+- [x] Supabase schema documented in `docs/SCHEMA.md`; `daily_summary`, `weekly_summary` and `public_stats` views exist and are readable. *`pnpm db:check` on real Postgres.*
+- [~] Integrations work or fail gracefully: Google Calendar, GitHub, LeetCode, Chess.com, YouTube, Apple Music, Buffer. *Fail-gracefully paths unit-tested with mocked fetch; live runs need Dharma keys.*
+- [~] Nightly review auto-fills, saves, awards XP, and mirrors to Obsidian (Chrome/Edge + desktop). *Auto-fill/save/XP/mirror tested; desktop vault write path unit-tested in Rust, live vault run is a Dharma test.*
+- [x] Weekly grade computed correctly; Sunday review screen works.
+- [~] Notion import scripts run (dry-run + real) on Dharma's export. *Run on synthetic fixtures; needs Dharma's export.*
+- [~] Portfolio widget live in the DHARMA repo, showing only public stats. *Branch `feat/live-from-one` pushed and green; merge + env vars are Dharma's.*
+- [x] Tauri desktop app builds and runs on Windows. *Desktop workflow builds .msi + setup .exe; extracted build launched on Windows 11 (window, WebView2, close-to-tray).*
+- [x] JSON export/import works. *Round-trip + merge unit tests.*
+- [x] CI green. README explains setup, env vars, dev, build, deploy, and installing the 5 PWAs + the desktop app.
+- [x] PROGRESS.md has a final summary; NEEDS-FROM-DHARMA.md lists only what truly needs him.

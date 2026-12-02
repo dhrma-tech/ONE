@@ -32,7 +32,6 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
     "db:check": "tsx scripts/db/check-migrations.ts",
     "import:notion": "tsx scripts/import/notion/index.ts",
-    "seed:remote": "tsx scripts/seed/remote.ts",
     "db:gen": "tsx scripts/db/gen.ts",
     "desktop:dev": "pnpm --filter @one/desktop dev",
     "desktop:build": "pnpm build && pnpm --filter @one/desktop build"
