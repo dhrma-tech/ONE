@@ -331,12 +331,49 @@
 :root[data-motion="reduced"] .cg-cell {
   animation: one-fade 200ms linear both !important;
 }
+:root[data-motion="reduced"] :is(.rail-part, .dock, .rail-item svg, .dock-item svg) {
+  animation: none !important;
+}
+:root[data-motion="reduced"]
+  :is(
+    .glider,
+    .rail-tip,
+    .rail-logo,
+    .rail-part,
+    .rail-zone::before,
+    .rail-item svg,
+    .dock-item svg,
+    .rail-foot .icon-btn svg
+  ) {
+  transition-duration: 0.01ms !important;
+}
 :root[data-motion="reduced"] .card:hover {
   transform: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) [class*="anim-"] {
+  :root:not([data-motion="full"]) [class*="anim-"],
+  :root:not([data-motion="full"]) :is(.rail-part, .dock, .rail-item svg, .dock-item svg) {
     animation: none !important;
+  }
+  :root:not([data-motion="full"])
+    :is(
+      .glider,
+      .rail-tip,
+      .rail-logo,
+      .rail-part,
+      .rail-zone::before,
+      .rail-item svg,
+      .dock-item svg,
+      .rail-foot .icon-btn svg
+    ) {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
   }
 }

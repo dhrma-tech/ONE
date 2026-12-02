@@ -38,42 +38,84 @@ function visibleAreas() {
   return AREAS.filter((a) => a.id === SCOPE || a.id === "settings");
 }
 
+/** Position + colour of the gliding highlight behind the current nav item. */
+function useGlider(areas = visibleAreas()): CSSProperties & { "data-idx": number } {
+  const loc = useLocation();
+  const id = areaOf(loc.pathname);
+  const idx = areas.findIndex((a) => a.id === id);
+  const accent = id === "home" || id === "settings" ? "var(--foreground)" : `var(--accent-${id})`;
+  return {
+    "--glide-idx": Math.max(idx, 0),
+    "--glide-n": areas.length,
+    "--glide-accent": accent,
+    "data-idx": idx,
+  } as never;
+}
+
+function RailItem({ a }: { a: (typeof AREAS)[number] }) {
+  return (
+    <NavItem a={a} cls="rail-item">
+      <Icon name={a.icon} size={20} />
+      <span className="rail-tip">
+        {a.label} <kbd>g</kbd>
+        <kbd>{a.key}</kbd>
+      </span>
+    </NavItem>
+  );
+}
+
+/**
+ * Desktop rail in two floating parts: sections on top; Settings and tools at the bottom.
+ * With a mouse, each part stays tucked away until the cursor reaches its strip at the left edge
+ * (or keyboard focus enters it). Touch screens keep both parts out.
+ */
 export function Rail() {
   const { theme } = useUI();
+  const loc = useLocation();
+  const areas = visibleAreas();
+  // The logo is Home, so Home and Settings are not in the section list.
+  const sections = areas.filter((a) => a.id !== "settings" && a.id !== "home");
+  const settings = areas.find((a) => a.id === "settings");
+  const { "data-idx": idx, ...glide } = useGlider(sections);
+  const homePath = SCOPE === "master" ? "/" : `/${SCOPE}`;
+  const onHome = SCOPE === "master" && areaOf(loc.pathname) === "home";
   return (
     <aside className="rail" aria-label="Main">
-      <Link to={SCOPE === "master" ? "/" : `/${SCOPE}`} className="rail-logo">
-        <span aria-hidden>1</span>
-        <span className="sr-only">ONE home</span>
-      </Link>
-      <nav className="rail-nav">
-        {visibleAreas().map((a) => (
-          <NavItem key={a.id} a={a} cls="rail-item">
-            <Icon name={a.icon} size={20} />
-            <span className="rail-tip">
-              {a.label} <kbd>g</kbd>
-              <kbd>{a.key}</kbd>
-            </span>
-          </NavItem>
-        ))}
-      </nav>
-      <div className="rail-spacer" />
-      <div className="rail-foot">
-        <IconButton icon="search" label="Command palette (Ctrl+K)" onClick={() => ui.set({ paletteOpen: true })} />
-        <IconButton icon="music" label="Music corner" onClick={() => ui.set({ musicOpen: !ui.get().musicOpen })} />
-        <IconButton
-          icon={theme === "dark" ? "sun" : "moon"}
-          label="Toggle theme (d)"
-          onClick={() => ui.toggleTheme()}
-        />
+      <div className="rail-zone">
+        <div className="rail-part">
+          <Link to={homePath} className="rail-logo" aria-current={onHome ? "page" : undefined} title="Home (g h)">
+            <span aria-hidden>1</span>
+            <span className="sr-only">ONE home</span>
+          </Link>
+          <nav className="rail-nav" style={glide} data-idx={idx} aria-label="Sections">
+            <span className="glider" aria-hidden />
+            {sections.map((a) => (
+              <RailItem key={a.id} a={a} />
+            ))}
+          </nav>
+        </div>
+      </div>
+      <div className="rail-zone">
+        <div className="rail-part rail-foot">
+          {settings ? <RailItem a={settings} /> : null}
+          <IconButton icon="search" label="Command palette (Ctrl+K)" onClick={() => ui.set({ paletteOpen: true })} />
+          <IconButton icon="music" label="Music corner" onClick={() => ui.set({ musicOpen: !ui.get().musicOpen })} />
+          <IconButton
+            icon={theme === "dark" ? "sun" : "moon"}
+            label="Toggle theme (d)"
+            onClick={() => ui.toggleTheme()}
+          />
+        </div>
       </div>
     </aside>
   );
 }
 
 export function Dock() {
+  const { "data-idx": idx, ...glide } = useGlider();
   return (
-    <nav className="dock" aria-label="Main">
+    <nav className="dock" aria-label="Main" style={glide} data-idx={idx}>
+      <span className="glider" aria-hidden />
       {visibleAreas().map((a) => (
         <NavItem key={a.id} a={a} cls="dock-item">
           <Icon name={a.icon} size={20} />

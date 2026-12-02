@@ -17,104 +17,212 @@
   margin: 0 auto;
 }
 
-/* Rail */
+/* Rail: two floating glass parts (logo + sections on top; Settings + tools at the bottom).
+   Touch screens: both parts sit in the rail column, always visible.
+   Mouse + wide screen: see "Edge reveal" at the end of this file. */
 .rail {
   position: sticky;
   top: 0;
+  align-self: start;
   height: 100dvh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
+  justify-content: space-between;
+  align-items: flex-end;
   padding: calc(var(--s-4) + var(--safe-top)) 0 var(--s-4);
-  border-right: 1px dashed var(--border);
-  background: var(--background);
   z-index: 40;
+  pointer-events: none;
 }
 
+.rail-zone {
+  position: relative;
+  pointer-events: auto;
+}
+
+.rail-part {
+  --rail-pad: 8px;
+  width: calc(44px + 2 * var(--rail-pad) + 2px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--s-3) var(--rail-pad);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow:
+    var(--shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--foreground) 6%, transparent);
+  animation: rail-in 600ms var(--ease-soft) backwards;
+}
+
+/* The logo is the Home button */
 .rail-logo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: var(--s-2);
   font: 600 20px/1 var(--font-display);
-  letter-spacing: 0.04em;
-  margin-bottom: var(--s-4);
-  padding: 6px 8px;
-  border: 1px dashed var(--border);
-  border-radius: var(--r-xs);
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  transition:
+    transform 420ms var(--ease-spring),
+    color var(--t-med) var(--ease-std),
+    border-color var(--t-med) var(--ease-std);
+}
+.rail-logo:hover {
+  color: var(--foreground);
+  transform: rotate(-8deg) scale(1.06);
+  border-color: var(--border-strong);
+}
+.rail-logo[aria-current="page"] {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--foreground) 28%, var(--border));
 }
 
 .rail-nav {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--s-1);
+  gap: 4px;
 }
 
 .rail-item {
   position: relative;
-  width: 48px;
-  height: 48px;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
-  border-radius: var(--r-sm);
+  border-radius: 14px;
   color: var(--muted-foreground);
   transition:
-    color var(--t-fast) var(--ease-std),
-    background-color var(--t-fast) var(--ease-std);
+    color var(--t-med) var(--ease-std),
+    background-color var(--t-med) var(--ease-std);
 }
-
+.rail-item svg,
+.rail-foot .icon-btn svg {
+  transition: transform 360ms var(--ease-spring);
+}
 .rail-item:hover {
   color: var(--foreground);
-  background: var(--muted);
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
 }
-
+.rail-item:hover svg,
+.rail-foot .icon-btn:hover svg {
+  transform: translateY(-1px) scale(1.12);
+}
+.rail-item:active svg,
+.rail-foot .icon-btn:active svg {
+  transform: scale(0.9);
+  transition-duration: 90ms;
+}
+/* Active: a quiet tint, not a glow */
 .rail-item[aria-current="page"] {
-  color: var(--item-accent, var(--foreground));
-  background: color-mix(in srgb, var(--item-accent, var(--foreground)) 12%, transparent);
+  color: color-mix(in srgb, var(--item-accent, var(--foreground)) 72%, var(--foreground));
+}
+.rail-nav .rail-item[aria-current="page"]:hover {
+  background: transparent;
+}
+.rail-foot .rail-item[aria-current="page"] {
+  background: color-mix(in srgb, var(--foreground) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+.rail-item[aria-current="page"] svg {
+  animation: nav-pop 420ms var(--ease-spring);
 }
 
-.rail-item[aria-current="page"]::before {
+/* Gliding highlight behind the current item (rail: vertical, dock: horizontal) */
+.glider {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--glide-accent) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glide-accent) 16%, transparent);
+  transition:
+    transform 460ms var(--ease-spring),
+    background-color 320ms var(--ease-std),
+    box-shadow 320ms var(--ease-std),
+    opacity 200ms var(--ease-std);
+}
+.rail-nav > .glider {
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  transform: translateY(calc(var(--glide-idx) * 48px));
+}
+.rail-nav > .glider::before {
   content: "";
   position: absolute;
-  left: -12px;
-  top: 12px;
-  bottom: 12px;
+  left: calc(-1 * var(--rail-pad) - 1px);
+  top: 14px;
+  bottom: 14px;
   width: 3px;
-  border-radius: 2px;
-  background: var(--item-accent, var(--foreground));
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--glide-accent) 65%, transparent);
+}
+[data-idx="-1"] > .glider {
+  opacity: 0;
 }
 
 .rail-item .rail-tip {
   position: absolute;
-  left: calc(100% + 10px);
+  left: calc(100% + var(--rail-pad) + 12px);
   top: 50%;
-  transform: translateY(-50%) translateX(-4px);
+  transform: translateY(-50%) translateX(-8px) scale(0.94);
+  transform-origin: left center;
   white-space: nowrap;
   pointer-events: none;
   opacity: 0;
-  padding: 4px 8px;
-  border-radius: var(--r-xs);
+  padding: 5px 9px;
+  border-radius: 8px;
   background: var(--popover);
   border: 1px solid var(--border);
+  box-shadow: var(--shadow);
   color: var(--foreground);
   font-size: var(--fs-xs);
   transition:
     opacity var(--t-fast) var(--ease-std),
-    transform var(--t-fast) var(--ease-std);
+    transform 300ms var(--ease-spring);
 }
-
 .rail-item:hover .rail-tip,
 .rail-item:focus-visible .rail-tip {
   opacity: 1;
   transform: translateY(-50%);
 }
 
-.rail-spacer {
-  flex: 1;
+.rail-foot .icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+.rail-foot .icon-btn:last-child:hover svg {
+  transform: rotate(40deg) scale(1.1);
 }
 
-.rail-foot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
+@keyframes rail-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) scale(0.97);
+  }
+}
+@keyframes nav-pop {
+  0% {
+    transform: scale(0.85);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Dock (phone) */
@@ -215,11 +323,7 @@
 /* Tablet */
 @media (max-width: 1023px) {
   .shell {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .rail-item {
-    width: 44px;
-    height: 44px;
+    grid-template-columns: 76px minmax(0, 1fr);
   }
   .shell-main {
     padding: calc(var(--s-5) + var(--safe-top)) var(--s-5) var(--s-10);
@@ -267,23 +371,48 @@
   .page-title {
     font-size: var(--fs-2xl);
   }
+  /* Floating glass dock with the same gliding highlight as the rail */
   .dock {
     display: flex;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    left: calc(10px + var(--safe-left));
+    right: calc(10px + var(--safe-right));
+    bottom: calc(10px + var(--safe-bottom));
     z-index: 50;
-    height: calc(var(--dock-h) + var(--safe-bottom));
-    padding: 6px calc(8px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(8px + var(--safe-left));
-    background: color-mix(in srgb, var(--background) 88%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-top: 1px dashed var(--border);
+    height: var(--dock-h);
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--card) 72%, transparent);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    box-shadow:
+      var(--shadow),
+      inset 0 1px 0 color-mix(in srgb, var(--foreground) 7%, transparent);
     justify-content: space-around;
     align-items: stretch;
+    animation: dock-in 600ms var(--ease-soft) backwards;
+  }
+  .dock > .glider {
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px) / var(--glide-n));
+    transform: translateX(calc(var(--glide-idx) * 100%));
+  }
+  .dock-item svg {
+    transition: transform 360ms var(--ease-spring);
+  }
+  .dock-item:active svg {
+    transform: scale(0.88);
+    transition-duration: 90ms;
+  }
+  .dock-item[aria-current="page"] svg {
+    animation: nav-pop 460ms var(--ease-spring);
   }
   .dock-item {
+    position: relative;
+    z-index: 1;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -291,13 +420,73 @@
     justify-content: center;
     gap: 2px;
     min-width: 44px;
-    border-radius: var(--r-sm);
+    border-radius: 14px;
+    transition: color var(--t-med) var(--ease-std);
     color: var(--muted-foreground);
     font-size: 9px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .dock-item[aria-current="page"] {
-    color: var(--item-accent, var(--foreground));
+    color: color-mix(in srgb, var(--item-accent, var(--foreground)) 72%, var(--foreground));
+  }
+}
+
+/* Edge reveal (mouse, tablet width and up): content runs full width; each rail part hides off
+   the left edge and slides out when the cursor reaches its strip (or focus enters it). */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rail {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    height: auto;
+    align-self: stretch;
+    align-items: flex-start;
+  }
+  .rail-zone {
+    width: 22px;
+  }
+  /* Faint handle so the hidden parts are discoverable */
+  .rail-zone::before {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 50%;
+    width: 4px;
+    height: 40px;
+    margin-top: -20px;
+    border-radius: 4px;
+    background: var(--border-strong);
+    opacity: 0.8;
+    transition:
+      opacity 200ms var(--ease-std),
+      transform 300ms var(--ease-soft);
+  }
+  .rail-zone > .rail-part {
+    margin-left: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(calc(-100% - 24px));
+    animation: none;
+    /* closing waits a beat so a brief slip off the edge does not snap it shut */
+    transition:
+      transform 360ms var(--ease-soft) 200ms,
+      opacity 220ms var(--ease-std) 200ms;
+  }
+  .rail-zone:is(:hover, :focus-within) > .rail-part {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition:
+      transform 440ms var(--ease-spring),
+      opacity 160ms var(--ease-std);
+  }
+  .rail-zone:is(:hover, :focus-within)::before {
+    opacity: 0;
+    transform: scaleY(0.4);
   }
 }
