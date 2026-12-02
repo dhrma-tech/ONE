@@ -1437,3 +1437,10 @@ button.chip:hover {
 .notice.bad {
   --accent: var(--destructive);
 }
+
+/* Desktop focus nudge: covers everything, no click-away. */
+.overlay.nudge-overlay {
+  z-index: 400;
+  align-items: center;
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+}

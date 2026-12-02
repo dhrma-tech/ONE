@@ -48,6 +48,13 @@ export const auth = {
     });
     return error ? error.message : null;
   },
+  /** Sign in with the code from the same email. For contexts the link can't reach: desktop app, iPhone home-screen apps. */
+  async verifyCode(email: string, code: string): Promise<string | null> {
+    const sb = await getSupabase();
+    if (!sb) return "Local mode: no login needed.";
+    const { error } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
+    return error ? error.message : null;
+  },
   async signOut() {
     await (await getSupabase())?.auth.signOut();
   },

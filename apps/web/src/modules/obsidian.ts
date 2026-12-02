@@ -6,6 +6,7 @@ import { db } from "@/data/db";
 import { bookFile, journalFile, noteFile, postFile, readingFile, weeklyFile, type MirrorFile } from "@/domain/mirror";
 import type { ISODate } from "@/lib/dates";
 import { patchSettings, getSettings } from "@/services/settings";
+import { desktop } from "@/modules/desktop";
 
 interface DirHandle {
   name: string;
@@ -17,13 +18,6 @@ interface DirHandle {
   queryPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
   requestPermission?(o: { mode: "readwrite" }): Promise<PermissionState>;
 }
-
-/** Tauri exposes this bridge (see apps/desktop). */
-interface DesktopBridge {
-  pickFolder(): Promise<string | null>;
-  writeFile(root: string, rel: string, content: string): Promise<void>;
-}
-const desktop = (): DesktopBridge | undefined => (window as unknown as { oneDesktop?: DesktopBridge }).oneDesktop;
 
 const fsaSupported = () => typeof window !== "undefined" && "showDirectoryPicker" in window;
 

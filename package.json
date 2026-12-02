@@ -33,7 +33,9 @@
     "db:check": "tsx scripts/db/check-migrations.ts",
     "import:notion": "tsx scripts/import/notion/index.ts",
     "seed:remote": "tsx scripts/seed/remote.ts",
-    "db:gen": "tsx scripts/db/gen.ts"
+    "db:gen": "tsx scripts/db/gen.ts",
+    "desktop:dev": "pnpm --filter @one/desktop dev",
+    "desktop:build": "pnpm build && pnpm --filter @one/desktop build"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",

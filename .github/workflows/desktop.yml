@@ -1,0 +1,45 @@
+name: Desktop
+
+# Builds the Windows installers (.msi + setup .exe) for apps/desktop.
+# Set the repository variable ONE_URL (Settings > Secrets and variables > Actions > Variables)
+# to the deployed ONE URL; without it the app bundles the web build and runs in local mode.
+on:
+  push:
+    branches: [main, "desktop/**"]
+    paths:
+      - "apps/desktop/**"
+      - ".github/workflows/desktop.yml"
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri -> target
+      - run: pnpm install --frozen-lockfile
+      # The bundled fallback (and tauri's compile-time asset check) needs the web build.
+      - run: pnpm build
+      - name: Rust tests
+        run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - name: Build installers
+        run: pnpm --filter @one/desktop build
+        env:
+          ONE_URL: ${{ vars.ONE_URL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: one-desktop-windows
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/msi/*.msi
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+          retention-days: 30

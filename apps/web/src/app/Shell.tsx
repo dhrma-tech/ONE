@@ -5,6 +5,7 @@ import { SCOPE, inScope } from "@/scope";
 import { Icon, IconButton, Toaster } from "@/ui";
 import { ui, useUI } from "@/data/ui";
 import { FocusBar } from "@/modules/focus";
+import { DesktopLink } from "@/modules/desktop";
 import { CommandPalette, HelpSheet } from "@/modules/palette";
 import { MusicCorner } from "@/modules/music";
 
@@ -111,6 +112,7 @@ export function Shell({ children }: { children?: ReactNode }) {
       <CommandPalette />
       <HelpSheet />
       <MusicCorner />
+      <DesktopLink />
       <Toaster />
     </div>
   );
