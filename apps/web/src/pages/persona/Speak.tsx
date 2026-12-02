@@ -290,7 +290,7 @@ export default function Speak() {
           <Empty glyph="◉">No baseline yet. "Explain your best project to an interviewer", 2 minutes.</Empty>
         )}
       </Card>
-      <Card className="span-12" title="Recordings" eyebrow="Private bucket · newest first">
+      <Card className="span-12" title="Recordings" eyebrow="Newest first">
         <ul className="list">
           {(recs ?? [])
             .filter((r) => !r.is_baseline)

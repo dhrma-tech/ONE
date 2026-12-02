@@ -6,7 +6,7 @@ import { Banner, Button, Card, Chip, Empty, Input, RouteTabs, Select, Switch, to
 import { ui, useUI } from "@/data/ui";
 import { auth, useAuth } from "@/data/supabase";
 import { syncNow, useSyncState } from "@/data/syncRunner";
-import { LOCAL_MODE, env } from "@/env";
+import { LOCAL_MODE } from "@/env";
 import { api } from "@/lib/api";
 import { relTime } from "@/lib/dates";
 import { patchProfile, patchSettings, patchTargets, useProfile, useSettings, useTargets } from "@/services/settings";
@@ -96,7 +96,7 @@ function Profile() {
           </label>
         </div>
       </Card>
-      <Card className="span-6" title="Usernames" eyebrow="Public handles only. No passwords here.">
+      <Card className="span-6" title="Usernames">
         <div className="stack" key={s.id}>
           <Input
             label="Chess.com username"
@@ -166,7 +166,7 @@ function Appearance() {
           />
         </div>
       </Card>
-      <Card className="span-6" title="Section accents" eyebrow="Defaults pass AA contrast in both themes">
+      <Card className="span-6" title="Section accents">
         <div className="stack">
           {(["career", "mind", "body", "persona"] as const).map((k) => (
             <div key={k} className="row">
@@ -255,7 +255,7 @@ function Integrations() {
     </li>
   );
   return (
-    <Card title="Integrations" eyebrow="Each one fails gracefully. Secrets live only on the server.">
+    <Card title="Integrations">
       <ul className="list">
         {row(
           "google",
@@ -411,12 +411,6 @@ function Integrations() {
           </>,
         )}
       </ul>
-      {cfg && !cfg.supabase ? (
-        <p className="notice" style={{ marginTop: 12 }}>
-          Local mode: Google Calendar needs the Supabase project (it stores the refresh token encrypted). See
-          NEEDS-FROM-DHARMA.md.
-        </p>
-      ) : null}
     </Card>
   );
 }
@@ -427,7 +421,7 @@ function PublicStats() {
   const [preview, setPreview] = useState<unknown>(null);
   return (
     <div className="bento">
-      <Card className="span-7" title="Public stats" eyebrow="For the portfolio widget. All off by default.">
+      <Card className="span-7" title="Public stats" eyebrow="All off by default">
         <ul className="list">
           {PUBLIC_STATS.map((p) => (
             <li key={p.key}>
@@ -444,9 +438,6 @@ function PublicStats() {
             </li>
           ))}
         </ul>
-        <p className="xs muted" style={{ marginTop: 8 }}>
-          Weight, photos, diet, journal, contacts and recordings can never be public.
-        </p>
       </Card>
       <Card className="span-5" title="Preview" eyebrow="GET /api/public-stats">
         <Button
@@ -568,9 +559,6 @@ function Data() {
             }}
           />
         </div>
-        <p className="xs muted" style={{ marginTop: 8 }}>
-          Import merges: newer edits win per row. Photos and recordings stay in private storage and are not in the file.
-        </p>
       </Card>
       <Card
         className="span-6"
@@ -615,17 +603,11 @@ function Account() {
           <p className="small">
             Signed in as <span className="mono">{a.email}</span>
           </p>
-          <p className="xs muted">
-            Sessions: this device. Sign out everywhere from the Supabase dashboard if a device is lost.
-          </p>
           <Button variant="danger" onClick={() => void auth.signOut()}>
             Sign out
           </Button>
         </div>
       )}
-      <p className="xs muted" style={{ marginTop: 12 }}>
-        ONE v{env.version} · GPL-3.0 · no AI, no feeds, no notifications.
-      </p>
     </Card>
   );
 }

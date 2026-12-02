@@ -23,7 +23,7 @@ function LeetCodeCard() {
   return (
     <Card
       className="span-5"
-      eyebrow="Unofficial API · tracked, not worshipped"
+      eyebrow="Tracked, not worshipped"
       title="LeetCode"
       right={
         <>

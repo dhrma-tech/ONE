@@ -171,7 +171,7 @@ function GitHub() {
   return (
     <Card
       className="span-12"
-      eyebrow="dhrma-tech · real pushes only"
+      eyebrow="dhrma-tech"
       title="GitHub"
       right={
         <>
@@ -228,7 +228,7 @@ function Ideas() {
   const [page, setPage] = useState(0);
   const { slice, pages } = paginate(rows ?? [], page, 10);
   return (
-    <Card className="span-6" eyebrow="Quick add, same as the Notion habit" title="Website ideas">
+    <Card className="span-6" title="Website ideas">
       <form
         className="stack"
         onSubmit={(e) => {
@@ -294,7 +294,7 @@ function Hackathons() {
   return (
     <Card
       className="span-6"
-      eyebrow="Deadlines go to the ONE calendar"
+
       title="Hackathons"
       right={
         <Button size="sm" icon="plus" onClick={() => setEdit({ status: "interested" })}>

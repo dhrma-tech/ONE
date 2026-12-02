@@ -86,9 +86,6 @@ export default function Connections() {
         >
           Log a request
         </Button>
-        <p className="xs muted" style={{ marginTop: 8 }}>
-          Cap: if this passes 30 min a day, cut companies first.
-        </p>
       </Card>
       <Card className="span-8" title="Message rules" edge eyebrow="Sticky">
         <ul className="text small" style={{ paddingLeft: 18, margin: 0, lineHeight: 1.8 }}>

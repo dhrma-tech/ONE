@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/data/db";
 import { repo } from "@/data/repo";
-import { today, pretty } from "@/lib/dates";
+import { today } from "@/lib/dates";
 import { useUI } from "@/data/ui";
 import { refreshChess, refreshIfStale, useLatest, useStatus } from "@/services/integrations";
 import { useSettings } from "@/services/settings";
@@ -117,9 +117,6 @@ function ChessCom({ onReview }: { onReview: (pgn: string, url: string, color: "w
         ))}
       </ul>
       {!games?.length ? <p className="xs muted">No games fetched yet.</p> : null}
-      <p className="xs muted" style={{ marginTop: 8 }}>
-        Plan: 1-2 rapid games (15+10) a week, review one loss.
-      </p>
     </Card>
   );
 }
@@ -164,11 +161,6 @@ export default function Chess() {
     frame.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const events = useLiveQuery(
-    async () =>
-      (await db.t("chess_events").where("date").equals(today()).toArray()).filter((x) => !x.deleted_at).length,
-    [],
-  );
   return (
     <div className="bento">
       <div className="span-8 stack">
@@ -181,11 +173,6 @@ export default function Chess() {
           loading="lazy"
           allow="clipboard-write; fullscreen"
         />
-        <p className="xs muted">
-          Bobby runs fully on this device: Stockfish (single-threaded WASM) and python-chess in Pyodide. First load
-          downloads the engine once. Coach is rule-based, not AI. Today: {events ?? 0} chess events logged ·{" "}
-          {pretty(today())}
-        </p>
       </div>
       <ChessCom onReview={review} />
     </div>

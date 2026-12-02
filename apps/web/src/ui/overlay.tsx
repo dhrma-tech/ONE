@@ -108,12 +108,24 @@ export interface TabDef {
   locked?: boolean;
 }
 
-/** Route tabs (each tab is a link to `${base}/${id}`). */
+/** Smoothly scroll so the tab bar sits at the top and the banner slides away above it. */
+function scrollToTabs(nav: HTMLElement | null) {
+  if (!nav) return;
+  const m = document.documentElement.dataset.motion;
+  const reduce = m === "reduced" || (m !== "full" && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  requestAnimationFrame(() => {
+    const top = nav.getBoundingClientRect().top + window.scrollY - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduce ? "auto" : "smooth" });
+  });
+}
+
+/** Route tabs (each tab is a link to `${base}/${id}`). Opening a tab tucks the banner away. */
 export function RouteTabs({ base, tabs, label }: { base: string; tabs: TabDef[]; label: string }) {
+  const ref = useRef<HTMLElement>(null);
   return (
-    <nav className="tabs" aria-label={label}>
+    <nav ref={ref} className="tabs route-tabs" aria-label={label}>
       {tabs.map((t) => (
-        <NavLink key={t.id} to={`${base}/${t.id}`} className="tab">
+        <NavLink key={t.id} to={`${base}/${t.id}`} className="tab" onClick={() => scrollToTabs(ref.current)}>
           {t.label}
           {t.locked ? <Icon name="lock" size={10} className="lock" /> : null}
         </NavLink>

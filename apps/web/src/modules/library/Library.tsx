@@ -144,7 +144,7 @@ function Inbox({ list, section }: { list: Rows["videos"][]; section: string }) {
         <Empty glyph="✓">Inbox zero. Rare. Treasure it.</Empty>
       )}
       {packs.length ? (
-        <Card title="Candidate packs" eyebrow="Nothing goes live without your approval" rise={false}>
+        <Card title="Candidate packs" rise={false}>
           <div className="row wrap">
             {packs.map((p) => (
               <Button

@@ -139,7 +139,7 @@ function SubjectDetail({ c, s, ro }: { c: College; s: Rows["subjects"]; ro: bool
           </form>
         ) : null}
       </Card>
-      <Card className="span-6" eyebrow="Tick units by hand. No OCR." title="PYQ bank">
+      <Card className="span-6" title="PYQ bank">
         <ul className="list">
           {papers.map((p) => (
             <li key={p.id}>
@@ -436,7 +436,7 @@ function MarksCard({ c, sem, ro }: { c: College; sem: Rows["semesters"]; ro: boo
   return (
     <Card
       className="span-12"
-      eyebrow="Theory CA 20 + MSE 20 + ESE 60 · pass 40/100 and ≥ 20/60 ESE · practical CA 60 + ESE 40"
+
       title="Marks"
       right={
         <>
@@ -544,9 +544,6 @@ function MarksCard({ c, sem, ro }: { c: College; sem: Rows["semesters"]; ro: boo
               );
             })}
         </ul>
-        <p className="xs muted" style={{ marginTop: 8 }}>
-          SGPA = Σ(credits × points) / Σ credits. Audit/no-credit subjects are ignored.
-        </p>
       </Modal>
     </Card>
   );
@@ -560,7 +557,7 @@ function ExamsCard({ c, sem, ro }: { c: College; sem: Rows["semesters"]; ro: boo
   const [f, setF] = useState({ subject_id: "", date: "", kind: "ese", time: "10:00" });
   const t = today();
   return (
-    <Card className="span-6" eyebrow="Pushed to the ONE calendar" title="Exams">
+    <Card className="span-6" title="Exams">
       <ul className="list">
         {exams.map((e) => {
           const d = daysBetween(t, e.date);

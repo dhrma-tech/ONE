@@ -71,13 +71,11 @@
   border-radius: 14px;
   background: var(--background);
   transition:
-    transform 420ms var(--ease-spring),
     color var(--t-med) var(--ease-std),
     border-color var(--t-med) var(--ease-std);
 }
 .rail-logo:hover {
   color: var(--foreground);
-  transform: rotate(-8deg) scale(1.06);
   border-color: var(--border-strong);
 }
 .rail-logo[aria-current="page"] {

@@ -165,9 +165,6 @@ export default function Meditate() {
           <StatCard label="Streak" value={streak} unit="d" />
           <StatCard label="Sessions" value={sessions?.length ?? 0} />
         </div>
-        <p className="xs muted" style={{ marginTop: 12 }}>
-          Counts for the weekly grade: meditation on 5 of 7 days.
-        </p>
       </Card>
     </div>
   );

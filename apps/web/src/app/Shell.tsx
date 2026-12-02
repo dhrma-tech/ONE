@@ -1,4 +1,4 @@
-import { Suspense, type CSSProperties, type ReactNode } from "react";
+import { Suspense, useEffect, type CSSProperties, type ReactNode } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import { AREAS, areaOf } from "@/lib/sections";
 import { SCOPE, inScope } from "@/scope";
@@ -135,9 +135,32 @@ export function PageFallback() {
 }
 
 /** App layout: rail (desktop/tablet) or dock (phone), full-width content up to 1440px. */
+/** html.is-scrolling while any element scrolls (scrollbars light up), cleared 700 ms after the last scroll. */
+function useScrollState() {
+  useEffect(() => {
+    const root = document.documentElement;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (!root.classList.contains("is-scrolling")) root.classList.add("is-scrolling");
+      clearTimeout(t);
+      t = setTimeout(() => root.classList.remove("is-scrolling"), 700);
+    };
+    document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener("scroll", onScroll, { capture: true });
+      clearTimeout(t);
+    };
+  }, []);
+}
+
 export function Shell({ children }: { children?: ReactNode }) {
   const loc = useLocation();
   const area = areaOf(loc.pathname);
+  useScrollState();
+  // Section on <html> so page-level scrollbars take the section colour.
+  useEffect(() => {
+    document.documentElement.dataset.area = area;
+  }, [area]);
   return (
     <div className="shell" data-section={area}>
       <a href="#main" className="skip-link">

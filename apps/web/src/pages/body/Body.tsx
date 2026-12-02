@@ -134,11 +134,7 @@ function Schedule() {
               `Next deload: week ${Math.ceil(trainingWeek(start, today()) / 5) * 5}.`
             )}
           </p>
-        ) : (
-          <p className="xs muted" style={{ marginTop: 12 }}>
-            Set it once and the deload reminder appears automatically. Weeks 1-4 full body, then upper/lower.
-          </p>
-        )}
+        ) : null}
         <hr className="dash" />
         <ul className="xs text muted" style={{ paddingLeft: 16, margin: 0, lineHeight: 1.7 }}>
           <li>"Tomorrow" is banned. Replace it with a time.</li>
@@ -244,7 +240,7 @@ function WeighIn() {
         </ul>
       </Card>
       {bt ? (
-        <Card className="span-12" title="Targets" eyebrow="All editable. No medical rules hard-coded.">
+        <Card className="span-12" title="Targets">
           <div className="form-grid">
             {(
               [
@@ -330,7 +326,7 @@ function Diet() {
           ))}
         </ul>
       </Card>
-      <Card className="span-8" title="One-tap meals" eyebrow="Values marked est. are estimates. Correct them once.">
+      <Card className="span-8" title="One-tap meals">
         <div className="big-buttons">
           {(meals ?? []).map((m) => (
             <button
@@ -628,11 +624,7 @@ function Progress() {
           </table>
         </div>
       </Card>
-      <Card
-        className="span-7"
-        title="Progress photos"
-        eyebrow="Private bucket · never public · never exported to the portfolio"
-      >
+      <Card className="span-7" title="Progress photos" eyebrow="Private">
         <div className="row wrap">
           <Select
             aria-label="Pose"

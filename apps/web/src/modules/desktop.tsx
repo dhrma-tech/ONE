@@ -175,9 +175,6 @@ export function DesktopSettings() {
               Tray icon and <Kbd>Ctrl</Kbd> <Kbd>Alt</Kbd> <Kbd>O</Kbd> to open ONE from anywhere.
             </li>
           </ul>
-          <p className="micro" style={{ marginTop: 12 }}>
-            Install: download the .msi from the repo&apos;s Desktop workflow, or build it (README › Desktop).
-          </p>
         </Card>
       </div>
     );
@@ -200,11 +197,7 @@ export function DesktopSettings() {
           </li>
         </ul>
       </Card>
-      <Card
-        className="span-7"
-        title="Focus nudge"
-        eyebrow="Only during a focus block. Reads window titles, never touches your network."
-      >
+      <Card className="span-7" title="Focus nudge">
         <form
           className="stack"
           onSubmit={async (e) => {

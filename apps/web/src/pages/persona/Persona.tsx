@@ -110,12 +110,6 @@ function Daily() {
           options={[1, 2, 3, 4].map((n) => ({ value: String(n), label: `Rung ${n}` }))}
           style={{ marginTop: 12 }}
         />
-        <hr className="dash" />
-        <p className="xs muted text">
-          Daily protocol (~40 min): 10 min narration · 10 min shadowing · 10 min of 2-min recordings · talk to Claude in
-          English (outside ONE) · 1 real conversation. Phone drill: answer within 3 rings for 14 days; make 1 call a
-          day.
-        </p>
       </Card>
     </div>
   );
@@ -214,9 +208,6 @@ function XFollows() {
           ].map((l) => ({ id: l, label: l, done: !!routine[l] }))}
           onToggle={(id, v) => setRoutine((r) => ({ ...r, [id]: v }))}
         />
-        <p className="xs muted" style={{ marginTop: 8 }}>
-          Every handle must be real and active. ONE only stores what you add.
-        </p>
       </Card>
       <Card className="span-8" title={`Following · ${rows?.length ?? 0}`}>
         <form
@@ -319,7 +310,7 @@ function Intel() {
           </p>
         ) : null}
       </Card>
-      <Card className="span-8" title="Log" eyebrow="Feeds CAREER: which skills to prioritise">
+      <Card className="span-8" title="Log">
         <form
           className="form-grid"
           onSubmit={async (e) => {
@@ -470,11 +461,6 @@ function Presence() {
           <li>Silence is a tool.</li>
           <li>Eye contact 3-4 s, break sideways. +1 s a week up to 5-6.</li>
         </ul>
-        <hr className="dash" />
-        <p className="xs muted text">
-          Style: fit beats brand. Slim, not skinny or baggy. Solid colours (navy, charcoal, white, light blue, black,
-          grey, olive). Haircut every 3-4 weeks.
-        </p>
       </Card>
     </div>
   );

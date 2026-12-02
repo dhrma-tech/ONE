@@ -494,7 +494,6 @@ button.chip:hover {
 }
 .cg-scroll {
   overflow-x: auto;
-  scrollbar-width: thin;
 }
 .cg-grid {
   display: grid;
@@ -1443,4 +1442,9 @@ button.chip:hover {
   z-index: 400;
   align-items: center;
   background: color-mix(in srgb, var(--background) 92%, transparent);
+}
+
+/* Room below route tabs so a short tab can still scroll the banner out of view. */
+.route-tabs + * {
+  min-height: calc(100dvh - 120px);
 }
