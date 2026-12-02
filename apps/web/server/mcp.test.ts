@@ -86,6 +86,22 @@ describe("ONE connector protocol", () => {
     expect((await mcpHandler(req({}, { origin: "https://evil.example" }))).status).toBe(403);
   });
 
+  it("accepts a newer protocol version header (claude.ai sends one on initialize)", async () => {
+    const init = await mcpHandler(
+      req(
+        { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25" } },
+        { "mcp-protocol-version": "2025-11-25" },
+      ),
+    );
+    expect(init.status ?? 200).toBe(200);
+    expect((init.body as { result: { protocolVersion: string } }).result.protocolVersion).toBe("2025-11-25");
+    expect(
+      (await mcpHandler(req({ jsonrpc: "2.0", id: 2, method: "tools/list" }, { "mcp-protocol-version": "2099-01-01" })))
+        .status ?? 200,
+    ).toBe(200);
+    expect((await mcpHandler(req({}, { "mcp-protocol-version": "garbage" }))).status).toBe(400);
+  });
+
   it("initializes with a supported protocol version and lists the tools", async () => {
     const init = await mcpHandler(
       req({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18" } }),

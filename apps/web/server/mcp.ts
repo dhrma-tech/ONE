@@ -22,7 +22,8 @@ import {
 } from "../src/domain/mirror.js";
 import type { Rows } from "../src/data/types.gen.js";
 
-export const PROTOCOL_VERSIONS = ["2026-07-28", "2025-06-18", "2025-03-26"];
+export const PROTOCOL_VERSIONS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
+const FALLBACK_VERSION = "2025-06-18";
 const SERVER = { name: "one", title: "ONE", version: "0.1.0" };
 const BASE_COLS = ["id", "user_id", "created_at", "updated_at", "synced_at", "deleted_at"];
 const OPS = ["eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "is", "in"] as const;
@@ -434,7 +435,7 @@ async function answer(m: RpcMsg): Promise<Row | null> {
     case "initialize": {
       const asked = String(m.params?.protocolVersion ?? "");
       return ok({
-        protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[1],
+        protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : FALLBACK_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER,
         instructions: INSTRUCTIONS,
@@ -476,7 +477,8 @@ export async function mcpHandler(req: ApiRequest): Promise<ApiResponse> {
   if (!tokenOk(tokenFrom(req.headers)))
     return json({ error: "unauthorized" }, 401, { "www-authenticate": 'Bearer realm="ONE"' });
   const v = req.headers["mcp-protocol-version"];
-  if (v && !PROTOCOL_VERSIONS.includes(v)) return json({ error: "unsupported_protocol_version" }, 400);
+  // Lenient on purpose: clients (claude.ai) may send a newer spec version in this header, even on initialize.
+  if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return json({ error: "unsupported_protocol_version" }, 400);
   const body = req.body;
   const batch = Array.isArray(body);
   const msgs = (batch ? body : [body]) as RpcMsg[];
