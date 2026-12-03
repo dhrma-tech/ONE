@@ -3,7 +3,7 @@
 ## Current state
 - **Phase:** 18 (Claude access, live Obsidian, notifications) built. Everything else waits on Dharma's accounts/keys: `docs/NEEDS-FROM-DHARMA.md`.
 - **Last finished:** Phase 18, 2026-12-02
-- **Next:** Dharma deploys (DEPLOY.md §1-6b), adds the ONE connector in claude.ai, turns push on per device. Optional later: XP for rows Claude creates; toolchain upgrade.
+- **Next:** Phase 19 (Sync hub) planned in PLAN.md §9, waiting for Dharma's "go" and answers to its 4 questions. Deploy items in NEEDS still open.
 - **Blockers:** none for code. Live checks of the connector, push and reminders need the deployed ONE.
 
 ## How to resume

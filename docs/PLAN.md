@@ -408,6 +408,87 @@ Exit: `vercel.json` complete, deploy steps documented, README/SCHEMA/TESTING/USE
 - [~] Live checks need the deployed ONE + Supabase + keys (NEEDS-FROM-DHARMA.md)
 Exit: unit tests for connector/reminders/mirror; MCP Inspector lists and calls tools against the local server; e2e + a11y green.
 
+### Phase 19: Sync hub [ ] (planned 2026-12-03 at Dharma's request; source: DHARMA `docs/WEB-PRESENCE-PLAN.md` §4)
+Goal: ONE becomes the hub. Repos own project facts (`.one/project.json`), ONE owns progress and profile, GitHub owns stats. ONE serves the portfolio through public read-only routes and pings the portfolio + profile README after every sync.
+
+**Findings that shape the plan (checked 2026-12-03)**
+- Live ONE Supabase (`afnbeducdjrrwugthzhy`) is deployed: 74 public tables, 4 `projects` rows (Rocky, SIH, Eureka, python-foundations), `pg_cron` + `pg_net` on, no `vector`, no `portfolio` schema. So changes must upgrade an existing DB, not only fresh installs.
+- `profile` **already exists** (one row: name, tagline, target title, photo, lock-in date, timezone). I extend it instead of adding a second profile table.
+- `synced_at` is already a base column on every table (the sync engine's server timestamp). The requested `projects.synced_at` becomes **`github_synced_at`** to avoid breaking incremental pull.
+- `projects.status` drives the board (`idea | building | shipped | paused`). Manifests carry a public status ("In progress", "Shipped", "Archived"). Per your rule "status/progress editable in ONE", they are two fields: `status` (ONE-owned, board) and `public_status` (manifest-owned, portfolio). This overrides the §4 table, which lists status under the manifest; logged in DECISIONS.
+- Existing daily cron (`/api/cron/daily`, `CRON_SECRET`) gets the sync as one more step. No new cron entry, still one Vercel function.
+- GitHub GraphQL returns every repo with stars, pushed_at, visibility, the manifest blob (`HEAD:.one/project.json`) and 7/30-day commit counts in **one request** (16 repos today). Fits the 30 s limit with room.
+- `dhrma-tech/dhrma-tech` (profile repo) does not exist yet. Dispatch is skipped and logged as `not_found` until it does.
+- `dharma-portfolio` Supabase is **paused**. Free plan allows 2 active projects; `crabwalk` + `ONE` are active. Copying data needs a slot (see Questions).
+- Portfolio Supabase tables: `page_views` (+ `increment_view`), `now_items`, `site_settings`, `knowledge_chunks` (pgvector 768, + `match_chunks`), `ai_queries`, `contact_messages`. "views, now, ask chunks" = the first five; I also move `contact_messages` so the contact form doesn't break.
+- `content-update.json` project entries are partial (e.g. `vexor-ai` has only dates/status). The seed merges them over the portfolio's `content/projects/*.mdx` frontmatter by slug.
+
+**Owner rules (enforced in UI, connector and sync)**
+| Field(s) | Owner | Edited where |
+|---|---|---|
+| slug, name, one_liner, description, stack, category, public_status, live_url, screenshot_url, featured, featured_order, dates, facts | `.one/project.json` (once `source = 'manifest'`) | Repo. ONE shows "edit in repo" with a link to the file. Rows with `source = 'seed' / 'manual'` stay editable in ONE until a manifest appears. |
+| repo, github_synced_at, manifest_hash; all of `repo_stats` | GitHub sync | Nowhere (read-only) |
+| status, progress (0-100), notes, order_no, is_public | ONE | Build board, connector |
+| profile (public fields), experience, education, certifications | ONE | Settings › Profile + connector |
+
+**1. Schema** (`src/data/schema.ts` → `pnpm db:gen`, SCHEMA.md regenerated, RLS owner policy like every table)
+- [ ] `projects` + `slug` (unique per user), `one_liner`, `description`, `stack text[]`, `category`, `public_status`, `live_url`, `screenshot_url`, `featured bool`, `featured_order int`, `dates`, `facts text[]`, `progress int`, `is_public bool`, `source` (`manual | seed | manifest`), `manifest_hash`, `github_synced_at`.
+- [ ] `repo_stats` (unique repo): repo, stars, last_push, commits_7d, commits_30d, plus is_private, description, homepage, primary_language, is_public (false for private repos, always).
+- [ ] `profile` + handle, legal_name, role, headline, positioning, location, availability, public_email, socials jsonb, site_url, now_building text[] (slugs), skills jsonb (stack groups), is_public.
+- [ ] `experience` (org, title, start_date, end_date null = Present, bullets text[], order_no, is_public), `education` (school, degree, start_date, end_date, detail, order_no, is_public), `certifications` (name, issuer, issued_on, credential_id, url, order_no, is_public).
+- [ ] `sync_runs` (trigger `cron | manual | claude | secret`, started_at, finished_at, status `running | ok | partial | error`, repos_seen, manifests_found, projects_upserted, stats_upserted, revalidate, dispatch, errors jsonb). Synced to clients so Settings shows the log.
+- [ ] Generator change: `0001_init.sql` also emits `alter table ... add column if not exists` for every column and `0004_realtime.sql` guards each `add table`, so re-running both upgrades the live DB safely. Dexie v3. `pnpm db:check` runs the upgrade path (old 0001 → new 0001) on PGlite.
+- [ ] Seed `pnpm seed:web [--dry-run] [--file <content-update.json>] [--mdx <portfolio/content/projects>]`: service role, deterministic ids (uuid v5 of slug/org+title), matches existing rows by slug or name (Rocky keeps its id and board status), `source = 'seed'`, never overwrites ONE-owned fields. CONFIRM items from the JSON are seeded as written and listed in NEEDS. The JSON stays outside the repo (personal data).
+
+**2. Manifest**
+- [ ] `src/domain/manifest.ts`: zod schema for `.one/project.json` (`$schema`, `version: 1`, slug, name, one_liner, description?, stack[], category enum, status enum, live_url?, screenshot_url?, featured, order?, dates?, facts[] max 6), strict (unknown keys rejected), URL fields https only.
+- [ ] `pnpm manifest:schema` writes `docs/project-manifest.schema.json` (zod 4 `z.toJSONSchema`); a unit test fails if the file drifts.
+- [ ] Add `.one/project.json` to the ONE repo itself as the first real manifest. Other repos: you or Claude Code add theirs (`docs/SYNC.md` has the template).
+- New dependency: `zod` (MIT, free).
+
+**3. `/api/sync/github`** (`server/sync/github.ts` pure mapping + `server/routes/sync.ts`)
+- [ ] One GraphQL call for all `dhrma-tech` repos → parse each manifest with zod (invalid → recorded in `errors`, repo still gets stats) → upsert `projects` by slug (skip when `manifest_hash` and stats are unchanged) + `repo_stats` by repo.
+- [ ] Then `POST {PORTFOLIO_REVALIDATE_URL}` with `x-revalidate-secret: REVALIDATE_SECRET` (the portfolio's existing route), and `POST /repos/dhrma-tech/dhrma-tech/dispatches` `{event_type: "one-sync"}` with `GITHUB_DISPATCH_TOKEN`. Each step's result goes in the run row; a failed side step makes the run `partial`, not failed.
+- [ ] Triggers: `POST /api/sync/github` with the owner's Bearer session (Sync now), or `x-sync-secret: SYNC_SECRET` (scripts, Actions); the daily cron calls the same function in-process; `one_sync` too. A run already `running` in the last 2 minutes → 409 `already_running`. Idempotent: two runs in a row = second writes nothing.
+- [ ] New env vars, all documented in `.env.example` + DEPLOY.md: `SYNC_SECRET`, `REVALIDATE_SECRET`, `PORTFOLIO_REVALIDATE_URL` (default `<PORTFOLIO_ORIGIN>/api/revalidate`), `GITHUB_DISPATCH_TOKEN` (fine-grained, only `dhrma-tech/dhrma-tech`, Contents: read & write). Existing `GITHUB_TOKEN` (public repos, read-only) is enough for reading; private repos are skipped unless the token can see them, and are never public.
+
+**4. Public routes** (same router, same `corsFor`)
+- [ ] `GET /api/public/profile`: profile public fields + public experience, education, certifications. Never lock-in date, timezone, photo storage path, tagline, target title.
+- [ ] `GET /api/public/projects`: `is_public` projects (manifest fields + public_status + progress) joined with public `repo_stats` (stars, last_push, commits_30d). Never notes, board status, order_no, source, hash.
+- [ ] Explicit field whitelists (not `select=*`), `cache-control: public, s-maxage=300, stale-while-revalidate=86400`, CORS = `PORTFOLIO_ORIGIN` only, `access-control-allow-methods: GET`, OPTIONS preflight, other methods 404 from the router. Versioned `{v: 1, updated_at, ...}` like public-stats. `/api/public-stats` unchanged.
+
+**5. Build board**
+- [ ] CAREER › Build cards show one-liner, stack chips, public/featured marks, live link, stars and last push from `repo_stats`, progress bar.
+- [ ] Edit dialog: manifest-owned inputs are read-only when `source = 'manifest'` with an "Edit in repo" link to `github.com/dhrma-tech/<repo>/blob/HEAD/.one/project.json`; status, progress, notes, public switch stay editable. Same rule in `repo.patch` callers via `domain/projectOwner.ts` (one function used by UI and connector).
+
+**6. Portfolio tables → `portfolio` schema in ONE**
+- [ ] `supabase/migrations/0005_portfolio.sql` (hand-written, idempotent): `create extension vector with schema extensions`, schema `portfolio`, the six tables, `portfolio.increment_view`, `portfolio.match_chunks`, triggers, RLS + the same select policies, grants. Nothing in ONE's `public` schema is exposed by it.
+- [ ] `scripts/portfolio/copy-data.ts` (`pnpm portfolio:copy [--dry-run]`): reads the old project over PostgREST (`OLD_PORTFOLIO_SUPABASE_URL/KEY`), writes into ONE with `Content-Profile: portfolio`, upsert by primary key, prints row counts both sides. Re-runnable.
+- [ ] `docs/PORTFOLIO-DB.md`: exposing the `portfolio` schema in Supabase API settings, the portfolio's env switch, and the **safe-to-delete checklist** (counts match, portfolio on ONE for 7 days with views/Now/Ask/contact working). I tell you when it's safe; nothing is deleted by me.
+- [ ] Security: the portfolio must not hold ONE's service role key (it reads journal, body photos, everything). Plan: a Postgres role `portfolio_server` with rights on schema `portfolio` only (see Questions for how the portfolio authenticates as it).
+
+**7. Vault**
+- [ ] `projectFile()` in `domain/mirror.ts` → `ONE/Web/Projects/<slug>.md`: frontmatter + `> Generated by ONE. Edit in ONE or in the repo's .one/project.json, not here.` + facts, stack, links, stats, ONE status/progress/notes. Deterministic: fixed field order, sorted lists, no timestamps that change without data changing (`updated_at`, `synced_at`, `github_synced_at` excluded). Used by the live mirror and `one_obsidian`.
+- [ ] New tables appear in `ONE/Data/` automatically; `sync_runs` is excluded (noise).
+
+**8. Connector**
+- [ ] New tables are readable/editable through `one_schema/query/create/update/delete` automatically (they're synced tables). Added guards: manifest-owned project fields → error "edit .one/project.json in <repo>"; `repo_stats` and `sync_runs` read-only.
+- [ ] `one_sync` tool: runs the same sync in-process with trigger `claude`, returns the run summary.
+
+**UI:** Settings › Sync tab: last run, Sync now, config booleans (GitHub, revalidate, dispatch), paged run log (ends), manifest template + schema link. Settings › Profile gains the public profile fields + experience/education/certifications lists with public switches.
+
+**Tests:** manifest parse + JSON Schema drift; GraphQL → rows mapping; idempotency (unchanged hash → no writes); lock + 409; owner guard (UI + connector); public routes whitelist, CORS, cache headers, OPTIONS; `projectFile` determinism (same input → byte-identical); seed merge + match-by-name; db:check upgrade path + `0005` on PGlite (with its vector extension); e2e + a11y for Build dialog and Settings › Sync. Then a live run against the real ONE project once you approve applying migrations.
+
+**Free tier:** one function, no new cron, GitHub API ~1 request/day + manual runs, pgvector is free on Supabase, data is kilobytes. Nothing paid.
+
+**Questions before "go"** (my default in bold; say "go" to accept all)
+1. Copying the paused `dharma-portfolio` data needs a free active slot. **Default: you pause `crabwalk` for ~10 minutes, I restore `dharma-portfolio`, copy, pause it again, you resume `crabwalk`.** Alternative: skip the copy; Now/settings come from the portfolio's `seed.sql`, Ask chunks are rebuilt by the portfolio's reindex cron, and view counts, contact messages and Ask logs are lost.
+2. How the portfolio talks to the `portfolio` schema without ONE's service key. **Default: a dedicated `portfolio_server` Postgres login role used via the Supabase pooler (needs a small change in the portfolio's `lib/supabase/server.ts`, done in the portfolio session).** Alternative: give the portfolio ONE's service role key (simple, but it can then read all your ONE data).
+3. Applying migrations to the live ONE database. **Default: I apply them through the Supabase connector after tests pass (additive only: new columns, tables, schema), then run the seed and a first sync.** Alternative: I stop at the SQL files and you run them in the SQL Editor.
+4. Portfolio code changes (switch to ONE's DB, read `/api/public/*`) live in the DHARMA repo. **Default: not in this phase; I write the exact steps in `docs/PORTFOLIO-DB.md` for the portfolio session.**
+
+Exit: all 8 items ticked, `pnpm check` + `pnpm db:check` + e2e green, two consecutive syncs where the second writes nothing, public routes return only whitelisted fields, PROGRESS/DECISIONS/NEEDS/SCHEMA/DEPLOY updated, pushed to `origin main`.
+
 ---
 
 ## 10. Risks & mitigations
