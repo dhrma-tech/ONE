@@ -1,7 +1,7 @@
 // Videos from any platform. YouTube plays inside ONE (nocookie embed, no suggestions);
 // every other platform (X, Instagram, Vimeo, ...) is saved as a link and opens on its own site,
 // because their embeds load third-party scripts and feeds (CSP and the no-distraction rule).
-import { youtubeId } from "./thumbs";
+import { youtubeId } from "./thumbs.js";
 
 export type VideoPlatform = "youtube" | "x" | "instagram" | "vimeo" | "tiktok" | "linkedin" | "facebook" | "other";
 
