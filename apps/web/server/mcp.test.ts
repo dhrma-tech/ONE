@@ -1,4 +1,4 @@
-import { clean, filters, mcpHandler, originOk, tokenFrom, tokenOk, PROTOCOL_VERSIONS } from "./mcp";
+import { clean, filters, mcpHandler, videoLink, originOk, tokenFrom, tokenOk, PROTOCOL_VERSIONS } from "./mcp";
 import type { ApiRequest } from "./http";
 
 const TOKEN = "t".repeat(40);
@@ -57,6 +57,25 @@ describe("ONE connector query building", () => {
   it("keeps only writable columns", () => {
     expect(clean("tasks", { title: "x", user_id: "someone-else", deleted_at: null })).toEqual({ title: "x" });
     expect(() => clean("tasks", { colour: "red" })).toThrow(/Unknown column/);
+  });
+});
+
+describe("ONE connector videos", () => {
+  it("takes a link from any platform and fills youtube_id, url and platform", () => {
+    expect(videoLink("videos", { url: "https://x.com/ycombinator/status/2096970626036855197", title: "t" })).toEqual({
+      url: "https://x.com/ycombinator/status/2096970626036855197",
+      youtube_id: null,
+      platform: "x",
+      title: "t",
+    });
+    expect(videoLink("videos", { youtube_id: "https://youtu.be/dQw4w9WgXcQ" })).toMatchObject({
+      youtube_id: "dQw4w9WgXcQ",
+      url: null,
+      platform: "youtube",
+    });
+    expect(() => videoLink("videos", { title: "no link" })).toThrow(/youtube_id or url/);
+    expect(videoLink("videos", { rating: 4 }, { partial: true })).toEqual({ rating: 4 });
+    expect(videoLink("tasks", { title: "x" })).toEqual({ title: "x" });
   });
 });
 

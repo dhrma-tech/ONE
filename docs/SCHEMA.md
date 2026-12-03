@@ -251,11 +251,13 @@ Unique per user: (dedupe_key).
 ### Library
 
 #### `videos`
-Curated YouTube videos. Only approved=true show outside the Inbox.
+Curated videos from any platform (YouTube plays inside ONE; X, Instagram, Vimeo and other links open on their site). Only approved=true show outside the Inbox.
 
 | Column | Type | Notes |
 |---|---|---|
-| `youtube_id` | text | required |
+| `youtube_id` | text | YouTube id. Set for YouTube videos, empty for other platforms |
+| `url` | text | Link to the video. Required when youtube_id is empty (X, Instagram, Vimeo, any page) |
+| `platform` | text | youtube / x / instagram / vimeo / tiktok / linkedin / other |
 | `title` | text | required |
 | `channel` | text |  |
 | `duration_s` | integer |  |

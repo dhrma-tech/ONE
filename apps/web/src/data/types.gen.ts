@@ -202,9 +202,11 @@ export interface ApiCacheRow extends BaseRow {
   fetched_at: string;
 }
 
-/** Curated YouTube videos. Only approved=true show outside the Inbox. */
+/** Curated videos from any platform (YouTube plays inside ONE; X, Instagram, Vimeo and other links open on their site). Only approved=true show outside the Inbox. */
 export interface VideosRow extends BaseRow {
-  youtube_id: string;
+  youtube_id?: string | null;
+  url?: string | null;
+  platform?: string | null;
   title: string;
   channel?: string | null;
   duration_s?: number | null;

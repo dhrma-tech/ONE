@@ -294,11 +294,13 @@ export const TABLES = {
   // ---------------- library ----------------
   videos: {
     group: "library",
-    doc: "Curated YouTube videos. Only approved=true show outside the Inbox.",
+    doc: "Curated videos from any platform (YouTube plays inside ONE; X, Instagram, Vimeo and other links open on their site). Only approved=true show outside the Inbox.",
     idx: ["section", "approved", "topic"],
     unique: [["youtube_id", "section"]],
     cols: {
-      youtube_id: txt(undefined, { req: true }),
+      youtube_id: txt("YouTube id. Set for YouTube videos, empty for other platforms"),
+      url: txt("Link to the video. Required when youtube_id is empty (X, Instagram, Vimeo, any page)"),
+      platform: txt("youtube | x | instagram | vimeo | tiktok | linkedin | other"),
       title: txt(undefined, { req: true }),
       channel: txt(),
       duration_s: int(),

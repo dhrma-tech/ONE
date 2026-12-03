@@ -8,6 +8,7 @@ import { supabaseConfigured } from "./auth.js";
 import { rest, select } from "./supabaseAdmin.js";
 import { notify } from "./push.js";
 import { TABLES, SYNC_TABLES, type TableDef } from "../src/data/schema.js";
+import { normalizeVideoRef } from "../src/domain/videos.js";
 import {
   MIRROR_TABLES,
   bookFile,
@@ -113,6 +114,22 @@ export function clean(table: string, values: unknown, opts: { allowId?: boolean 
     out[k] = v;
   }
   return out;
+}
+
+/** Videos come from any platform: fill youtube_id / url / platform from whichever link was given. */
+export function videoLink(table: string, row: Row, opts: { partial?: boolean } = {}): Row {
+  if (table !== "videos") return row;
+  const given = "youtube_id" in row || "url" in row;
+  if (opts.partial && !given) return row;
+  const ref = normalizeVideoRef({
+    youtube_id: row.youtube_id as string | null,
+    url: row.url as string | null,
+  });
+  if (!ref)
+    throw new ToolError(
+      "videos needs youtube_id or url: a YouTube id, or a link from any platform (X, Instagram, Vimeo...).",
+    );
+  return { ...row, ...ref };
 }
 
 // ---------------- tools ----------------
@@ -295,7 +312,7 @@ export const TOOLS: Tool[] = [
       const now = new Date().toISOString();
       const body = list.map((v) => ({
         id: randomUUID(),
-        ...clean(t, v, { allowId: true }),
+        ...videoLink(t, clean(t, v, { allowId: true })),
         user_id: uid,
         updated_at: now,
       }));
@@ -320,7 +337,7 @@ export const TOOLS: Tool[] = [
     async run(a) {
       const uid = owner();
       const t = needTable(a.table);
-      const values = clean(t, a.values);
+      const values = videoLink(t, clean(t, a.values), { partial: true });
       if (!Object.keys(values).length) throw new ToolError("Nothing to update.");
       const rows = await rest<Row[]>(`${t}?id=eq.${enc(a.id)}&user_id=eq.${uid}`, {
         method: "PATCH",
