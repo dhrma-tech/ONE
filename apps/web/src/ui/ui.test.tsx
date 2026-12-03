@@ -1,6 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { Checklist, ContributionGrid, StatCard, PillButton, Pager } from "./index";
+import { Checklist, ContributionGrid, StatCard, PillButton, Pager, RouteTabs } from "./index";
 import { addDays, today } from "@/lib/dates";
 
 describe("ContributionGrid", () => {
@@ -52,5 +52,28 @@ describe("PillButton and Pager", () => {
     expect(screen.getByRole("button", { name: /prev/i })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: /next/i }));
     expect(onPage).toHaveBeenCalledWith(1);
+  });
+});
+
+describe("RouteTabs", () => {
+  it("opens a tab without scrolling the banner away", async () => {
+    const scroll = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(
+      <MemoryRouter initialEntries={["/career/path"]} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <RouteTabs
+          base="/career"
+          label="Career sections"
+          tabs={[
+            { id: "path", label: "Path" },
+            { id: "library", label: "Library" },
+          ]}
+        />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Library" }));
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    expect(screen.getByRole("link", { name: "Library" })).toHaveAttribute("aria-current", "page");
+    expect(scroll).not.toHaveBeenCalled();
+    scroll.mockRestore();
   });
 });

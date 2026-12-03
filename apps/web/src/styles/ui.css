@@ -1443,9 +1443,3 @@ button.chip:hover {
   align-items: center;
   background: color-mix(in srgb, var(--background) 92%, transparent);
 }
-
-/* Room below route tabs so a short tab can still scroll the banner out of view. */
-.route-tabs + * {
-  min-height: calc(100dvh - 120px);
-  align-content: start; /* grids keep their row heights; the extra room stays at the bottom */
-}
