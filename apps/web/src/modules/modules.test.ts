@@ -66,7 +66,18 @@ describe("thumbnails", () => {
       "dQw4w9WgXcQ",
     ]);
     expect(parseBulk('[{"url":"https://youtu.be/dQw4w9WgXcQ","topic":"RAG","rating":4}]')).toEqual([
-      { youtube_id: "dQw4w9WgXcQ", title: undefined, topic: "RAG", rating: 4 },
+      { youtube_id: "dQw4w9WgXcQ", platform: "youtube", title: undefined, topic: "RAG", rating: 4 },
+    ]);
+  });
+  it("takes video links from any platform in bulk", () => {
+    expect(
+      parseBulk(
+        "https://x.com/ycombinator/status/2096970626036855197\nhttps://vimeo.com/76979871\nhttps://youtu.be/dQw4w9WgXcQ\nnope",
+      ),
+    ).toEqual([
+      { url: "https://x.com/ycombinator/status/2096970626036855197", platform: "x" },
+      { url: "https://vimeo.com/76979871", platform: "vimeo" },
+      { youtube_id: "dQw4w9WgXcQ", platform: "youtube" },
     ]);
   });
 });

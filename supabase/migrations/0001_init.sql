@@ -530,11 +530,13 @@ alter table public.api_cache enable row level security;
 revoke all on public.api_cache from anon, authenticated;
 comment on table public.api_cache is 'Server-side cache for third-party responses. Service role only.';
 
--- videos: Curated YouTube videos. Only approved=true show outside the Inbox.
+-- videos: Curated videos from any platform (YouTube plays inside ONE; X, Instagram, Vimeo and other links open on their site). Only approved=true show outside the Inbox.
 create table if not exists public.videos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  youtube_id text not null,
+  youtube_id text,
+  url text,
+  platform text,
   title text not null,
   channel text,
   duration_s integer,
@@ -564,7 +566,10 @@ alter table public.videos enable row level security;
 drop policy if exists "videos_owner" on public.videos;
 create policy "videos_owner" on public.videos for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 revoke all on public.videos from anon;
-comment on table public.videos is 'Curated YouTube videos. Only approved=true show outside the Inbox.';
+comment on table public.videos is 'Curated videos from any platform (YouTube plays inside ONE; X, Instagram, Vimeo and other links open on their site). Only approved=true show outside the Inbox.';
+comment on column public.videos.youtube_id is 'YouTube id. Set for YouTube videos, empty for other platforms';
+comment on column public.videos.url is 'Link to the video. Required when youtube_id is empty (X, Instagram, Vimeo, any page)';
+comment on column public.videos.platform is 'youtube | x | instagram | vimeo | tiktok | linkedin | other';
 comment on column public.videos.section is 'career | mind | body | persona | home';
 comment on column public.videos.rating is 'Dharma''s 1-5';
 comment on column public.videos.priority is '1 high .. 3 low';

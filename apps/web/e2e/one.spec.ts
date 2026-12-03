@@ -80,13 +80,28 @@ test("submit the nightly review", async ({ page }) => {
 test("add a video and open the distraction-free player", async ({ page }) => {
   await fresh(page, "/career/library");
   await page.getByRole("button", { name: "Add video" }).click();
-  await page.getByLabel("YouTube URL").fill("https://youtu.be/rfscVS0vtbw");
+  await page.getByLabel("Video URL").fill("https://youtu.be/rfscVS0vtbw");
   await page.getByRole("button", { name: "Fetch" }).click();
   await page.getByLabel("Title").fill("Learn Python - Full Course");
   await page.getByRole("button", { name: "Approve and add" }).click();
   await page.getByRole("tab", { name: /Queue/ }).click();
   await page.getByRole("link", { name: /Learn Python - Full Course/ }).click();
   await expect(page.locator('iframe[src*="youtube-nocookie.com/embed/rfscVS0vtbw"]')).toBeAttached();
+  await expect(page.getByText("Press N to note this moment")).toBeVisible();
+});
+
+test("add an X video: it opens on X and keeps notes in ONE", async ({ page }) => {
+  await fresh(page, "/career/library");
+  await page.getByRole("button", { name: "Add video" }).click();
+  await page.getByLabel("Video URL").fill("https://x.com/ycombinator/status/2096970626036855197");
+  await page.getByRole("button", { name: "Fetch" }).click();
+  await page.getByLabel("Title").fill("YC: why harnesses matter");
+  await page.getByRole("button", { name: "Approve and add" }).click();
+  await page.getByRole("tab", { name: /Queue/ }).click();
+  await page.getByRole("link", { name: /YC: why harnesses matter/ }).click();
+  const out = page.getByRole("link", { name: /Watch on X/ });
+  await expect(out).toHaveAttribute("href", "https://x.com/ycombinator/status/2096970626036855197");
+  await expect(page.locator("iframe")).toHaveCount(0);
   await expect(page.getByText("Press N to note this moment")).toBeVisible();
 });
 

@@ -10,6 +10,7 @@ Order: Supabase → Vercel → Supabase auth URLs → first login → integratio
    1. `supabase/migrations/0001_init.sql` (tables, triggers, RLS)
    2. `supabase/migrations/0002_views.sql` (`daily_summary`, `weekly_summary`, `public_stats`)
    3. `supabase/migrations/0003_storage.sql` (private buckets for photos and recordings)
+   4. `supabase/migrations/0004_realtime.sql` and every later file in `supabase/migrations/`, in number order (e.g. `0005_videos_any_platform.sql`). Run a new one **before** deploying the code that needs it.
 
    `pnpm db:check` runs the same files against a local Postgres first if you want proof before pasting.
 3. **Keys.** Project Settings → API: copy the Project URL, the `anon` public key and the `service_role` key.

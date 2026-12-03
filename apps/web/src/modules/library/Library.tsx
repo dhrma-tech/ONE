@@ -6,6 +6,7 @@ import { repo } from "@/data/repo";
 import type { Rows } from "@/data/types.gen";
 import { loadQueue, sortQueue, type QueueVideo } from "@/services/library";
 import { youtubeId } from "@/domain/thumbs";
+import { normalizeVideoRef, platformLabel, videoHref } from "@/domain/videos";
 import {
   Button,
   Card,
@@ -96,13 +97,8 @@ function Inbox({ list, section }: { list: Rows["videos"][]; section: string }) {
               <span className="micro accent">{v.topic}</span>
               <h3 style={{ fontSize: "var(--fs-lg)" }}>{v.title}</h3>
               <span className="muted small">{v.channel}</span>
-              <a
-                className="xs muted"
-                href={`https://www.youtube.com/watch?v=${v.youtube_id}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Preview on YouTube ↗
+              <a className="xs muted" href={videoHref(v)} target="_blank" rel="noreferrer">
+                Preview on {platformLabel(v.platform ?? (v.youtube_id ? "youtube" : null))} ↗
               </a>
               <Field label="Your rating">
                 <Stars value={rating} onChange={setRating} />
@@ -198,6 +194,7 @@ export function AddVideo({
     [section],
   );
   const id = youtubeId(url);
+  const link = normalizeVideoRef({ url });
   const reset = () => {
     setUrl("");
     setMeta(null);
@@ -220,9 +217,9 @@ export function AddVideo({
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!id || !meta) return;
+            if (!link || !meta) return;
             await addVideo({
-              youtube_id: id,
+              ...link,
               section,
               title: meta.title,
               channel: meta.channel,
@@ -241,16 +238,24 @@ export function AddVideo({
         >
           <div className="row">
             <Input
-              label="YouTube URL"
-              placeholder="https://youtu.be/…"
+              label="Video URL"
+              placeholder="YouTube, X, Instagram, Vimeo or any video link"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
             />
             <Button
-              disabled={!id || busy}
+              disabled={!link || busy}
               onClick={async () => {
+                if (!id) {
+                  setMeta({ title: "", channel: "", seconds: null });
+                  toast.info(
+                    `${platformLabel(link?.platform)} video. Type the title.`,
+                    "It opens on its own site when you watch.",
+                  );
+                  return;
+                }
                 setBusy(true);
-                const m = await fetchMeta(id!);
+                const m = await fetchMeta(id);
                 setBusy(false);
                 setMeta({ title: m.title ?? "", channel: m.channel ?? "", seconds: m.seconds ?? null });
                 if (m.error) toast.info("Couldn't fetch details. Type them in.");
@@ -318,7 +323,7 @@ export function AddVideo({
       ) : (
         <div className="stack">
           <Textarea
-            label="URLs or ids (one per line) or a JSON array"
+            label="Video URLs from any platform, YouTube ids (one per line) or a JSON array"
             rows={8}
             value={bulk}
             onChange={(e) => setBulk(e.target.value)}
@@ -338,11 +343,13 @@ export function AddVideo({
               setBusy(true);
               let n = 0;
               for (const x of list) {
-                const m = x.title ? { title: x.title } : await fetchMeta(x.youtube_id);
+                const m = x.title || !x.youtube_id ? { title: x.title } : await fetchMeta(x.youtube_id);
                 await addVideo({
-                  youtube_id: x.youtube_id,
+                  youtube_id: x.youtube_id ?? null,
+                  url: x.url ?? null,
+                  platform: x.platform ?? null,
                   section,
-                  title: m.title || x.youtube_id,
+                  title: m.title || x.youtube_id || x.url || "Untitled video",
                   channel: "channel" in m ? (m.channel ?? null) : null,
                   duration_s: "seconds" in m ? (m.seconds ?? null) : null,
                   topic: x.topic ?? null,
