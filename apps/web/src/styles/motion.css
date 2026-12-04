@@ -239,7 +239,6 @@
 .anim-dash,
 .anim-scroll,
 .anim-sun {
-  animation-play-state: paused;
   transform-box: fill-box;
 }
 
@@ -287,6 +286,23 @@
 }
 .anim-sun {
   animation: one-rise-sun var(--dur, 12s) ease-in-out infinite alternate;
+}
+
+/* Must come after the shorthands above: `animation` resets animation-play-state to running. */
+.anim-sway,
+.anim-float,
+.anim-steam,
+.anim-blink,
+.anim-type,
+.anim-tick,
+.anim-breathe,
+.anim-pop,
+.anim-twinkle,
+.anim-glide,
+.anim-dash,
+.anim-scroll,
+.anim-sun {
+  animation-play-state: paused;
 }
 
 [data-anim="on"] .anim-sway,
