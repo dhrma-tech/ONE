@@ -92,13 +92,15 @@ describe("buildSeed", () => {
     expect(plan.confirm).toEqual(["Class X score", "Project counselpro: stack"]);
   });
 
-  it("emits SQL that never touches ONE-owned fields on update", () => {
+  it("emits set-based SQL that never touches ONE-owned fields on update", () => {
     const sql = seedSql(plan, "00000000-0000-0000-0000-00000000000a");
-    const updates = sql.split("\n").filter((l) => l.startsWith("update public.projects"));
-    expect(updates.length).toBe(4);
-    for (const u of updates) expect(u).not.toMatch(/\b(status|progress|notes|order_no) =/);
-    expect(sql).toContain("x.source <> 'manifest'");
+    const update = sql.slice(sql.indexOf("update public.projects"), sql.indexOf("insert into public.projects"));
+    // "public_status = s.public_status" is fine; a bare status/progress/notes/order_no assignment is not.
+    expect(update).not.toMatch(/(?<![\w.])(status|progress|notes|order_no) = /);
+    expect("x set status = s.status").toMatch(/(?<![\w.])(status|progress|notes|order_no) = /);
+    expect(update).toContain("x.source <> 'manifest'");
     expect(sql).toContain("on conflict (id) do nothing");
+    expect(sql.match(/jsonb_to_recordset/g)?.length).toBe(4);
     expect(() => seedSql(plan, "nope")).toThrow();
   });
 });

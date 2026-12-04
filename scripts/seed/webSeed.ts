@@ -284,70 +284,77 @@ export function lit(v: unknown, cast?: "text[]" | "jsonb" | "date"): string {
   return `'${String(v).replace(/'/g, "''")}'${cast === "date" ? "::date" : ""}`;
 }
 
-const PROJECT_PUBLIC: [keyof SeedProject, "text[]" | undefined][] = [
-  ["slug", undefined],
-  ["name", undefined],
-  ["one_liner", undefined],
-  ["description", undefined],
-  ["stack", "text[]"],
-  ["category", undefined],
-  ["public_status", undefined],
-  ["live_url", undefined],
-  ["screenshot_url", undefined],
-  ["featured", undefined],
-  ["featured_order", undefined],
-  ["dates", undefined],
-  ["facts", "text[]"],
-];
+const PROJECT_PUBLIC = [
+  "slug",
+  "name",
+  "one_liner",
+  "description",
+  "stack",
+  "category",
+  "public_status",
+  "live_url",
+  "screenshot_url",
+  "featured",
+  "featured_order",
+  "dates",
+  "facts",
+] as const;
+const PROJECT_TYPES =
+  "id uuid, slug text, name text, one_liner text, description text, stack text[], category text, public_status text, live_url text, screenshot_url text, featured boolean, featured_order int, dates text, facts text[], repo text, status text, progress int, order_no int";
 
-/** Idempotent SQL for one user. Run in one transaction (the Supabase SQL editor or connector does). */
+/**
+ * Idempotent, set-based SQL for one user: each list is one JSON literal read with jsonb_to_recordset.
+ * Paste into the Supabase SQL editor (or run through the connector).
+ */
 export function seedSql(plan: SeedPlan, userId: string): string {
   if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error("userId must be a uuid");
   const U = lit(userId);
-  const out: string[] = ["-- ONE web seed (pnpm seed:web). Idempotent: run it again and nothing changes.", "begin;"];
-
-  // profile: fill public fields; is_public only on first seed (handle still empty)
+  const j = (v: unknown) => lit(v, "jsonb");
   const pf = plan.profile;
   const cols = Object.keys(pf);
-  const val = (k: string) => lit(pf[k], ["socials", "now_building", "skills"].includes(k) ? "jsonb" : undefined);
-  out.push(
+  const pick = (k: string) => (["socials", "now_building", "skills"].includes(k) ? `d->'${k}'` : `d->>'${k}'`);
+  const match = (s: string) =>
+    `p.user_id = ${U} and p.deleted_at is null and (p.slug = ${s}.slug or (p.slug is null and lower(p.name) = lower(${s}.name)))`;
+  const cur = PROJECT_PUBLIC.map((k) => `x.${k}`).join(", ");
+  const want = PROJECT_PUBLIC.map((k) => `s.${k}`).join(", ");
+  return [
+    "-- ONE web seed (pnpm seed:web). Idempotent: run it again and nothing changes.",
+    "begin;",
+    "-- profile: public fields; is_public only on the first seed (handle still empty)",
     `insert into public.profile (user_id, name) select ${U}, 'Dharmaraj Aparadh' where not exists (select 1 from public.profile where user_id = ${U} and deleted_at is null);`,
-    `update public.profile set ${cols.map((k) => `${k} = ${val(k)}`).join(", ")}, is_public = case when handle is null then true else is_public end, updated_at = now()`,
-    `  where user_id = ${U} and deleted_at is null and (${cols.join(", ")}) is distinct from (${cols.map(val).join(", ")});`,
-  );
-
-  for (const p of plan.projects) {
-    const match = `user_id = ${U} and deleted_at is null and (slug = ${lit(p.slug)} or (slug is null and lower(name) = lower(${lit(p.name)})))`;
-    const sets = PROJECT_PUBLIC.map(([k, c]) => `${k} = ${lit(p[k], c)}`);
-    const now = PROJECT_PUBLIC.map(([k]) => `x.${k}`).join(", ");
-    const want = PROJECT_PUBLIC.map(([k, c]) => lit(p[k], c)).join(", ");
-    out.push(
-      `-- project ${p.slug}`,
-      `update public.projects x set ${sets.join(", ")}, repo = coalesce(x.repo, ${lit(p.repo)}),`,
-      `  is_public = case when x.source = 'manual' and x.slug is null then true else x.is_public end,`,
-      `  source = 'seed', updated_at = now()`,
-      `  where x.id = (select id from public.projects where ${match} order by created_at limit 1)`,
-      `  and x.source <> 'manifest'`,
-      `  and ((${now}, x.source, x.repo is null and ${lit(p.repo)} is not null) is distinct from (${want}, 'seed', false));`,
-      `insert into public.projects (id, user_id, ${PROJECT_PUBLIC.map(([k]) => k).join(", ")}, repo, status, progress, order_no, is_public, source)`,
-      `  select ${lit(p.id)}, ${U}, ${want}, ${lit(p.repo)}, ${lit(p.status)}, ${p.progress}, ${p.order_no}, true, 'seed'`,
-      `  where not exists (select 1 from public.projects where ${match})`,
-      `  and not exists (select 1 from public.projects where id = ${lit(p.id)});`,
-    );
-  }
-
-  const insertOnly = (table: string, rows: Record<string, unknown>[], casts: Record<string, "text[]" | "date">) => {
-    for (const r of rows) {
-      const keys = Object.keys(r);
-      out.push(
-        `insert into public.${table} (user_id, ${keys.join(", ")}) values (${U}, ${keys.map((k) => lit(r[k], casts[k])).join(", ")}) on conflict (id) do nothing;`,
-      );
-    }
-  };
-  insertOnly("experience", plan.experience, { bullets: "text[]", start_date: "date", end_date: "date" });
-  insertOnly("education", plan.education, { start_date: "date", end_date: "date" });
-  insertOnly("certifications", plan.certifications, { issued_on: "date" });
-
-  out.push("commit;", "");
-  return out.join("\n");
+    `with v as (select ${j(pf)} as d)`,
+    `update public.profile set ${cols.map((k) => `${k} = ${pick(k)}`).join(", ")},`,
+    "  is_public = case when handle is null then true else is_public end, updated_at = now()",
+    `  from v where user_id = ${U} and deleted_at is null`,
+    `  and (${cols.join(", ")}) is distinct from (${cols.map(pick).join(", ")});`,
+    "",
+    "-- projects: match by slug, else by name; public fields only; never manifest rows; insert the rest",
+    `create temp table seed_projects as select * from jsonb_to_recordset(${j(plan.projects)}) as t(${PROJECT_TYPES});`,
+    `update public.projects x set ${PROJECT_PUBLIC.map((k) => `${k} = s.${k}`).join(", ")},`,
+    "  repo = coalesce(x.repo, s.repo),",
+    "  is_public = case when x.source = 'manual' and x.slug is null then true else x.is_public end,",
+    "  source = 'seed', updated_at = now()",
+    "  from seed_projects s",
+    `  where x.id = (select p.id from public.projects p where ${match("s")} order by p.created_at limit 1)`,
+    "  and x.source <> 'manifest'",
+    `  and ((${cur}, x.source, x.repo is null and s.repo is not null) is distinct from (${want}, 'seed', false));`,
+    `insert into public.projects (id, user_id, ${PROJECT_PUBLIC.join(", ")}, repo, status, progress, order_no, is_public, source)`,
+    `  select s.id, ${U}, ${want}, s.repo, s.status, s.progress, s.order_no, true, 'seed' from seed_projects s`,
+    `  where not exists (select 1 from public.projects p where ${match("s")})`,
+    "  and not exists (select 1 from public.projects p where p.id = s.id);",
+    "drop table seed_projects;",
+    "",
+    "-- experience, education, certifications: insert-only (ONE owns them after the first seed)",
+    `insert into public.experience (user_id, id, org, title, start_date, end_date, bullets, order_no, is_public)`,
+    `  select ${U}, t.* from jsonb_to_recordset(${j(plan.experience)}) as t(id uuid, org text, title text, start_date date, end_date date, bullets text[], order_no int, is_public boolean)`,
+    "  on conflict (id) do nothing;",
+    `insert into public.education (user_id, id, school, degree, start_date, end_date, detail, order_no, is_public)`,
+    `  select ${U}, t.* from jsonb_to_recordset(${j(plan.education)}) as t(id uuid, school text, degree text, start_date date, end_date date, detail text, order_no int, is_public boolean)`,
+    "  on conflict (id) do nothing;",
+    `insert into public.certifications (user_id, id, name, issuer, issued_on, credential_id, url, order_no, is_public)`,
+    `  select ${U}, t.* from jsonb_to_recordset(${j(plan.certifications)}) as t(id uuid, name text, issuer text, issued_on date, credential_id text, url text, order_no int, is_public boolean)`,
+    "  on conflict (id) do nothing;",
+    "commit;",
+    "",
+  ].join("\n");
 }
