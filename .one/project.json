@@ -1,0 +1,21 @@
+{
+  "$schema": "../docs/project-manifest.schema.json",
+  "version": 1,
+  "slug": "one",
+  "name": "ONE",
+  "one_liner": "Lock-in OS for career, mind, body and persona",
+  "description": "A distraction-free, local-first app that holds everything I need to level up: study paths, a curated video library, chess training, gym and diet logs, speaking drills and networking, with daily progress tracking. No AI, no feeds, no infinite scroll.",
+  "stack": ["React 18", "Vite", "TypeScript", "Supabase", "Dexie", "Workbox PWA", "Tauri 2", "MCP"],
+  "category": "Web",
+  "status": "In progress",
+  "featured": true,
+  "order": 1,
+  "dates": "Nov 2026 – Present",
+  "facts": [
+    "5 installable PWAs from one origin (ONE, Career, Mind, Body, Persona) plus a Windows desktop app",
+    "76 tables, local-first IndexedDB synced to Supabase with row-level security",
+    "Claude connector (remote MCP) to read and edit everything; live Obsidian mirror",
+    "Sync hub: every repo's .one/project.json feeds the portfolio and GitHub profile",
+    "WCAG 2.1 AA checks on every route, unit and end-to-end tests in CI"
+  ]
+}

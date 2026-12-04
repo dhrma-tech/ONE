@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "description": "Path or URL of this JSON Schema (for editor hints)",
+      "type": "string",
+      "maxLength": 300
+    },
+    "version": {
+      "type": "number",
+      "const": 1,
+      "description": "Manifest format version"
+    },
+    "slug": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60,
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Stable id; matches the portfolio's content/projects/<slug>.mdx"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Display name"
+    },
+    "one_liner": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140,
+      "description": "One line, no full stop needed"
+    },
+    "description": {
+      "description": "A short paragraph",
+      "type": "string",
+      "maxLength": 1000
+    },
+    "stack": {
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40
+      },
+      "description": "Tech stack, most important first"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "AI",
+        "Web",
+        "Hardware",
+        "Tool",
+        "Other"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "In progress",
+        "Shipped",
+        "Archived"
+      ],
+      "description": "Public status shown on the portfolio"
+    },
+    "live_url": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https:\\/\\/[^\\s/?#]+\\.[^\\s]*$"
+    },
+    "screenshot_url": {
+      "type": "string",
+      "maxLength": 500,
+      "pattern": "^https:\\/\\/[^\\s/?#]+\\.[^\\s]*$"
+    },
+    "featured": {
+      "default": false,
+      "description": "Show in the portfolio's featured row",
+      "type": "boolean"
+    },
+    "order": {
+      "description": "Position among projects (1 = first)",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 99
+    },
+    "dates": {
+      "description": "e.g. Nov 2026 – Present",
+      "type": "string",
+      "maxLength": 40
+    },
+    "facts": {
+      "default": [],
+      "description": "Up to 6 proof points",
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    }
+  },
+  "required": [
+    "version",
+    "slug",
+    "name",
+    "one_liner",
+    "stack",
+    "category",
+    "status"
+  ],
+  "additionalProperties": false,
+  "description": "ONE project manifest (.one/project.json). Facts the repo owns; ONE owns status and progress.",
+  "$id": "https://raw.githubusercontent.com/dhrma-tech/ONE/main/docs/project-manifest.schema.json",
+  "title": "ONE project manifest"
+}
