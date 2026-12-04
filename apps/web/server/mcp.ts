@@ -162,7 +162,7 @@ export async function guardProjectUpdate(t: string, id: unknown, uid: string, va
   const where = manifestEditUrl(cur.repo as string) ?? ".one/project.json in the project's repo";
   throw new ToolError(
     cur.source === "manifest"
-      ? `${blocked.join(", ")} come from the repo's manifest. Edit ${where} and run one_sync. Editable here: status, progress, notes, order_no, is_public.`
+      ? `${blocked.join(", ")} ${blocked.length > 1 ? "come" : "comes"} from the repo's manifest. Edit ${where} and run one_sync. Editable here: status, progress, notes, order_no, is_public.`
       : `${blocked.join(", ")} are set by the GitHub sync only.`,
   );
 }

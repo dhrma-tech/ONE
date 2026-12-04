@@ -7,6 +7,7 @@ One place to lock in. A distraction-free, local-first app for career, mind, body
 - **Server:** one Vercel function (`apps/web/api`) for integrations: GitHub, LeetCode, Chess.com, YouTube, Google Calendar, Buffer, news, public stats.
 - **Desktop:** Tauri wrapper (`apps/desktop`) adding direct Obsidian writes, a focus nudge, tray and `Ctrl+Alt+O`.
 - **Claude:** the ONE connector (`/api/mcp`) lets Claude read and edit everything live; notifications via Web Push. Setup: `docs/DEPLOY.md` §6a-6b.
+- **Sync hub:** repos (`.one/project.json`) → ONE → portfolio + GitHub README; public `/api/public/profile` and `/api/public/projects`. See `docs/SYNC.md`; portfolio database: `docs/PORTFOLIO-DB.md`.
 - **Chess:** BOBBY (Stockfish + Pyodide) in an isolated iframe on `/mind/chess` only.
 
 ## Quick start (Windows PowerShell or Git Bash)
@@ -30,6 +31,8 @@ Optional: `pnpm build:chess` once to build the chess app (downloads Pyodide and 
 | `pnpm e2e` | Playwright against the production build (run `pnpm build` first) |
 | `pnpm db:check` | Run every migration on a local Postgres (PGlite) and verify RLS, views, triggers |
 | `pnpm db:gen` | Regenerate SQL, TS row types and `docs/SCHEMA.md` from `apps/web/src/data/schema.ts` |
+| `pnpm seed:web` | Public profile, projects, experience, education, certifications from the portfolio content file → idempotent SQL (`--dry-run`, `--out`) |
+| `pnpm manifest:schema` | Regenerate `docs/project-manifest.schema.json` |
 | `pnpm import:notion --dry-run` | Notion export importer (see `scripts/import/notion/`) |
 | `pnpm desktop:dev` / `pnpm desktop:build` | Desktop app (needs Rust + VS Build Tools; CI builds it otherwise) |
 

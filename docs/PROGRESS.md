@@ -1,10 +1,10 @@
 # Progress
 
 ## Current state
-- **Phase:** 18 (Claude access, live Obsidian, notifications) built. Everything else waits on Dharma's accounts/keys: `docs/NEEDS-FROM-DHARMA.md`.
-- **Last finished:** Phase 18, 2026-12-02
-- **Next:** Phase 19 (Sync hub) planned in PLAN.md §9, waiting for Dharma's "go" and answers to its 4 questions. Deploy items in NEEDS still open.
-- **Blockers:** none for code. Live checks of the connector, push and reminders need the deployed ONE.
+- **Phase:** 19 (Sync hub) built, live on the deployed ONE.
+- **Last finished:** Phase 19, 2026-12-04
+- **Next:** Dharma's env vars for the sync hub (NEEDS › Sync hub), then the portfolio session (docs/PORTFOLIO-DB.md) and manifests in the other repos.
+- **Blockers:** none for code.
 
 ## How to resume
 Read CLAUDE.md → this file → docs/PLAN.md (§9 phases, ticked tasks). Run `pnpm install && pnpm check`.
@@ -102,3 +102,10 @@ Notifications: `notifications` (synced) + `push_subscriptions` (server-only), We
 Also: Settings › Claude, `.mcp.json` for Claude Code, Dexie v2, fixed grids stretching under route tabs.
 Checks: 124 unit, 74 e2e incl. a11y on the new pages, db:check (4 migrations) green.
 
+### Phase 19: Sync hub (2026-12-04)
+Repos own project facts (`.one/project.json`), ONE owns progress and profile, GitHub owns stats (docs/SYNC.md).
+Built: schema (projects public facts + progress/is_public/source/hash, profile public fields, new repo_stats, experience, education, certifications, sync_runs; Dexie v3); upgrade-safe generator (0001 adds columns, 0004 guarded) proven on a frozen copy of the live schema; `0006_portfolio.sql` (schema `portfolio`, pgvector, role `portfolio_server` confined to it); manifest zod schema + `docs/project-manifest.schema.json` + ONE's own manifest; `POST /api/sync/github` (Sync now, x-sync-secret, daily cron, connector `one_sync`; GraphQL with a token, public REST without; 2-min lock; field-level diff; portfolio revalidate + README dispatch); `/api/public/profile` + `/api/public/projects` (whitelists, CORS, cache); Build board cards + owner-locked dialog; Settings › Sync and public profile/experience/education/certifications editors; vault `ONE/Web/Projects/<slug>.md`; connector guards; `pnpm seed:web` (idempotent set-based SQL). Also fixed motion.css: the paused rule came before the `animation` shorthand, so gated loops never paused (cascade test added).
+Live (project afnbeducdjrrwugthzhy): migrations applied (0001 delta proven identical to a full re-run on PGlite, 0004, 0006); seed: profile public, 14 seeded projects (Rocky kept its id and board status; SIH, Eureka, python-foundations untouched), 7 experience, 2 education, 4 certifications; `portfolio_server` login set by SCRAM hash and verified through the pooler (aws-0-ap-south-1, port 6543; permission denied on ONE's tables).
+First sync (REST, no GITHUB_TOKEN yet): 14 repos, 1 manifest (ONE), 1 project + 14 stats written, status ok; revalidate/dispatch not_configured. Second sync: 0 projects, 0 stats, no row touched. Public routes checked live: only whitelisted fields, POST/DELETE 404.
+Checks: 169 unit, 96 e2e (2 skipped) incl. a11y on /career/build, /settings/sync, /settings/profile, db:check (6 migrations, re-run, upgrade path, role isolation, seed), format, lint, build.
+Known: CORS header is off until `PORTFOLIO_ORIGIN` is set in ONE's Vercel env. Pre-existing Supabase advisor warnings (not from this phase): `one_touch` search_path, `pg_net` in public, `my_public_stats` executable by authenticated (intended), leaked-password protection off. Branch `main` now includes the three merged PRs (videos from any platform, server import fix, tab scroll).
