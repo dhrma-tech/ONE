@@ -13,6 +13,9 @@ import { publicStats, publicStatsOptions } from "./publicStats.js";
 import { cronDaily } from "./cron.js";
 import { cronReminders, pushKey, pushSubscribe, pushTest, pushUnsubscribe } from "./notify.js";
 import { mcpHandler } from "../mcp.js";
+import { syncGithub } from "./sync.js";
+import { publicOptions, publicProfile, publicProjects } from "./publicWeb.js";
+import { revalidateUrl } from "../sync/run.js";
 import { pushConfigured } from "../push.js";
 import { env } from "../http.js";
 
@@ -29,6 +32,9 @@ const config: Handler = async () =>
     owner: !!env("ONE_OWNER_USER_ID"),
     mcp: env("ONE_MCP_TOKEN").length >= 32,
     push: pushConfigured(),
+    sync_secret: env("SYNC_SECRET").length >= 32,
+    revalidate: !!(env("REVALIDATE_SECRET") && revalidateUrl()),
+    dispatch: !!env("GITHUB_DISPATCH_TOKEN"),
   });
 
 export const routes: Record<string, Handler> = {
@@ -49,6 +55,11 @@ export const routes: Record<string, Handler> = {
   "POST /api/buffer/post": bufferPost,
   "GET /api/public-stats": publicStats,
   "OPTIONS /api/public-stats": publicStatsOptions,
+  "GET /api/public/profile": publicProfile,
+  "OPTIONS /api/public/profile": publicOptions,
+  "GET /api/public/projects": publicProjects,
+  "OPTIONS /api/public/projects": publicOptions,
+  "POST /api/sync/github": syncGithub,
   "GET /api/cron/daily": cronDaily,
   "GET /api/cron/reminders": cronReminders,
   "GET /api/push/key": pushKey,

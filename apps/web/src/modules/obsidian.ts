@@ -10,6 +10,7 @@ import {
   journalFile,
   noteFile,
   postFile,
+  projectFiles,
   readingFile,
   tableFiles,
   weeklyFile,
@@ -111,7 +112,7 @@ export async function collectAll(): Promise<MirrorFile[]> {
       rest[t] = (await db.table(t).toArray()) as never[];
     }),
   );
-  const [reviews, grades, notes, reading, books, sessions, posts] = await Promise.all([
+  const [reviews, grades, notes, reading, books, sessions, posts, projects, stats] = await Promise.all([
     db.t("daily_reviews").toArray().then(live),
     db.t("weekly_grades").toArray().then(live),
     db.t("notes").toArray().then(live),
@@ -119,6 +120,8 @@ export async function collectAll(): Promise<MirrorFile[]> {
     db.t("books").toArray().then(live),
     db.t("reading_sessions").toArray().then(live),
     db.t("posts").toArray().then(live),
+    db.t("projects").toArray().then(live),
+    db.t("repo_stats").toArray().then(live),
   ]);
   return [
     ...reviews.filter((r) => r.submitted_at).map(journalFile),
@@ -132,6 +135,7 @@ export async function collectAll(): Promise<MirrorFile[]> {
       ),
     ),
     ...posts.map(postFile),
+    ...projectFiles(projects, stats),
     ...dayFiles(rest),
     ...tableFiles(rest),
   ];

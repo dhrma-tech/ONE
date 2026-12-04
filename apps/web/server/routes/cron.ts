@@ -6,6 +6,7 @@ import { select, upsertRow, setIntegrationStatus } from "../supabaseAdmin.js";
 import { fetchGithub } from "./github.js";
 import { parseLeetcode } from "./leetcode.js";
 import { parseStats } from "./chesscom.js";
+import { runGithubSync } from "../sync/run.js";
 
 const istToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 
@@ -71,6 +72,13 @@ export const cronDaily: Handler = async (req) => {
     } catch (e) {
       out.chesscom = String((e as Error).message);
     }
+  }
+  // Sync hub: repos + manifests → projects, repo_stats; pings the portfolio and profile README on changes.
+  try {
+    const run = await runGithubSync(uid, "cron");
+    out.sync = `${run.status} (${run.projects_upserted} projects, ${run.stats_upserted} stats)`;
+  } catch (e) {
+    out.sync = String((e as Error).message);
   }
   return json({ ok: true, date, ...out });
 };

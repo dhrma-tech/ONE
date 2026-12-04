@@ -9,6 +9,8 @@ import { rest, select } from "./supabaseAdmin.js";
 import { notify } from "./push.js";
 import { TABLES, SYNC_TABLES, type TableDef } from "../src/data/schema.js";
 import { normalizeVideoRef } from "../src/domain/videos.js";
+import { blockedChanges, manifestEditUrl } from "../src/domain/projectOwner.js";
+import { AlreadyRunning, runGithubSync } from "./sync/run.js";
 import {
   MIRROR_TABLES,
   bookFile,
@@ -16,6 +18,7 @@ import {
   journalFile,
   noteFile,
   postFile,
+  projectFiles,
   readingFile,
   tableFiles,
   weeklyFile,
@@ -132,6 +135,38 @@ export function videoLink(table: string, row: Row, opts: { partial?: boolean } =
   return { ...row, ...ref };
 }
 
+/** Sync-owned tables are read-only for Claude; manifest-owned project fields must be edited in the repo. */
+const READ_ONLY = new Set(["repo_stats", "sync_runs"]);
+function needWritable(t: string) {
+  if (READ_ONLY.has(t)) throw new ToolError(`${t} is written only by the GitHub sync. Run one_sync instead.`);
+}
+
+export function guardProjectCreate(t: string, row: Row) {
+  if (t !== "projects") return;
+  if (row.source === "manifest" || "manifest_hash" in row || "github_synced_at" in row)
+    throw new ToolError("source manifest, manifest_hash and github_synced_at are set by the GitHub sync only.");
+}
+
+export async function guardProjectUpdate(t: string, id: unknown, uid: string, values: Row) {
+  if (t !== "projects") return;
+  const keys = Object.keys(values);
+  const cur = (
+    await select<Row>(
+      "projects",
+      `id=eq.${enc(id)}&user_id=eq.${uid}&select=${[...new Set(["source", "repo", ...keys])].join(",")}&limit=1`,
+    )
+  )[0];
+  if (!cur) return; // the update itself reports "no row"
+  const blocked = blockedChanges(cur, values);
+  if (!blocked.length) return;
+  const where = manifestEditUrl(cur.repo as string) ?? ".one/project.json in the project's repo";
+  throw new ToolError(
+    cur.source === "manifest"
+      ? `${blocked.join(", ")} come from the repo's manifest. Edit ${where} and run one_sync. Editable here: status, progress, notes, order_no, is_public.`
+      : `${blocked.join(", ")} are set by the GitHub sync only.`,
+  );
+}
+
 // ---------------- tools ----------------
 interface Tool {
   name: string;
@@ -161,6 +196,8 @@ async function vaultFiles(uid: string): Promise<MirrorFile[]> {
       "books",
       "reading_sessions",
       "posts",
+      "projects",
+      "repo_stats",
     ]),
   ];
   const data: Record<string, Row[]> = {};
@@ -189,6 +226,7 @@ async function vaultFiles(uid: string): Promise<MirrorFile[]> {
       ),
     ),
     ...r("posts").map(postFile),
+    ...projectFiles(r("projects"), r("repo_stats")),
     ...dayFiles(data as never),
     ...tableFiles(data as never),
   ];
@@ -309,6 +347,8 @@ export const TOOLS: Tool[] = [
       const list = Array.isArray(a.rows) ? a.rows : a.values ? [a.values] : [];
       if (!list.length) throw new ToolError("Give values (one row) or rows.");
       if (list.length > 100) throw new ToolError("Max 100 rows per call.");
+      needWritable(t);
+      for (const v of list) guardProjectCreate(t, clean(t, v, { allowId: true }));
       const now = new Date().toISOString();
       const body = list.map((v) => ({
         id: randomUUID(),
@@ -337,8 +377,10 @@ export const TOOLS: Tool[] = [
     async run(a) {
       const uid = owner();
       const t = needTable(a.table);
+      needWritable(t);
       const values = videoLink(t, clean(t, a.values), { partial: true });
       if (!Object.keys(values).length) throw new ToolError("Nothing to update.");
+      await guardProjectUpdate(t, a.id, uid, values);
       const rows = await rest<Row[]>(`${t}?id=eq.${enc(a.id)}&user_id=eq.${uid}`, {
         method: "PATCH",
         headers: { prefer: "return=representation" },
@@ -362,6 +404,7 @@ export const TOOLS: Tool[] = [
     async run(a) {
       const uid = owner();
       const t = needTable(a.table);
+      needWritable(t);
       const now = new Date().toISOString();
       const rows = await rest<Row[]>(`${t}?id=eq.${enc(a.id)}&user_id=eq.${uid}`, {
         method: "PATCH",
@@ -430,6 +473,23 @@ export const TOOLS: Tool[] = [
       return { sent: true, devices: r?.pushed ?? 0 };
     },
   },
+  {
+    name: "one_sync",
+    title: "Sync GitHub → ONE",
+    description:
+      "Run the GitHub sync now: reads every dhrma-tech repo (stats + .one/project.json), updates projects and repo_stats, then refreshes the portfolio and the profile README. Returns the run summary.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { idempotentHint: true },
+    async run() {
+      const uid = owner();
+      try {
+        return await runGithubSync(uid, "claude");
+      } catch (e) {
+        if (e instanceof AlreadyRunning) throw new ToolError("A sync is already running. Try again in two minutes.");
+        throw e;
+      }
+    },
+  },
 ];
 
 // ---------------- JSON-RPC ----------------
@@ -441,7 +501,7 @@ interface RpcMsg {
 }
 
 const INSTRUCTIONS =
-  "ONE is Dharma's lock-in app (career, mind, body, persona). Use one_schema to see tables, one_today for today, one_query to read, one_create/one_update/one_delete to change data (changes sync to his devices and Obsidian within seconds), one_obsidian to read the vault files, one_notify to ping him. Dates are IST. Be brief and direct.";
+  "ONE is Dharma's lock-in app (career, mind, body, persona). Use one_schema to see tables, one_today for today, one_query to read, one_create/one_update/one_delete to change data (changes sync to his devices and Obsidian within seconds), one_obsidian to read the vault files, one_notify to ping him, one_sync to pull GitHub repos and project manifests (project facts live in each repo's .one/project.json; status, progress and notes are edited in ONE). Dates are IST. Be brief and direct.";
 
 async function answer(m: RpcMsg): Promise<Row | null> {
   const id = m.id ?? null;
