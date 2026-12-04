@@ -10,7 +10,9 @@ Order: Supabase → Vercel → Supabase auth URLs → first login → integratio
    1. `supabase/migrations/0001_init.sql` (tables, triggers, RLS)
    2. `supabase/migrations/0002_views.sql` (`daily_summary`, `weekly_summary`, `public_stats`)
    3. `supabase/migrations/0003_storage.sql` (private buckets for photos and recordings)
-   4. `supabase/migrations/0004_realtime.sql` and every later file in `supabase/migrations/`, in number order (e.g. `0005_videos_any_platform.sql`). Run a new one **before** deploying the code that needs it.
+   4. `supabase/migrations/0004_realtime.sql` and every later file in `supabase/migrations/`, in number order (`0005_videos_any_platform.sql`, `0006_portfolio.sql`). Run a new one **before** deploying the code that needs it.
+
+   **Upgrading an existing database:** every file is safe to re-run. When `0001_init.sql` or `0004_realtime.sql` changes (new columns or tables), run them again, then any new numbered file. `pnpm db:check` proves this on a copy of the previous schema (`scripts/db/fixtures/`).
 
    `pnpm db:check` runs the same files against a local Postgres first if you want proof before pasting.
 3. **Keys.** Project Settings → API: copy the Project URL, the `anon` public key and the `service_role` key.
@@ -108,6 +110,10 @@ Rotate the secret any time: new `ONE_MCP_TOKEN` in Vercel + the connector header
 | `CHESSCOM_USER_AGENT_CONTACT` | server | Polite Chess.com User-Agent |
 | `ONE_MCP_TOKEN` | server | The Claude connector's secret (32+ chars) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | server | Web Push |
+| `SYNC_SECRET` | server | 32+ chars; `x-sync-secret` header for `POST /api/sync/github` from scripts/Actions (Sync now and cron don't need it) |
+| `REVALIDATE_SECRET` | server | Same value as the portfolio's; ONE pings `<portfolio>/api/revalidate` after a sync |
+| `PORTFOLIO_REVALIDATE_URL` | server | Optional; default `<first PORTFOLIO_ORIGIN>/api/revalidate` |
+| `GITHUB_DISPATCH_TOKEN` | server | Fine-grained PAT, only repo `dhrma-tech/dhrma-tech`, Contents read & write; fires `one-sync` for the profile README |
 | `ONE_URL` | GitHub Actions variable (and your shell, for Claude Code's `.mcp.json`) | Desktop app target URL; Claude Code connector URL |
 
 Missing a server variable? That route returns 409 and the UI falls back. Nothing breaks.
@@ -117,11 +123,21 @@ Missing a server variable? That route returns 409 and the UI falls back. Nothing
 2. Portfolio's Vercel project: `NEXT_PUBLIC_ONE_URL` = ONE's URL. ONE's Vercel project: `PORTFOLIO_ORIGIN` = portfolio URL (exact, no trailing slash). Redeploy both.
 3. ONE → Settings → Public stats → switch on what may be public (all off by default). The widget hides itself on any failure.
 
+## 8a. Sync hub (repos → ONE → portfolio + README)
+Full picture: `docs/SYNC.md`. Portfolio database: `docs/PORTFOLIO-DB.md`.
+1. Works with no new variables: the daily cron and Settings › Sync read public repos through GitHub's REST API.
+2. `GITHUB_TOKEN` (fine-grained, read-only, your repos: Metadata + Contents) switches it to one GraphQL request and also reads private repos (kept private).
+3. `REVALIDATE_SECRET` (copy the portfolio's) + `PORTFOLIO_ORIGIN` → the portfolio refreshes right after a sync.
+4. `GITHUB_DISPATCH_TOKEN` → the profile repo's Action re-renders the README (`not_found` in the log until `dhrma-tech/dhrma-tech` exists).
+5. Add `.one/project.json` to each repo (template in Settings › Sync).
+
 ## 9. Free-tier limits to respect
 | Service | Limit | How ONE stays inside |
 |---|---|---|
 | Supabase | Pauses after ~1 week idle; 500 MB DB; 1 GB storage | Daily cron touches the DB; photos compressed; recordings Opus 32 kbps |
-| Vercel Hobby | 12 functions; cron once a day | One router function; one daily cron, on-demand refresh in the UI |
+| Vercel Hobby | 12 functions; cron once a day | One router function; one daily cron (also runs the GitHub sync), on-demand refresh in the UI |
+| GitHub API | 60 req/h without a token, 5,000 with | Sync: 1 GraphQL request with a token; without, ~1 + 3 per recently pushed repo |
+| Supabase pgvector | free, included | Portfolio Ask chunks (tens of rows) in schema `portfolio` |
 | YouTube API | Daily quota | Metadata fetched once per video, cached |
 | Buffer free | 3 channels, 10 queued posts per channel | Fallbacks: X intent, LinkedIn copy-and-open |
 
@@ -136,4 +152,6 @@ Missing a server variable? That route returns 409 and the UI falls back. Nothing
 | Cron never runs | `CRON_SECRET` set? Vercel → Settings → Cron Jobs lists it? |
 | Old UI after deploy | The service worker serves the cached shell. Reload twice or close all tabs |
 | Supabase project paused | Dashboard → Restore. Happens only after a week with no use |
+| Sync run `partial` | Settings › Sync shows which step: invalid manifest (fix the JSON in that repo) or portfolio/README ping (check its secret/token) |
+| Sync says `already_running` | A run started in the last 2 minutes. Wait |
 | Desktop app shows a blank window | Wrong `ONE_URL` (must be https). Rebuild with the right variable |

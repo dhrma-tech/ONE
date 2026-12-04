@@ -15,6 +15,9 @@ const ROUTES = [
   "/settings/desktop",
   "/settings/notifications",
   "/settings/claude",
+  "/settings/sync",
+  "/settings/profile",
+  "/career/build",
   "/review/week",
   "/ui",
 ];

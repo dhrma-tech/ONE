@@ -33,6 +33,21 @@ Only what truly needs you. Everything works without it in local mode. Step-by-st
 - [ ] **Licence:** ONE is GPL-3.0 because it includes BOBBY. Keep GPL-3.0, or relicense BOBBY (you own it) and make ONE MIT? Default: GPL-3.0.
 - [ ] **DBATU grade table:** the default grade-point table is editable in College › Marks. Verify it against your current DBATU rules.
 
+## Sync hub (Phase 19; docs/SYNC.md, DEPLOY.md §8a)
+Already live without these: daily sync of public repos via GitHub's REST API, Settings › Sync, public profile/projects API.
+- [ ] `GITHUB_TOKEN` in ONE's Vercel env: fine-grained PAT, your repos, read-only (Metadata + Contents). Faster sync (1 request) and private repos (kept private). Also fixes the GitHub card on the Build tab.
+- [ ] `REVALIDATE_SECRET` in ONE's Vercel env = the portfolio's value, and `PORTFOLIO_ORIGIN` = `https://dharma-phi.vercel.app`. Then the portfolio refreshes right after a sync.
+- [ ] `GITHUB_DISPATCH_TOKEN`: fine-grained PAT, only `dhrma-tech/dhrma-tech`, Contents read & write. Until the profile repo exists the log says `not_found` (harmless).
+- [ ] `SYNC_SECRET` (32+ chars) only if a script or GitHub Action should trigger the sync.
+- [ ] `PORTFOLIO_DATABASE_URL` for the portfolio: copy the line from `E:CODEBASEONE.env.portfolio.local` into the portfolio's Vercel env, then delete that file (docs/PORTFOLIO-DB.md).
+- [ ] Run the portfolio session prompt (Prompt 5) so the portfolio reads ONE.
+- [ ] Add `.one/project.json` to your other repos (Prompt 6). Until then their facts come from the seed and stay editable in ONE.
+- [ ] After 7 days of the portfolio on ONE (views, Now, Ask, contact all working): delete the paused `dharma-portfolio` Supabase project yourself.
+
+### Seed values to confirm (seeded as written)
+- None open. The four CONFIRM items in content-update.json were confirmed by you on 2026-12-03 (Gladiator ended Nov 2026, Class X 94.6%, Crabwalk lead from Oct 2026, display name). CounselPro's stack (CONFIRM in the JSON) was taken from the portfolio's mdx and matches the repo's package.json (Next.js 16, React 19, TypeScript, Tailwind CSS v4, Supabase, Zustand, Zod).
+- Crabwalk's live link is hidden on purpose ("hide the live link until public"). Add it in its manifest when it's public.
+
 ## Portfolio (DEPLOY.md §8)
 - [ ] Review and merge **dhrma-tech/DHARMA** branch `feat/live-from-one`. Set `NEXT_PUBLIC_ONE_URL` in the portfolio's Vercel env and `PORTFOLIO_ORIGIN` in ONE's. Switch on the stats you want public in ONE › Settings › Public stats (all off by default).
 

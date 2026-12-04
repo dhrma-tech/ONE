@@ -110,3 +110,29 @@ test("login screen appears only when Supabase is configured", async ({ page }) =
   await fresh(page);
   await expect(page.getByRole("button", { name: "Send magic link" })).toBeVisible();
 });
+
+test("add a project with progress and public facts on the Build board", async ({ page }) => {
+  await fresh(page, "/career/build");
+  await page.getByRole("button", { name: "Project", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: "Name" }).fill("E2E Rover");
+  await dialog.getByRole("textbox", { name: "One-liner" }).fill("A rover that maps the beach");
+  await dialog.getByRole("textbox", { name: "Stack (comma separated)" }).fill("Rust, ROS 2");
+  await dialog.getByLabel("Board status").selectOption("building");
+  await dialog.getByRole("spinbutton", { name: "Progress (%)" }).fill("40");
+  await dialog.getByText("Show on the portfolio").click();
+  await expect(dialog.getByRole("switch", { name: "Show on the portfolio" })).toBeChecked();
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "E2E Rover", exact: true })).toBeVisible();
+  await expect(page.getByText("A rover that maps the beach")).toBeVisible();
+  await expect(page.getByRole("progressbar", { name: "E2E Rover progress" })).toHaveAttribute("aria-valuenow", "40");
+});
+
+test("Settings › Sync shows the run log and the manifest template", async ({ page }) => {
+  await fresh(page, "/settings/sync");
+  await expect(page.getByRole("heading", { name: "GitHub sync" })).toBeVisible();
+  await expect(page.getByText("Nothing synced yet. Press the button, I'll wait.")).toBeVisible();
+  await expect(page.getByLabel("Manifest template")).toContainText('"version": 1');
+  await expect(page.getByRole("link", { name: /project-manifest\.schema\.json/ })).toBeVisible();
+});
