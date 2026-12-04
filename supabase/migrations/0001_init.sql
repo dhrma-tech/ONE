@@ -23,11 +23,43 @@ create table if not exists public.profile (
   photo_url text,
   lock_in_start_date date,
   timezone text not null default 'Asia/Kolkata',
+  handle text,
+  legal_name text,
+  role text,
+  headline text,
+  positioning text,
+  location text,
+  availability text,
+  public_email text,
+  socials jsonb not null default '{}'::jsonb,
+  site_url text,
+  now_building jsonb not null default '[]'::jsonb,
+  skills jsonb not null default '[]'::jsonb,
+  is_public boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.profile add column if not exists name text not null default 'Dharmaraj Aparadh';
+alter table public.profile add column if not exists tagline text default 'AI Engineer in training';
+alter table public.profile add column if not exists target_title text default 'AI Engineer';
+alter table public.profile add column if not exists photo_url text;
+alter table public.profile add column if not exists lock_in_start_date date;
+alter table public.profile add column if not exists timezone text not null default 'Asia/Kolkata';
+alter table public.profile add column if not exists handle text;
+alter table public.profile add column if not exists legal_name text;
+alter table public.profile add column if not exists role text;
+alter table public.profile add column if not exists headline text;
+alter table public.profile add column if not exists positioning text;
+alter table public.profile add column if not exists location text;
+alter table public.profile add column if not exists availability text;
+alter table public.profile add column if not exists public_email text;
+alter table public.profile add column if not exists socials jsonb not null default '{}'::jsonb;
+alter table public.profile add column if not exists site_url text;
+alter table public.profile add column if not exists now_building jsonb not null default '[]'::jsonb;
+alter table public.profile add column if not exists skills jsonb not null default '[]'::jsonb;
+alter table public.profile add column if not exists is_public boolean not null default false;
 create index if not exists profile_user_synced on public.profile (user_id, synced_at);
 drop trigger if exists profile_touch on public.profile;
 create trigger profile_touch before insert or update on public.profile for each row execute function public.one_touch();
@@ -42,6 +74,19 @@ comment on column public.profile.target_title is 'AI Engineer or AI/ML Engineer'
 comment on column public.profile.photo_url is 'Avatar URL or storage path';
 comment on column public.profile.lock_in_start_date is 'Day 1 of the lock-in';
 comment on column public.profile.timezone is 'IANA timezone';
+comment on column public.profile.handle is 'GitHub handle, e.g. dhrma-tech';
+comment on column public.profile.legal_name is 'Full legal name (JSON-LD)';
+comment on column public.profile.role is 'Public role, e.g. AI Product Engineer';
+comment on column public.profile.headline is 'Public one-line headline';
+comment on column public.profile.positioning is 'Public short bio paragraph';
+comment on column public.profile.location is 'Public location';
+comment on column public.profile.availability is 'e.g. Open to internships';
+comment on column public.profile.public_email is 'Contact email shown publicly';
+comment on column public.profile.socials is '{github, linkedin, x} URLs';
+comment on column public.profile.site_url is 'Portfolio URL';
+comment on column public.profile.now_building is '[{slug, name, note}] shown as Now building';
+comment on column public.profile.skills is '[{label, items[]}] stack groups';
+comment on column public.profile.is_public is 'Serve the public fields to the portfolio';
 
 -- settings: One row. App preferences, usernames, targets and flags.
 create table if not exists public.settings (
@@ -66,6 +111,20 @@ create table if not exists public.settings (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.settings add column if not exists theme text not null default 'dark';
+alter table public.settings add column if not exists accents jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists reduced_motion text not null default 'system';
+alter table public.settings add column if not exists font_scale numeric not null default 1;
+alter table public.settings add column if not exists usernames jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists public_stat_flags jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists exam_mode boolean not null default false;
+alter table public.settings add column if not exists modules jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists targets jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists music_url text;
+alter table public.settings add column if not exists obsidian jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists seed_version integer not null default 0;
+alter table public.settings add column if not exists derived_stats jsonb not null default '{}'::jsonb;
+alter table public.settings add column if not exists reminders jsonb not null default '{}'::jsonb;
 create index if not exists settings_user_synced on public.settings (user_id, synced_at);
 drop trigger if exists settings_touch on public.settings;
 create trigger settings_touch before insert or update on public.settings for each row execute function public.one_touch();
@@ -107,6 +166,15 @@ create table if not exists public.path_stages (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.path_stages add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.path_stages add column if not exists lane text not null default 'main';
+alter table public.path_stages add column if not exists order_no integer not null default 0;
+alter table public.path_stages add column if not exists title text not null;
+alter table public.path_stages add column if not exists description text;
+alter table public.path_stages add column if not exists gate_criteria text;
+alter table public.path_stages add column if not exists gate_passed_at timestamptz;
+alter table public.path_stages add column if not exists status text not null default 'todo';
+alter table public.path_stages add column if not exists target_week integer;
 create index if not exists path_stages_user_synced on public.path_stages (user_id, synced_at);
 create index if not exists path_stages_section on public.path_stages (user_id, section);
 drop trigger if exists path_stages_touch on public.path_stages;
@@ -139,6 +207,14 @@ create table if not exists public.path_items (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.path_items add column if not exists stage_id uuid not null references public.path_stages(id) on delete cascade;
+alter table public.path_items add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.path_items add column if not exists order_no integer not null default 0;
+alter table public.path_items add column if not exists title text not null;
+alter table public.path_items add column if not exists kind text not null default 'learn';
+alter table public.path_items add column if not exists target_week integer;
+alter table public.path_items add column if not exists status text not null default 'todo';
+alter table public.path_items add column if not exists done_at timestamptz;
 create index if not exists path_items_user_synced on public.path_items (user_id, synced_at);
 create index if not exists path_items_stage_id on public.path_items (user_id, stage_id);
 create index if not exists path_items_section on public.path_items (user_id, section);
@@ -172,6 +248,16 @@ create table if not exists public.tasks (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.tasks add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.tasks add column if not exists title text not null;
+alter table public.tasks add column if not exists due_date date;
+alter table public.tasks add column if not exists done_at timestamptz;
+alter table public.tasks add column if not exists source text not null default 'manual';
+alter table public.tasks add column if not exists source_ref text;
+alter table public.tasks add column if not exists path_item_id uuid references public.path_items(id) on delete cascade;
+alter table public.tasks add column if not exists priority integer not null default 2;
+alter table public.tasks add column if not exists is_one_thing boolean not null default false;
+alter table public.tasks add column if not exists notes text;
 create index if not exists tasks_user_synced on public.tasks (user_id, synced_at);
 create index if not exists tasks_due_date on public.tasks (user_id, due_date);
 create index if not exists tasks_section on public.tasks (user_id, section);
@@ -210,6 +296,14 @@ create table if not exists public.habits (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.habits add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.habits add column if not exists title text not null;
+alter table public.habits add column if not exists days integer[] not null default '{1,2,3,4,5,6,0}';
+alter table public.habits add column if not exists time time;
+alter table public.habits add column if not exists minutes integer;
+alter table public.habits add column if not exists calendar boolean not null default false;
+alter table public.habits add column if not exists active boolean not null default true;
+alter table public.habits add column if not exists order_no integer not null default 0;
 create index if not exists habits_user_synced on public.habits (user_id, synced_at);
 drop trigger if exists habits_touch on public.habits;
 create trigger habits_touch before insert or update on public.habits for each row execute function public.one_touch();
@@ -240,6 +334,12 @@ create table if not exists public.xp_events (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.xp_events add column if not exists date date not null;
+alter table public.xp_events add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.xp_events add column if not exists kind text not null;
+alter table public.xp_events add column if not exists points integer not null;
+alter table public.xp_events add column if not exists ref_table text not null default '';
+alter table public.xp_events add column if not exists ref_id text not null default '';
 create index if not exists xp_events_user_synced on public.xp_events (user_id, synced_at);
 create index if not exists xp_events_date on public.xp_events (user_id, date);
 create index if not exists xp_events_section on public.xp_events (user_id, section);
@@ -265,6 +365,8 @@ create table if not exists public.achievement_unlocks (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.achievement_unlocks add column if not exists code text not null;
+alter table public.achievement_unlocks add column if not exists unlocked_at timestamptz not null default now();
 create index if not exists achievement_unlocks_user_synced on public.achievement_unlocks (user_id, synced_at);
 create unique index if not exists achievement_unlocks_uq0 on public.achievement_unlocks (user_id, code) where deleted_at is null;
 drop trigger if exists achievement_unlocks_touch on public.achievement_unlocks;
@@ -301,6 +403,23 @@ create table if not exists public.daily_reviews (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.daily_reviews add column if not exists date date not null;
+alter table public.daily_reviews add column if not exists gym_status text;
+alter table public.daily_reviews add column if not exists calories integer;
+alter table public.daily_reviews add column if not exists protein_g integer;
+alter table public.daily_reviews add column if not exists water_ml integer;
+alter table public.daily_reviews add column if not exists python_block1_min integer;
+alter table public.daily_reviews add column if not exists pushes integer;
+alter table public.daily_reviews add column if not exists stuck_min integer;
+alter table public.daily_reviews add column if not exists outreach_done boolean;
+alter table public.daily_reviews add column if not exists speaking_min integer;
+alter table public.daily_reviews add column if not exists journal_good text;
+alter table public.daily_reviews add column if not exists journal_bad text;
+alter table public.daily_reviews add column if not exists journal_lesson text;
+alter table public.daily_reviews add column if not exists tomorrow_one_thing text;
+alter table public.daily_reviews add column if not exists lights_out_time time;
+alter table public.daily_reviews add column if not exists mood_optional integer;
+alter table public.daily_reviews add column if not exists submitted_at timestamptz;
 create index if not exists daily_reviews_user_synced on public.daily_reviews (user_id, synced_at);
 create unique index if not exists daily_reviews_uq0 on public.daily_reviews (user_id, date) where deleted_at is null;
 drop trigger if exists daily_reviews_touch on public.daily_reviews;
@@ -334,6 +453,14 @@ create table if not exists public.focus_sessions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.focus_sessions add column if not exists date date not null;
+alter table public.focus_sessions add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.focus_sessions add column if not exists kind text not null default 'free';
+alter table public.focus_sessions add column if not exists label text;
+alter table public.focus_sessions add column if not exists started_at timestamptz not null;
+alter table public.focus_sessions add column if not exists ended_at timestamptz;
+alter table public.focus_sessions add column if not exists minutes integer not null default 0;
+alter table public.focus_sessions add column if not exists phone_free boolean not null default false;
 create index if not exists focus_sessions_user_synced on public.focus_sessions (user_id, synced_at);
 create index if not exists focus_sessions_date on public.focus_sessions (user_id, date);
 create index if not exists focus_sessions_section on public.focus_sessions (user_id, section);
@@ -363,6 +490,13 @@ create table if not exists public.weekly_grades (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.weekly_grades add column if not exists week_start date not null;
+alter table public.weekly_grades add column if not exists checks jsonb not null default '{}'::jsonb;
+alter table public.weekly_grades add column if not exists grade text;
+alter table public.weekly_grades add column if not exists wins text[] not null default '{}';
+alter table public.weekly_grades add column if not exists fails text[] not null default '{}';
+alter table public.weekly_grades add column if not exists priorities text[] not null default '{}';
+alter table public.weekly_grades add column if not exists finalised_at timestamptz;
 create index if not exists weekly_grades_user_synced on public.weekly_grades (user_id, synced_at);
 create unique index if not exists weekly_grades_uq0 on public.weekly_grades (user_id, week_start) where deleted_at is null;
 drop trigger if exists weekly_grades_touch on public.weekly_grades;
@@ -388,6 +522,9 @@ create table if not exists public.calendar_links (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.calendar_links add column if not exists local_kind text not null;
+alter table public.calendar_links add column if not exists local_id text not null;
+alter table public.calendar_links add column if not exists google_event_id text not null;
 create index if not exists calendar_links_user_synced on public.calendar_links (user_id, synced_at);
 create unique index if not exists calendar_links_uq0 on public.calendar_links (user_id, local_kind, local_id) where deleted_at is null;
 drop trigger if exists calendar_links_touch on public.calendar_links;
@@ -412,6 +549,11 @@ create table if not exists public.integration_status (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.integration_status add column if not exists provider text not null;
+alter table public.integration_status add column if not exists status text not null default 'off';
+alter table public.integration_status add column if not exists last_ok_at timestamptz;
+alter table public.integration_status add column if not exists last_error text;
+alter table public.integration_status add column if not exists meta jsonb not null default '{}'::jsonb;
 create index if not exists integration_status_user_synced on public.integration_status (user_id, synced_at);
 create unique index if not exists integration_status_uq0 on public.integration_status (user_id, provider) where deleted_at is null;
 drop trigger if exists integration_status_touch on public.integration_status;
@@ -437,6 +579,10 @@ create table if not exists public.integration_secrets (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.integration_secrets add column if not exists provider text not null;
+alter table public.integration_secrets add column if not exists ciphertext text not null;
+alter table public.integration_secrets add column if not exists iv text not null;
+alter table public.integration_secrets add column if not exists tag text not null;
 create index if not exists integration_secrets_user_synced on public.integration_secrets (user_id, synced_at);
 create unique index if not exists integration_secrets_uq0 on public.integration_secrets (user_id, provider);
 drop trigger if exists integration_secrets_touch on public.integration_secrets;
@@ -463,6 +609,14 @@ create table if not exists public.notifications (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.notifications add column if not exists title text not null;
+alter table public.notifications add column if not exists body text;
+alter table public.notifications add column if not exists url text;
+alter table public.notifications add column if not exists source text not null default 'claude' check (source in ('claude','reminder'));
+alter table public.notifications add column if not exists kind text;
+alter table public.notifications add column if not exists dedupe_key text;
+alter table public.notifications add column if not exists pushed_at timestamptz;
+alter table public.notifications add column if not exists read_at timestamptz;
 create index if not exists notifications_user_synced on public.notifications (user_id, synced_at);
 create index if not exists notifications_created_at on public.notifications (user_id, created_at);
 create index if not exists notifications_read_at on public.notifications (user_id, read_at);
@@ -498,6 +652,12 @@ create table if not exists public.push_subscriptions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.push_subscriptions add column if not exists endpoint text not null;
+alter table public.push_subscriptions add column if not exists p256dh text not null;
+alter table public.push_subscriptions add column if not exists auth text not null;
+alter table public.push_subscriptions add column if not exists device text;
+alter table public.push_subscriptions add column if not exists last_ok_at timestamptz;
+alter table public.push_subscriptions add column if not exists failures integer not null default 0;
 create index if not exists push_subscriptions_user_synced on public.push_subscriptions (user_id, synced_at);
 create unique index if not exists push_subscriptions_uq0 on public.push_subscriptions (user_id, endpoint);
 drop trigger if exists push_subscriptions_touch on public.push_subscriptions;
@@ -521,6 +681,10 @@ create table if not exists public.api_cache (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.api_cache add column if not exists key text not null;
+alter table public.api_cache add column if not exists value jsonb not null default '{}'::jsonb;
+alter table public.api_cache add column if not exists etag text;
+alter table public.api_cache add column if not exists fetched_at timestamptz not null default now();
 create index if not exists api_cache_user_synced on public.api_cache (user_id, synced_at);
 create unique index if not exists api_cache_uq0 on public.api_cache (user_id, key);
 drop trigger if exists api_cache_touch on public.api_cache;
@@ -555,6 +719,22 @@ create table if not exists public.videos (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.videos add column if not exists youtube_id text;
+alter table public.videos add column if not exists url text;
+alter table public.videos add column if not exists platform text;
+alter table public.videos add column if not exists title text not null;
+alter table public.videos add column if not exists channel text;
+alter table public.videos add column if not exists duration_s integer;
+alter table public.videos add column if not exists section text not null check (section in ('career','mind','body','persona','home'));
+alter table public.videos add column if not exists topic text;
+alter table public.videos add column if not exists rating integer check (rating between 0 and 5);
+alter table public.videos add column if not exists priority integer not null default 2;
+alter table public.videos add column if not exists path_item_id uuid references public.path_items(id) on delete cascade;
+alter table public.videos add column if not exists approved boolean not null default false;
+alter table public.videos add column if not exists rejected boolean not null default false;
+alter table public.videos add column if not exists frame integer not null default 2;
+alter table public.videos add column if not exists source text;
+alter table public.videos add column if not exists added_at timestamptz not null default now();
 create index if not exists videos_user_synced on public.videos (user_id, synced_at);
 create index if not exists videos_section on public.videos (user_id, section);
 create index if not exists videos_approved on public.videos (user_id, approved);
@@ -589,6 +769,10 @@ create table if not exists public.video_progress (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.video_progress add column if not exists video_id uuid not null references public.videos(id) on delete cascade;
+alter table public.video_progress add column if not exists status text not null default 'queue';
+alter table public.video_progress add column if not exists position_s integer not null default 0;
+alter table public.video_progress add column if not exists finished_at timestamptz;
 create index if not exists video_progress_user_synced on public.video_progress (user_id, synced_at);
 create unique index if not exists video_progress_uq0 on public.video_progress (user_id, video_id) where deleted_at is null;
 drop trigger if exists video_progress_touch on public.video_progress;
@@ -612,6 +796,9 @@ create table if not exists public.video_notes (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.video_notes add column if not exists video_id uuid not null references public.videos(id) on delete cascade;
+alter table public.video_notes add column if not exists t_seconds integer not null default 0;
+alter table public.video_notes add column if not exists text text not null;
 create index if not exists video_notes_user_synced on public.video_notes (user_id, synced_at);
 create index if not exists video_notes_video_id on public.video_notes (user_id, video_id);
 drop trigger if exists video_notes_touch on public.video_notes;
@@ -637,6 +824,12 @@ create table if not exists public.leetcode_snapshots (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.leetcode_snapshots add column if not exists date date not null;
+alter table public.leetcode_snapshots add column if not exists easy integer;
+alter table public.leetcode_snapshots add column if not exists medium integer;
+alter table public.leetcode_snapshots add column if not exists hard integer;
+alter table public.leetcode_snapshots add column if not exists total integer;
+alter table public.leetcode_snapshots add column if not exists ranking integer;
 create index if not exists leetcode_snapshots_user_synced on public.leetcode_snapshots (user_id, synced_at);
 create unique index if not exists leetcode_snapshots_uq0 on public.leetcode_snapshots (user_id, date) where deleted_at is null;
 drop trigger if exists leetcode_snapshots_touch on public.leetcode_snapshots;
@@ -665,6 +858,15 @@ create table if not exists public.problem_log (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.problem_log add column if not exists date date not null;
+alter table public.problem_log add column if not exists platform text not null;
+alter table public.problem_log add column if not exists title text not null;
+alter table public.problem_log add column if not exists url text;
+alter table public.problem_log add column if not exists difficulty text;
+alter table public.problem_log add column if not exists minutes integer;
+alter table public.problem_log add column if not exists stuck_min integer;
+alter table public.problem_log add column if not exists solved boolean not null default false;
+alter table public.problem_log add column if not exists notes text;
 create index if not exists problem_log_user_synced on public.problem_log (user_id, synced_at);
 create index if not exists problem_log_date on public.problem_log (user_id, date);
 drop trigger if exists problem_log_touch on public.problem_log;
@@ -677,7 +879,7 @@ comment on table public.problem_log is 'Practice problems with stuck minutes.';
 comment on column public.problem_log.platform is 'LeetCode | Exercism | HackerRank | py4e | other';
 comment on column public.problem_log.difficulty is 'easy | medium | hard';
 
--- projects: Build board: idea | building | shipped | paused.
+-- projects: Build board + public project facts. Owners: .one/project.json (facts, once source = manifest), GitHub sync (repo, hash, github_synced_at), ONE (status, progress, notes, order_no, is_public).
 create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
@@ -686,19 +888,79 @@ create table if not exists public.projects (
   status text not null default 'idea',
   notes text,
   order_no integer not null default 0,
+  slug text,
+  one_liner text,
+  description text,
+  stack text[] not null default '{}',
+  category text,
+  public_status text,
+  live_url text,
+  screenshot_url text,
+  featured boolean not null default false,
+  featured_order integer,
+  dates text,
+  facts text[] not null default '{}',
+  progress integer not null default 0 check (progress between 0 and 100),
+  is_public boolean not null default false,
+  source text not null default 'manual' check (source in ('manual','seed','manifest')),
+  manifest_hash text,
+  github_synced_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.projects add column if not exists name text not null;
+alter table public.projects add column if not exists repo text;
+alter table public.projects add column if not exists status text not null default 'idea';
+alter table public.projects add column if not exists notes text;
+alter table public.projects add column if not exists order_no integer not null default 0;
+alter table public.projects add column if not exists slug text;
+alter table public.projects add column if not exists one_liner text;
+alter table public.projects add column if not exists description text;
+alter table public.projects add column if not exists stack text[] not null default '{}';
+alter table public.projects add column if not exists category text;
+alter table public.projects add column if not exists public_status text;
+alter table public.projects add column if not exists live_url text;
+alter table public.projects add column if not exists screenshot_url text;
+alter table public.projects add column if not exists featured boolean not null default false;
+alter table public.projects add column if not exists featured_order integer;
+alter table public.projects add column if not exists dates text;
+alter table public.projects add column if not exists facts text[] not null default '{}';
+alter table public.projects add column if not exists progress integer not null default 0 check (progress between 0 and 100);
+alter table public.projects add column if not exists is_public boolean not null default false;
+alter table public.projects add column if not exists source text not null default 'manual' check (source in ('manual','seed','manifest'));
+alter table public.projects add column if not exists manifest_hash text;
+alter table public.projects add column if not exists github_synced_at timestamptz;
 create index if not exists projects_user_synced on public.projects (user_id, synced_at);
+create unique index if not exists projects_uq0 on public.projects (user_id, slug) where deleted_at is null;
 drop trigger if exists projects_touch on public.projects;
 create trigger projects_touch before insert or update on public.projects for each row execute function public.one_touch();
 alter table public.projects enable row level security;
 drop policy if exists "projects_owner" on public.projects;
 create policy "projects_owner" on public.projects for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 revoke all on public.projects from anon;
-comment on table public.projects is 'Build board: idea | building | shipped | paused.';
+comment on table public.projects is 'Build board + public project facts. Owners: .one/project.json (facts, once source = manifest), GitHub sync (repo, hash, github_synced_at), ONE (status, progress, notes, order_no, is_public).';
+comment on column public.projects.repo is 'GitHub repo URL';
+comment on column public.projects.status is 'Board column: idea | building | shipped | paused (ONE-owned)';
+comment on column public.projects.notes is 'Private notes (ONE-owned, never public)';
+comment on column public.projects.slug is 'URL slug, matches the manifest and the portfolio''s content/projects/<slug>.mdx';
+comment on column public.projects.one_liner is 'Public one-line summary';
+comment on column public.projects.description is 'Public description';
+comment on column public.projects.stack is 'Tech stack';
+comment on column public.projects.category is 'AI | Web | Hardware | Tool | Other';
+comment on column public.projects.public_status is 'Public status from the manifest: In progress | Shipped | Archived';
+comment on column public.projects.live_url is 'Live site (https)';
+comment on column public.projects.screenshot_url is 'Screenshot image (https)';
+comment on column public.projects.featured is 'Featured on the portfolio';
+comment on column public.projects.featured_order is 'Order among featured/listed projects';
+comment on column public.projects.dates is 'Display dates, e.g. Nov 2026 – Present';
+comment on column public.projects.facts is 'Up to 6 public proof points';
+comment on column public.projects.progress is '0-100 (ONE-owned)';
+comment on column public.projects.is_public is 'Served by /api/public/projects (ONE-owned)';
+comment on column public.projects.source is 'manual | seed | manifest';
+comment on column public.projects.manifest_hash is 'sha256 of the last applied manifest (GitHub sync)';
+comment on column public.projects.github_synced_at is 'Last time the GitHub sync changed this row';
 
 -- github_snapshots: Daily GitHub contributions and pushes.
 create table if not exists public.github_snapshots (
@@ -713,6 +975,10 @@ create table if not exists public.github_snapshots (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.github_snapshots add column if not exists date date not null;
+alter table public.github_snapshots add column if not exists contributions integer;
+alter table public.github_snapshots add column if not exists pushes_today integer;
+alter table public.github_snapshots add column if not exists calendar jsonb not null default '{}'::jsonb;
 create index if not exists github_snapshots_user_synced on public.github_snapshots (user_id, synced_at);
 create unique index if not exists github_snapshots_uq0 on public.github_snapshots (user_id, date) where deleted_at is null;
 drop trigger if exists github_snapshots_touch on public.github_snapshots;
@@ -737,6 +1003,10 @@ create table if not exists public.website_ideas (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.website_ideas add column if not exists title text not null;
+alter table public.website_ideas add column if not exists description text;
+alter table public.website_ideas add column if not exists status text not null default 'idea';
+alter table public.website_ideas add column if not exists idea_date date;
 create index if not exists website_ideas_user_synced on public.website_ideas (user_id, synced_at);
 drop trigger if exists website_ideas_touch on public.website_ideas;
 create trigger website_ideas_touch before insert or update on public.website_ideas for each row execute function public.one_touch();
@@ -765,6 +1035,15 @@ create table if not exists public.hackathons (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.hackathons add column if not exists name text not null;
+alter table public.hackathons add column if not exists url text;
+alter table public.hackathons add column if not exists start_date date;
+alter table public.hackathons add column if not exists end_date date;
+alter table public.hackathons add column if not exists deadline date;
+alter table public.hackathons add column if not exists team text;
+alter table public.hackathons add column if not exists status text not null default 'interested';
+alter table public.hackathons add column if not exists notes text;
+alter table public.hackathons add column if not exists needs_details boolean not null default false;
 create index if not exists hackathons_user_synced on public.hackathons (user_id, synced_at);
 drop trigger if exists hackathons_touch on public.hackathons;
 create trigger hackathons_touch before insert or update on public.hackathons for each row execute function public.one_touch();
@@ -790,6 +1069,12 @@ create table if not exists public.news_items (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.news_items add column if not exists date date not null;
+alter table public.news_items add column if not exists source text;
+alter table public.news_items add column if not exists title text not null;
+alter table public.news_items add column if not exists url text not null;
+alter table public.news_items add column if not exists read boolean not null default false;
+alter table public.news_items add column if not exists saved boolean not null default false;
 create index if not exists news_items_user_synced on public.news_items (user_id, synced_at);
 create index if not exists news_items_date on public.news_items (user_id, date);
 create unique index if not exists news_items_uq0 on public.news_items (user_id, date, url) where deleted_at is null;
@@ -815,6 +1100,11 @@ create table if not exists public.reading_list (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.reading_list add column if not exists url text not null;
+alter table public.reading_list add column if not exists title text;
+alter table public.reading_list add column if not exists saved_at timestamptz not null default now();
+alter table public.reading_list add column if not exists read_at timestamptz;
+alter table public.reading_list add column if not exists takeaway text;
 create index if not exists reading_list_user_synced on public.reading_list (user_id, synced_at);
 drop trigger if exists reading_list_touch on public.reading_list;
 create trigger reading_list_touch before insert or update on public.reading_list for each row execute function public.one_touch();
@@ -839,6 +1129,12 @@ create table if not exists public.notes (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.notes add column if not exists section text not null default 'career' check (section in ('career','mind','body','persona','home'));
+alter table public.notes add column if not exists topic text;
+alter table public.notes add column if not exists title text not null;
+alter table public.notes add column if not exists body_md text not null default '';
+alter table public.notes add column if not exists next_review_at date;
+alter table public.notes add column if not exists review_stage integer not null default 0;
 create index if not exists notes_user_synced on public.notes (user_id, synced_at);
 create index if not exists notes_section on public.notes (user_id, section);
 create index if not exists notes_next_review_at on public.notes (user_id, next_review_at);
@@ -865,6 +1161,11 @@ create table if not exists public.semesters (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.semesters add column if not exists name text not null;
+alter table public.semesters add column if not exists number integer;
+alter table public.semesters add column if not exists start_date date;
+alter table public.semesters add column if not exists end_date date;
+alter table public.semesters add column if not exists archived boolean not null default false;
 create index if not exists semesters_user_synced on public.semesters (user_id, synced_at);
 drop trigger if exists semesters_touch on public.semesters;
 create trigger semesters_touch before insert or update on public.semesters for each row execute function public.one_touch();
@@ -895,6 +1196,18 @@ create table if not exists public.subjects (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.subjects add column if not exists semester_id uuid not null references public.semesters(id) on delete cascade;
+alter table public.subjects add column if not exists name text not null;
+alter table public.subjects add column if not exists code text;
+alter table public.subjects add column if not exists credits numeric;
+alter table public.subjects add column if not exists importance_rank integer;
+alter table public.subjects add column if not exists has_ese boolean not null default true;
+alter table public.subjects add column if not exists kind text not null default 'theory';
+alter table public.subjects add column if not exists notebooklm_url text;
+alter table public.subjects add column if not exists syllabus_url text;
+alter table public.subjects add column if not exists formula_sheet_url text;
+alter table public.subjects add column if not exists mindmap_url text;
+alter table public.subjects add column if not exists order_no integer not null default 0;
 create index if not exists subjects_user_synced on public.subjects (user_id, synced_at);
 create index if not exists subjects_semester_id on public.subjects (user_id, semester_id);
 drop trigger if exists subjects_touch on public.subjects;
@@ -921,6 +1234,10 @@ create table if not exists public.units (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.units add column if not exists subject_id uuid not null references public.subjects(id) on delete cascade;
+alter table public.units add column if not exists number integer not null;
+alter table public.units add column if not exists title text;
+alter table public.units add column if not exists status text not null default 'not_started';
 create index if not exists units_user_synced on public.units (user_id, synced_at);
 create index if not exists units_subject_id on public.units (user_id, subject_id);
 drop trigger if exists units_touch on public.units;
@@ -945,6 +1262,10 @@ create table if not exists public.exams (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.exams add column if not exists subject_id uuid not null references public.subjects(id) on delete cascade;
+alter table public.exams add column if not exists date date not null;
+alter table public.exams add column if not exists start_time time;
+alter table public.exams add column if not exists kind text not null default 'ese';
 create index if not exists exams_user_synced on public.exams (user_id, synced_at);
 create index if not exists exams_date on public.exams (user_id, date);
 drop trigger if exists exams_touch on public.exams;
@@ -971,6 +1292,12 @@ create table if not exists public.milestones (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.milestones add column if not exists semester_id uuid not null references public.semesters(id) on delete cascade;
+alter table public.milestones add column if not exists start_date date not null;
+alter table public.milestones add column if not exists end_date date not null;
+alter table public.milestones add column if not exists title text;
+alter table public.milestones add column if not exists targets jsonb not null default '[]'::jsonb;
+alter table public.milestones add column if not exists done boolean not null default false;
 create index if not exists milestones_user_synced on public.milestones (user_id, synced_at);
 create index if not exists milestones_semester_id on public.milestones (user_id, semester_id);
 drop trigger if exists milestones_touch on public.milestones;
@@ -996,6 +1323,11 @@ create table if not exists public.pyq_papers (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.pyq_papers add column if not exists subject_id uuid not null references public.subjects(id) on delete cascade;
+alter table public.pyq_papers add column if not exists year integer;
+alter table public.pyq_papers add column if not exists session text;
+alter table public.pyq_papers add column if not exists url text;
+alter table public.pyq_papers add column if not exists storage_path text;
 create index if not exists pyq_papers_user_synced on public.pyq_papers (user_id, synced_at);
 create index if not exists pyq_papers_subject_id on public.pyq_papers (user_id, subject_id);
 drop trigger if exists pyq_papers_touch on public.pyq_papers;
@@ -1021,6 +1353,11 @@ create table if not exists public.pyq_questions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.pyq_questions add column if not exists paper_id uuid not null references public.pyq_papers(id) on delete cascade;
+alter table public.pyq_questions add column if not exists unit_id uuid references public.units(id) on delete cascade;
+alter table public.pyq_questions add column if not exists text_or_ref text not null;
+alter table public.pyq_questions add column if not exists marks integer;
+alter table public.pyq_questions add column if not exists repeat_count integer not null default 1;
 create index if not exists pyq_questions_user_synced on public.pyq_questions (user_id, synced_at);
 create index if not exists pyq_questions_paper_id on public.pyq_questions (user_id, paper_id);
 create index if not exists pyq_questions_unit_id on public.pyq_questions (user_id, unit_id);
@@ -1046,6 +1383,11 @@ create table if not exists public.submissions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.submissions add column if not exists subject_id uuid not null references public.subjects(id) on delete cascade;
+alter table public.submissions add column if not exists kind text not null default 'assignment';
+alter table public.submissions add column if not exists title text not null;
+alter table public.submissions add column if not exists due_date date;
+alter table public.submissions add column if not exists done_at timestamptz;
 create index if not exists submissions_user_synced on public.submissions (user_id, synced_at);
 create index if not exists submissions_subject_id on public.submissions (user_id, subject_id);
 create index if not exists submissions_due_date on public.submissions (user_id, due_date);
@@ -1072,6 +1414,11 @@ create table if not exists public.marks (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.marks add column if not exists subject_id uuid not null references public.subjects(id) on delete cascade;
+alter table public.marks add column if not exists ca numeric;
+alter table public.marks add column if not exists mse numeric;
+alter table public.marks add column if not exists ese numeric;
+alter table public.marks add column if not exists grade_point numeric;
 create index if not exists marks_user_synced on public.marks (user_id, synced_at);
 create unique index if not exists marks_uq0 on public.marks (user_id, subject_id) where deleted_at is null;
 drop trigger if exists marks_touch on public.marks;
@@ -1095,6 +1442,9 @@ create table if not exists public.grade_scale (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.grade_scale add column if not exists min_pct numeric not null;
+alter table public.grade_scale add column if not exists grade text not null;
+alter table public.grade_scale add column if not exists points numeric not null;
 create index if not exists grade_scale_user_synced on public.grade_scale (user_id, synced_at);
 drop trigger if exists grade_scale_touch on public.grade_scale;
 create trigger grade_scale_touch before insert or update on public.grade_scale for each row execute function public.one_touch();
@@ -1120,6 +1470,13 @@ create table if not exists public.chess_snapshots (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.chess_snapshots add column if not exists date date not null;
+alter table public.chess_snapshots add column if not exists rapid integer;
+alter table public.chess_snapshots add column if not exists blitz integer;
+alter table public.chess_snapshots add column if not exists bullet integer;
+alter table public.chess_snapshots add column if not exists daily integer;
+alter table public.chess_snapshots add column if not exists puzzles integer;
+alter table public.chess_snapshots add column if not exists puzzle_rush_best integer;
 create index if not exists chess_snapshots_user_synced on public.chess_snapshots (user_id, synced_at);
 create unique index if not exists chess_snapshots_uq0 on public.chess_snapshots (user_id, date) where deleted_at is null;
 drop trigger if exists chess_snapshots_touch on public.chess_snapshots;
@@ -1148,6 +1505,14 @@ create table if not exists public.chess_games (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.chess_games add column if not exists url text not null;
+alter table public.chess_games add column if not exists archive_url text;
+alter table public.chess_games add column if not exists end_time timestamptz;
+alter table public.chess_games add column if not exists time_class text;
+alter table public.chess_games add column if not exists result text;
+alter table public.chess_games add column if not exists accuracy numeric;
+alter table public.chess_games add column if not exists opponent text;
+alter table public.chess_games add column if not exists pgn text;
 create index if not exists chess_games_user_synced on public.chess_games (user_id, synced_at);
 create index if not exists chess_games_end_time on public.chess_games (user_id, end_time);
 create unique index if not exists chess_games_uq0 on public.chess_games (user_id, url) where deleted_at is null;
@@ -1172,6 +1537,9 @@ create table if not exists public.chess_events (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.chess_events add column if not exists date date not null;
+alter table public.chess_events add column if not exists kind text not null;
+alter table public.chess_events add column if not exists detail jsonb not null default '{}'::jsonb;
 create index if not exists chess_events_user_synced on public.chess_events (user_id, synced_at);
 create index if not exists chess_events_date on public.chess_events (user_id, date);
 drop trigger if exists chess_events_touch on public.chess_events;
@@ -1194,6 +1562,9 @@ create table if not exists public.meditation_sessions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.meditation_sessions add column if not exists date date not null;
+alter table public.meditation_sessions add column if not exists minutes integer not null;
+alter table public.meditation_sessions add column if not exists preset text;
 create index if not exists meditation_sessions_user_synced on public.meditation_sessions (user_id, synced_at);
 create index if not exists meditation_sessions_date on public.meditation_sessions (user_id, date);
 drop trigger if exists meditation_sessions_touch on public.meditation_sessions;
@@ -1215,6 +1586,8 @@ create table if not exists public.flashcard_decks (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.flashcard_decks add column if not exists name text not null;
+alter table public.flashcard_decks add column if not exists order_no integer not null default 0;
 create index if not exists flashcard_decks_user_synced on public.flashcard_decks (user_id, synced_at);
 drop trigger if exists flashcard_decks_touch on public.flashcard_decks;
 create trigger flashcard_decks_touch before insert or update on public.flashcard_decks for each row execute function public.one_touch();
@@ -1243,6 +1616,16 @@ create table if not exists public.flashcards (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.flashcards add column if not exists deck_id uuid not null references public.flashcard_decks(id) on delete cascade;
+alter table public.flashcards add column if not exists front text not null;
+alter table public.flashcards add column if not exists back text not null;
+alter table public.flashcards add column if not exists source text;
+alter table public.flashcards add column if not exists ef numeric not null default 2.5;
+alter table public.flashcards add column if not exists interval_days integer not null default 0;
+alter table public.flashcards add column if not exists reps integer not null default 0;
+alter table public.flashcards add column if not exists lapses integer not null default 0;
+alter table public.flashcards add column if not exists due_at date;
+alter table public.flashcards add column if not exists is_new boolean not null default true;
 create index if not exists flashcards_user_synced on public.flashcards (user_id, synced_at);
 create index if not exists flashcards_deck_id on public.flashcards (user_id, deck_id);
 create index if not exists flashcards_due_at on public.flashcards (user_id, due_at);
@@ -1269,6 +1652,10 @@ create table if not exists public.flashcard_reviews (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.flashcard_reviews add column if not exists card_id uuid not null references public.flashcards(id) on delete cascade;
+alter table public.flashcard_reviews add column if not exists date date not null;
+alter table public.flashcard_reviews add column if not exists grade integer not null;
+alter table public.flashcard_reviews add column if not exists interval_days integer;
 create index if not exists flashcard_reviews_user_synced on public.flashcard_reviews (user_id, synced_at);
 create index if not exists flashcard_reviews_card_id on public.flashcard_reviews (user_id, card_id);
 create index if not exists flashcard_reviews_date on public.flashcard_reviews (user_id, date);
@@ -1295,6 +1682,11 @@ create table if not exists public.books (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.books add column if not exists title text not null;
+alter table public.books add column if not exists author text;
+alter table public.books add column if not exists status text not null default 'queued';
+alter table public.books add column if not exists started_at date;
+alter table public.books add column if not exists finished_at date;
 create index if not exists books_user_synced on public.books (user_id, synced_at);
 drop trigger if exists books_touch on public.books;
 create trigger books_touch before insert or update on public.books for each row execute function public.one_touch();
@@ -1319,6 +1711,11 @@ create table if not exists public.reading_sessions (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.reading_sessions add column if not exists book_id uuid not null references public.books(id) on delete cascade;
+alter table public.reading_sessions add column if not exists date date not null;
+alter table public.reading_sessions add column if not exists pages integer;
+alter table public.reading_sessions add column if not exists minutes integer;
+alter table public.reading_sessions add column if not exists lesson text;
 create index if not exists reading_sessions_user_synced on public.reading_sessions (user_id, synced_at);
 create index if not exists reading_sessions_book_id on public.reading_sessions (user_id, book_id);
 create index if not exists reading_sessions_date on public.reading_sessions (user_id, date);
@@ -1341,6 +1738,8 @@ create table if not exists public.stuck_ladder (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.stuck_ladder add column if not exists week_start date not null;
+alter table public.stuck_ladder add column if not exists target_min integer not null;
 create index if not exists stuck_ladder_user_synced on public.stuck_ladder (user_id, synced_at);
 create unique index if not exists stuck_ladder_uq0 on public.stuck_ladder (user_id, week_start) where deleted_at is null;
 drop trigger if exists stuck_ladder_touch on public.stuck_ladder;
@@ -1364,6 +1763,10 @@ create table if not exists public.cube_solves (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.cube_solves add column if not exists date date not null;
+alter table public.cube_solves add column if not exists time_ms integer not null;
+alter table public.cube_solves add column if not exists scramble text;
+alter table public.cube_solves add column if not exists dnf boolean not null default false;
 create index if not exists cube_solves_user_synced on public.cube_solves (user_id, synced_at);
 create index if not exists cube_solves_date on public.cube_solves (user_id, date);
 drop trigger if exists cube_solves_touch on public.cube_solves;
@@ -1388,6 +1791,11 @@ create table if not exists public.math_drills (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.math_drills add column if not exists date date not null;
+alter table public.math_drills add column if not exists kind text not null;
+alter table public.math_drills add column if not exists correct integer not null;
+alter table public.math_drills add column if not exists total integer not null;
+alter table public.math_drills add column if not exists seconds integer;
 create index if not exists math_drills_user_synced on public.math_drills (user_id, synced_at);
 create index if not exists math_drills_date on public.math_drills (user_id, date);
 drop trigger if exists math_drills_touch on public.math_drills;
@@ -1409,6 +1817,8 @@ create table if not exists public.memory_palaces (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.memory_palaces add column if not exists title text not null;
+alter table public.memory_palaces add column if not exists loci jsonb not null default '[]'::jsonb;
 create index if not exists memory_palaces_user_synced on public.memory_palaces (user_id, synced_at);
 drop trigger if exists memory_palaces_touch on public.memory_palaces;
 create trigger memory_palaces_touch before insert or update on public.memory_palaces for each row execute function public.one_touch();
@@ -1436,6 +1846,14 @@ create table if not exists public.exercise_templates (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.exercise_templates add column if not exists template text not null;
+alter table public.exercise_templates add column if not exists exercise text not null;
+alter table public.exercise_templates add column if not exists sets integer not null default 3;
+alter table public.exercise_templates add column if not exists rep_low integer not null default 8;
+alter table public.exercise_templates add column if not exists rep_high integer not null default 12;
+alter table public.exercise_templates add column if not exists unit text not null default 'reps';
+alter table public.exercise_templates add column if not exists weight_step numeric not null default 2.5;
+alter table public.exercise_templates add column if not exists order_no integer not null default 0;
 create index if not exists exercise_templates_user_synced on public.exercise_templates (user_id, synced_at);
 create index if not exists exercise_templates_template on public.exercise_templates (user_id, template);
 drop trigger if exists exercise_templates_touch on public.exercise_templates;
@@ -1463,6 +1881,11 @@ create table if not exists public.workouts (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.workouts add column if not exists date date not null;
+alter table public.workouts add column if not exists session text not null;
+alter table public.workouts add column if not exists duration_min integer;
+alter table public.workouts add column if not exists notes text;
+alter table public.workouts add column if not exists minimum_session boolean not null default false;
 create index if not exists workouts_user_synced on public.workouts (user_id, synced_at);
 create index if not exists workouts_date on public.workouts (user_id, date);
 drop trigger if exists workouts_touch on public.workouts;
@@ -1488,6 +1911,11 @@ create table if not exists public.workout_sets (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.workout_sets add column if not exists workout_id uuid not null references public.workouts(id) on delete cascade;
+alter table public.workout_sets add column if not exists exercise text not null;
+alter table public.workout_sets add column if not exists set_no integer not null;
+alter table public.workout_sets add column if not exists reps integer;
+alter table public.workout_sets add column if not exists weight_kg numeric;
 create index if not exists workout_sets_user_synced on public.workout_sets (user_id, synced_at);
 create index if not exists workout_sets_workout_id on public.workout_sets (user_id, workout_id);
 create index if not exists workout_sets_exercise on public.workout_sets (user_id, exercise);
@@ -1510,6 +1938,8 @@ create table if not exists public.weigh_ins (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.weigh_ins add column if not exists date date not null;
+alter table public.weigh_ins add column if not exists weight_kg numeric not null;
 create index if not exists weigh_ins_user_synced on public.weigh_ins (user_id, synced_at);
 create unique index if not exists weigh_ins_uq0 on public.weigh_ins (user_id, date) where deleted_at is null;
 drop trigger if exists weigh_ins_touch on public.weigh_ins;
@@ -1539,6 +1969,16 @@ create table if not exists public.body_targets (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.body_targets add column if not exists height_cm numeric default 167;
+alter table public.body_targets add column if not exists start_kg numeric default 50;
+alter table public.body_targets add column if not exists start_date date default '2026-10-11';
+alter table public.body_targets add column if not exists target_12w_low numeric default 53;
+alter table public.body_targets add column if not exists target_12w_high numeric default 55;
+alter table public.body_targets add column if not exists target_long_low numeric default 60;
+alter table public.body_targets add column if not exists target_long_high numeric default 62;
+alter table public.body_targets add column if not exists weekly_gain_low numeric default 0.25;
+alter table public.body_targets add column if not exists weekly_gain_high numeric default 0.4;
+alter table public.body_targets add column if not exists training_start_date date;
 create index if not exists body_targets_user_synced on public.body_targets (user_id, synced_at);
 drop trigger if exists body_targets_touch on public.body_targets;
 create trigger body_targets_touch before insert or update on public.body_targets for each row execute function public.one_touch();
@@ -1562,6 +2002,11 @@ create table if not exists public.meal_templates (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.meal_templates add column if not exists name text not null;
+alter table public.meal_templates add column if not exists calories integer not null default 0;
+alter table public.meal_templates add column if not exists protein_g integer not null default 0;
+alter table public.meal_templates add column if not exists is_estimate boolean not null default true;
+alter table public.meal_templates add column if not exists order_no integer not null default 0;
 create index if not exists meal_templates_user_synced on public.meal_templates (user_id, synced_at);
 drop trigger if exists meal_templates_touch on public.meal_templates;
 create trigger meal_templates_touch before insert or update on public.meal_templates for each row execute function public.one_touch();
@@ -1585,6 +2030,11 @@ create table if not exists public.diet_logs (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.diet_logs add column if not exists date date not null;
+alter table public.diet_logs add column if not exists calories integer not null default 0;
+alter table public.diet_logs add column if not exists protein_g integer not null default 0;
+alter table public.diet_logs add column if not exists template_id uuid references public.meal_templates(id) on delete cascade;
+alter table public.diet_logs add column if not exists label text;
 create index if not exists diet_logs_user_synced on public.diet_logs (user_id, synced_at);
 create index if not exists diet_logs_date on public.diet_logs (user_id, date);
 drop trigger if exists diet_logs_touch on public.diet_logs;
@@ -1606,6 +2056,8 @@ create table if not exists public.water_logs (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.water_logs add column if not exists date date not null;
+alter table public.water_logs add column if not exists ml integer not null;
 create index if not exists water_logs_user_synced on public.water_logs (user_id, synced_at);
 create index if not exists water_logs_date on public.water_logs (user_id, date);
 drop trigger if exists water_logs_touch on public.water_logs;
@@ -1627,6 +2079,8 @@ create table if not exists public.measurements (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.measurements add column if not exists date date not null;
+alter table public.measurements add column if not exists values jsonb not null default '{}'::jsonb;
 create index if not exists measurements_user_synced on public.measurements (user_id, synced_at);
 create index if not exists measurements_date on public.measurements (user_id, date);
 drop trigger if exists measurements_touch on public.measurements;
@@ -1649,6 +2103,9 @@ create table if not exists public.progress_photos (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.progress_photos add column if not exists date date not null;
+alter table public.progress_photos add column if not exists pose text not null;
+alter table public.progress_photos add column if not exists storage_path text not null;
 create index if not exists progress_photos_user_synced on public.progress_photos (user_id, synced_at);
 create index if not exists progress_photos_date on public.progress_photos (user_id, date);
 drop trigger if exists progress_photos_touch on public.progress_photos;
@@ -1680,6 +2137,17 @@ create table if not exists public.speaking_recordings (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.speaking_recordings add column if not exists date date not null;
+alter table public.speaking_recordings add column if not exists storage_path text not null;
+alter table public.speaking_recordings add column if not exists mime text;
+alter table public.speaking_recordings add column if not exists duration_s integer;
+alter table public.speaking_recordings add column if not exists topic text;
+alter table public.speaking_recordings add column if not exists restarts integer;
+alter table public.speaking_recordings add column if not exists fillers integer;
+alter table public.speaking_recordings add column if not exists switches integer;
+alter table public.speaking_recordings add column if not exists pace_rating integer;
+alter table public.speaking_recordings add column if not exists is_baseline boolean not null default false;
+alter table public.speaking_recordings add column if not exists baseline_day integer;
 create index if not exists speaking_recordings_user_synced on public.speaking_recordings (user_id, synced_at);
 create index if not exists speaking_recordings_date on public.speaking_recordings (user_id, date);
 drop trigger if exists speaking_recordings_touch on public.speaking_recordings;
@@ -1710,6 +2178,14 @@ create table if not exists public.persona_daily (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.persona_daily add column if not exists date date not null;
+alter table public.persona_daily add column if not exists english_min integer not null default 0;
+alter table public.persona_daily add column if not exists conversations_started integer not null default 0;
+alter table public.persona_daily add column if not exists real_conversations integer not null default 0;
+alter table public.persona_daily add column if not exists calls_answered integer not null default 0;
+alter table public.persona_daily add column if not exists calls_made integer not null default 0;
+alter table public.persona_daily add column if not exists ladder_rung integer;
+alter table public.persona_daily add column if not exists outreach_done boolean not null default false;
 create index if not exists persona_daily_user_synced on public.persona_daily (user_id, synced_at);
 create unique index if not exists persona_daily_uq0 on public.persona_daily (user_id, date) where deleted_at is null;
 drop trigger if exists persona_daily_touch on public.persona_daily;
@@ -1742,6 +2218,19 @@ create table if not exists public.contacts (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.contacts add column if not exists name text not null;
+alter table public.contacts add column if not exists title text;
+alter table public.contacts add column if not exists company text;
+alter table public.contacts add column if not exists tier text;
+alter table public.contacts add column if not exists linkedin_url text;
+alter table public.contacts add column if not exists verified boolean not null default false;
+alter table public.contacts add column if not exists status text not null default 'sent';
+alter table public.contacts add column if not exists sent_at date;
+alter table public.contacts add column if not exists accepted_at date;
+alter table public.contacts add column if not exists talked_at date;
+alter table public.contacts add column if not exists follow_up_at date;
+alter table public.contacts add column if not exists notes text;
+alter table public.contacts add column if not exists import_key text;
 create index if not exists contacts_user_synced on public.contacts (user_id, synced_at);
 create index if not exists contacts_status on public.contacts (user_id, status);
 create index if not exists contacts_follow_up_at on public.contacts (user_id, follow_up_at);
@@ -1770,6 +2259,10 @@ create table if not exists public.post_ideas (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.post_ideas add column if not exists text text not null;
+alter table public.post_ideas add column if not exists source_table text;
+alter table public.post_ideas add column if not exists source_id text;
+alter table public.post_ideas add column if not exists stage text not null default 'note';
 create index if not exists post_ideas_user_synced on public.post_ideas (user_id, synced_at);
 drop trigger if exists post_ideas_touch on public.post_ideas;
 create trigger post_ideas_touch before insert or update on public.post_ideas for each row execute function public.one_touch();
@@ -1797,6 +2290,14 @@ create table if not exists public.posts (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.posts add column if not exists platform text not null;
+alter table public.posts add column if not exists body text not null default '';
+alter table public.posts add column if not exists status text not null default 'draft';
+alter table public.posts add column if not exists buffer_id text;
+alter table public.posts add column if not exists published_at date;
+alter table public.posts add column if not exists url text;
+alter table public.posts add column if not exists idea_id uuid references public.post_ideas(id) on delete cascade;
+alter table public.posts add column if not exists kind text not null default 'post';
 create index if not exists posts_user_synced on public.posts (user_id, synced_at);
 create index if not exists posts_status on public.posts (user_id, status);
 create index if not exists posts_published_at on public.posts (user_id, published_at);
@@ -1827,6 +2328,13 @@ create table if not exists public.x_follows (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.x_follows add column if not exists handle text not null;
+alter table public.x_follows add column if not exists name text;
+alter table public.x_follows add column if not exists company text;
+alter table public.x_follows add column if not exists why text;
+alter table public.x_follows add column if not exists learn text;
+alter table public.x_follows add column if not exists first_reply text;
+alter table public.x_follows add column if not exists followed_at date;
 create index if not exists x_follows_user_synced on public.x_follows (user_id, synced_at);
 create unique index if not exists x_follows_uq0 on public.x_follows (user_id, handle) where deleted_at is null;
 drop trigger if exists x_follows_touch on public.x_follows;
@@ -1853,6 +2361,13 @@ create table if not exists public.market_intel (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.market_intel add column if not exists date date not null;
+alter table public.market_intel add column if not exists kind text not null default 'job';
+alter table public.market_intel add column if not exists company text;
+alter table public.market_intel add column if not exists role text;
+alter table public.market_intel add column if not exists skills text[] not null default '{}';
+alter table public.market_intel add column if not exists source text;
+alter table public.market_intel add column if not exists notes text;
 create index if not exists market_intel_user_synced on public.market_intel (user_id, synced_at);
 create index if not exists market_intel_date on public.market_intel (user_id, date);
 drop trigger if exists market_intel_touch on public.market_intel;
@@ -1876,6 +2391,9 @@ create table if not exists public.presence_items (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.presence_items add column if not exists label text not null;
+alter table public.presence_items add column if not exists order_no integer not null default 0;
+alter table public.presence_items add column if not exists active boolean not null default true;
 create index if not exists presence_items_user_synced on public.presence_items (user_id, synced_at);
 drop trigger if exists presence_items_touch on public.presence_items;
 create trigger presence_items_touch before insert or update on public.presence_items for each row execute function public.one_touch();
@@ -1897,6 +2415,9 @@ create table if not exists public.presence_ticks (
   synced_at timestamptz not null default now(),
   deleted_at timestamptz
 );
+alter table public.presence_ticks add column if not exists date date not null;
+alter table public.presence_ticks add column if not exists item_id uuid not null references public.presence_items(id) on delete cascade;
+alter table public.presence_ticks add column if not exists done boolean not null default true;
 create index if not exists presence_ticks_user_synced on public.presence_ticks (user_id, synced_at);
 create index if not exists presence_ticks_date on public.presence_ticks (user_id, date);
 create unique index if not exists presence_ticks_uq0 on public.presence_ticks (user_id, date, item_id) where deleted_at is null;
@@ -1907,3 +2428,197 @@ drop policy if exists "presence_ticks_owner" on public.presence_ticks;
 create policy "presence_ticks_owner" on public.presence_ticks for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 revoke all on public.presence_ticks from anon;
 comment on table public.presence_ticks is 'Daily presence ticks.';
+
+-- repo_stats: GitHub stats per repo, written only by the GitHub sync. Private repos are never public.
+create table if not exists public.repo_stats (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  repo text not null,
+  stars integer not null default 0,
+  last_push timestamptz,
+  commits_7d integer not null default 0,
+  commits_30d integer not null default 0,
+  is_private boolean not null default false,
+  archived boolean not null default false,
+  description text,
+  homepage text,
+  primary_language text,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.repo_stats add column if not exists repo text not null;
+alter table public.repo_stats add column if not exists stars integer not null default 0;
+alter table public.repo_stats add column if not exists last_push timestamptz;
+alter table public.repo_stats add column if not exists commits_7d integer not null default 0;
+alter table public.repo_stats add column if not exists commits_30d integer not null default 0;
+alter table public.repo_stats add column if not exists is_private boolean not null default false;
+alter table public.repo_stats add column if not exists archived boolean not null default false;
+alter table public.repo_stats add column if not exists description text;
+alter table public.repo_stats add column if not exists homepage text;
+alter table public.repo_stats add column if not exists primary_language text;
+alter table public.repo_stats add column if not exists is_public boolean not null default false;
+create index if not exists repo_stats_user_synced on public.repo_stats (user_id, synced_at);
+create unique index if not exists repo_stats_uq0 on public.repo_stats (user_id, repo) where deleted_at is null;
+drop trigger if exists repo_stats_touch on public.repo_stats;
+create trigger repo_stats_touch before insert or update on public.repo_stats for each row execute function public.one_touch();
+alter table public.repo_stats enable row level security;
+drop policy if exists "repo_stats_owner" on public.repo_stats;
+create policy "repo_stats_owner" on public.repo_stats for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.repo_stats from anon;
+comment on table public.repo_stats is 'GitHub stats per repo, written only by the GitHub sync. Private repos are never public.';
+comment on column public.repo_stats.repo is 'owner/name';
+comment on column public.repo_stats.last_push is 'pushed_at';
+comment on column public.repo_stats.is_public is 'False for private repos, always';
+
+-- experience: Work and club roles for the portfolio (ONE-owned).
+create table if not exists public.experience (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  org text not null,
+  title text not null,
+  start_date date,
+  end_date date,
+  bullets text[] not null default '{}',
+  order_no integer not null default 0,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.experience add column if not exists org text not null;
+alter table public.experience add column if not exists title text not null;
+alter table public.experience add column if not exists start_date date;
+alter table public.experience add column if not exists end_date date;
+alter table public.experience add column if not exists bullets text[] not null default '{}';
+alter table public.experience add column if not exists order_no integer not null default 0;
+alter table public.experience add column if not exists is_public boolean not null default false;
+create index if not exists experience_user_synced on public.experience (user_id, synced_at);
+drop trigger if exists experience_touch on public.experience;
+create trigger experience_touch before insert or update on public.experience for each row execute function public.one_touch();
+alter table public.experience enable row level security;
+drop policy if exists "experience_owner" on public.experience;
+create policy "experience_owner" on public.experience for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.experience from anon;
+comment on table public.experience is 'Work and club roles for the portfolio (ONE-owned).';
+comment on column public.experience.start_date is 'First of the start month';
+comment on column public.experience.end_date is 'Empty = Present';
+
+-- education: Education for the portfolio (ONE-owned).
+create table if not exists public.education (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  school text not null,
+  degree text,
+  start_date date,
+  end_date date,
+  detail text,
+  order_no integer not null default 0,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.education add column if not exists school text not null;
+alter table public.education add column if not exists degree text;
+alter table public.education add column if not exists start_date date;
+alter table public.education add column if not exists end_date date;
+alter table public.education add column if not exists detail text;
+alter table public.education add column if not exists order_no integer not null default 0;
+alter table public.education add column if not exists is_public boolean not null default false;
+create index if not exists education_user_synced on public.education (user_id, synced_at);
+drop trigger if exists education_touch on public.education;
+create trigger education_touch before insert or update on public.education for each row execute function public.one_touch();
+alter table public.education enable row level security;
+drop policy if exists "education_owner" on public.education;
+create policy "education_owner" on public.education for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.education from anon;
+comment on table public.education is 'Education for the portfolio (ONE-owned).';
+comment on column public.education.end_date is 'Empty = Present';
+
+-- certifications: Certifications for the portfolio (ONE-owned).
+create table if not exists public.certifications (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  name text not null,
+  issuer text,
+  issued_on date,
+  credential_id text,
+  url text,
+  order_no integer not null default 0,
+  is_public boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.certifications add column if not exists name text not null;
+alter table public.certifications add column if not exists issuer text;
+alter table public.certifications add column if not exists issued_on date;
+alter table public.certifications add column if not exists credential_id text;
+alter table public.certifications add column if not exists url text;
+alter table public.certifications add column if not exists order_no integer not null default 0;
+alter table public.certifications add column if not exists is_public boolean not null default false;
+create index if not exists certifications_user_synced on public.certifications (user_id, synced_at);
+drop trigger if exists certifications_touch on public.certifications;
+create trigger certifications_touch before insert or update on public.certifications for each row execute function public.one_touch();
+alter table public.certifications enable row level security;
+drop policy if exists "certifications_owner" on public.certifications;
+create policy "certifications_owner" on public.certifications for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.certifications from anon;
+comment on table public.certifications is 'Certifications for the portfolio (ONE-owned).';
+comment on column public.certifications.issued_on is 'First of the month';
+comment on column public.certifications.url is 'Verification link';
+
+-- sync_runs: GitHub sync log: one row per run (cron, Sync now, Claude, secret header).
+create table if not exists public.sync_runs (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  triggered_by text not null check (triggered_by in ('cron','manual','claude','secret')),
+  started_at timestamptz not null default now(),
+  finished_at timestamptz,
+  status text not null default 'running' check (status in ('running','ok','partial','error')),
+  source text,
+  repos_seen integer not null default 0,
+  manifests_found integer not null default 0,
+  projects_upserted integer not null default 0,
+  stats_upserted integer not null default 0,
+  revalidate text,
+  dispatch text,
+  errors jsonb not null default '[]'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.sync_runs add column if not exists triggered_by text not null check (triggered_by in ('cron','manual','claude','secret'));
+alter table public.sync_runs add column if not exists started_at timestamptz not null default now();
+alter table public.sync_runs add column if not exists finished_at timestamptz;
+alter table public.sync_runs add column if not exists status text not null default 'running' check (status in ('running','ok','partial','error'));
+alter table public.sync_runs add column if not exists source text;
+alter table public.sync_runs add column if not exists repos_seen integer not null default 0;
+alter table public.sync_runs add column if not exists manifests_found integer not null default 0;
+alter table public.sync_runs add column if not exists projects_upserted integer not null default 0;
+alter table public.sync_runs add column if not exists stats_upserted integer not null default 0;
+alter table public.sync_runs add column if not exists revalidate text;
+alter table public.sync_runs add column if not exists dispatch text;
+alter table public.sync_runs add column if not exists errors jsonb not null default '[]'::jsonb;
+create index if not exists sync_runs_user_synced on public.sync_runs (user_id, synced_at);
+create index if not exists sync_runs_started_at on public.sync_runs (user_id, started_at);
+drop trigger if exists sync_runs_touch on public.sync_runs;
+create trigger sync_runs_touch before insert or update on public.sync_runs for each row execute function public.one_touch();
+alter table public.sync_runs enable row level security;
+drop policy if exists "sync_runs_owner" on public.sync_runs;
+create policy "sync_runs_owner" on public.sync_runs for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.sync_runs from anon;
+comment on table public.sync_runs is 'GitHub sync log: one row per run (cron, Sync now, Claude, secret header).';
+comment on column public.sync_runs.triggered_by is 'cron | manual | claude | secret';
+comment on column public.sync_runs.status is 'running | ok | partial | error';
+comment on column public.sync_runs.source is 'graphql | rest (no GITHUB_TOKEN)';
+comment on column public.sync_runs.revalidate is 'ok | skipped | not_configured | error text';
+comment on column public.sync_runs.dispatch is 'ok | skipped | not_configured | not_found | error text';
+comment on column public.sync_runs.errors is '[{repo?, step, message}]';

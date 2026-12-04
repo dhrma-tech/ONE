@@ -17,6 +17,19 @@ export interface ProfileRow extends BaseRow {
   photo_url?: string | null;
   lock_in_start_date?: string | null;
   timezone: string;
+  handle?: string | null;
+  legal_name?: string | null;
+  role?: string | null;
+  headline?: string | null;
+  positioning?: string | null;
+  location?: string | null;
+  availability?: string | null;
+  public_email?: string | null;
+  socials: any;
+  site_url?: string | null;
+  now_building: any;
+  skills: any;
+  is_public: boolean;
 }
 
 /** One row. App preferences, usernames, targets and flags. */
@@ -260,13 +273,30 @@ export interface ProblemLogRow extends BaseRow {
   notes?: string | null;
 }
 
-/** Build board: idea | building | shipped | paused. */
+/** Build board + public project facts. Owners: .one/project.json (facts, once source = manifest), GitHub sync (repo, hash, github_synced_at), ONE (status, progress, notes, order_no, is_public). */
 export interface ProjectsRow extends BaseRow {
   name: string;
   repo?: string | null;
   status: string;
   notes?: string | null;
   order_no: number;
+  slug?: string | null;
+  one_liner?: string | null;
+  description?: string | null;
+  stack: string[];
+  category?: string | null;
+  public_status?: string | null;
+  live_url?: string | null;
+  screenshot_url?: string | null;
+  featured: boolean;
+  featured_order?: number | null;
+  dates?: string | null;
+  facts: string[];
+  progress: number;
+  is_public: boolean;
+  source: string;
+  manifest_hash?: string | null;
+  github_synced_at?: string | null;
 }
 
 /** Daily GitHub contributions and pushes. */
@@ -720,6 +750,70 @@ export interface PresenceTicksRow extends BaseRow {
   done: boolean;
 }
 
+/** GitHub stats per repo, written only by the GitHub sync. Private repos are never public. */
+export interface RepoStatsRow extends BaseRow {
+  repo: string;
+  stars: number;
+  last_push?: string | null;
+  commits_7d: number;
+  commits_30d: number;
+  is_private: boolean;
+  archived: boolean;
+  description?: string | null;
+  homepage?: string | null;
+  primary_language?: string | null;
+  is_public: boolean;
+}
+
+/** Work and club roles for the portfolio (ONE-owned). */
+export interface ExperienceRow extends BaseRow {
+  org: string;
+  title: string;
+  start_date?: string | null;
+  end_date?: string | null;
+  bullets: string[];
+  order_no: number;
+  is_public: boolean;
+}
+
+/** Education for the portfolio (ONE-owned). */
+export interface EducationRow extends BaseRow {
+  school: string;
+  degree?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  detail?: string | null;
+  order_no: number;
+  is_public: boolean;
+}
+
+/** Certifications for the portfolio (ONE-owned). */
+export interface CertificationsRow extends BaseRow {
+  name: string;
+  issuer?: string | null;
+  issued_on?: string | null;
+  credential_id?: string | null;
+  url?: string | null;
+  order_no: number;
+  is_public: boolean;
+}
+
+/** GitHub sync log: one row per run (cron, Sync now, Claude, secret header). */
+export interface SyncRunsRow extends BaseRow {
+  triggered_by: string;
+  started_at: string;
+  finished_at?: string | null;
+  status: string;
+  source?: string | null;
+  repos_seen: number;
+  manifests_found: number;
+  projects_upserted: number;
+  stats_upserted: number;
+  revalidate?: string | null;
+  dispatch?: string | null;
+  errors: any;
+}
+
 export interface Rows {
   profile: ProfileRow;
   settings: SettingsRow;
@@ -792,4 +886,9 @@ export interface Rows {
   market_intel: MarketIntelRow;
   presence_items: PresenceItemsRow;
   presence_ticks: PresenceTicksRow;
+  repo_stats: RepoStatsRow;
+  experience: ExperienceRow;
+  education: EducationRow;
+  certifications: CertificationsRow;
+  sync_runs: SyncRunsRow;
 }

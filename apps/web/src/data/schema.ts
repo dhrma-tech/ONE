@@ -22,7 +22,7 @@ export interface TableDef {
   idx?: string[];
   /** Unique per user (SQL unique constraint incl. user_id; Dexie compound unique index). */
   unique?: string[][];
-  group: "core" | "library" | "career" | "college" | "mind" | "body" | "persona" | "server";
+  group: "core" | "library" | "career" | "college" | "mind" | "body" | "persona" | "web" | "server";
   /** Server-only tables are not synced to the client. */
   serverOnly?: boolean;
   /** Private: never in public stats or exports to third parties. */
@@ -56,6 +56,20 @@ export const TABLES = {
       photo_url: txt("Avatar URL or storage path"),
       lock_in_start_date: date("Day 1 of the lock-in"),
       timezone: txt("IANA timezone", { req: true, def: "'Asia/Kolkata'" }),
+      // Public profile (portfolio, README). Only served by /api/public/profile when is_public.
+      handle: txt("GitHub handle, e.g. dhrma-tech"),
+      legal_name: txt("Full legal name (JSON-LD)"),
+      role: txt("Public role, e.g. AI Product Engineer"),
+      headline: txt("Public one-line headline"),
+      positioning: txt("Public short bio paragraph"),
+      location: txt("Public location"),
+      availability: txt("e.g. Open to internships"),
+      public_email: txt("Contact email shown publicly"),
+      socials: json("{github, linkedin, x} URLs"),
+      site_url: txt("Portfolio URL"),
+      now_building: { t: "jsonb", req: true, def: "'[]'::jsonb", doc: "[{slug, name, note}] shown as Now building" },
+      skills: { t: "jsonb", req: true, def: "'[]'::jsonb", doc: "[{label, items[]}] stack groups" },
+      is_public: bool("Serve the public fields to the portfolio"),
     },
   },
   settings: {
@@ -370,13 +384,35 @@ export const TABLES = {
   },
   projects: {
     group: "career",
-    doc: "Build board: idea | building | shipped | paused.",
+    doc: "Build board + public project facts. Owners: .one/project.json (facts, once source = manifest), GitHub sync (repo, hash, github_synced_at), ONE (status, progress, notes, order_no, is_public).",
+    unique: [["slug"]],
     cols: {
       name: txt(undefined, { req: true }),
-      repo: txt(),
-      status: txt(undefined, { req: true, def: "'idea'" }),
-      notes: txt(),
+      repo: txt("GitHub repo URL"),
+      status: txt("Board column: idea | building | shipped | paused (ONE-owned)", { req: true, def: "'idea'" }),
+      notes: txt("Private notes (ONE-owned, never public)"),
       order_no: int(undefined, { req: true, def: "0" }),
+      slug: txt("URL slug, matches the manifest and the portfolio's content/projects/<slug>.mdx"),
+      one_liner: txt("Public one-line summary"),
+      description: txt("Public description"),
+      stack: { t: "text[]", req: true, def: "'{}'", doc: "Tech stack" },
+      category: txt("AI | Web | Hardware | Tool | Other"),
+      public_status: txt("Public status from the manifest: In progress | Shipped | Archived"),
+      live_url: txt("Live site (https)"),
+      screenshot_url: txt("Screenshot image (https)"),
+      featured: bool("Featured on the portfolio"),
+      featured_order: int("Order among featured/listed projects"),
+      dates: txt("Display dates, e.g. Nov 2026 – Present"),
+      facts: { t: "text[]", req: true, def: "'{}'", doc: "Up to 6 public proof points" },
+      progress: int("0-100 (ONE-owned)", { req: true, def: "0", check: "progress between 0 and 100" }),
+      is_public: bool("Served by /api/public/projects (ONE-owned)"),
+      source: txt("manual | seed | manifest", {
+        req: true,
+        def: "'manual'",
+        check: "source in ('manual','seed','manifest')",
+      }),
+      manifest_hash: txt("sha256 of the last applied manifest (GitHub sync)"),
+      github_synced_at: ts("Last time the GitHub sync changed this row"),
     },
   },
   github_snapshots: {
@@ -957,6 +993,90 @@ export const TABLES = {
       date: date(undefined, { req: true }),
       item_id: ref("presence_items", undefined, { req: true }),
       done: bool(undefined, "true"),
+    },
+  },
+  // ---------------- web (portfolio + GitHub sync hub) ----------------
+  repo_stats: {
+    group: "web",
+    doc: "GitHub stats per repo, written only by the GitHub sync. Private repos are never public.",
+    unique: [["repo"]],
+    cols: {
+      repo: txt("owner/name", { req: true }),
+      stars: int(undefined, { req: true, def: "0" }),
+      last_push: ts("pushed_at"),
+      commits_7d: int(undefined, { req: true, def: "0" }),
+      commits_30d: int(undefined, { req: true, def: "0" }),
+      is_private: bool(),
+      archived: bool(),
+      description: txt(),
+      homepage: txt(),
+      primary_language: txt(),
+      is_public: bool("False for private repos, always"),
+    },
+  },
+  experience: {
+    group: "web",
+    doc: "Work and club roles for the portfolio (ONE-owned).",
+    cols: {
+      org: txt(undefined, { req: true }),
+      title: txt(undefined, { req: true }),
+      start_date: date("First of the start month"),
+      end_date: date("Empty = Present"),
+      bullets: { t: "text[]", req: true, def: "'{}'" },
+      order_no: int(undefined, { req: true, def: "0" }),
+      is_public: bool(),
+    },
+  },
+  education: {
+    group: "web",
+    doc: "Education for the portfolio (ONE-owned).",
+    cols: {
+      school: txt(undefined, { req: true }),
+      degree: txt(),
+      start_date: date(),
+      end_date: date("Empty = Present"),
+      detail: txt(),
+      order_no: int(undefined, { req: true, def: "0" }),
+      is_public: bool(),
+    },
+  },
+  certifications: {
+    group: "web",
+    doc: "Certifications for the portfolio (ONE-owned).",
+    cols: {
+      name: txt(undefined, { req: true }),
+      issuer: txt(),
+      issued_on: date("First of the month"),
+      credential_id: txt(),
+      url: txt("Verification link"),
+      order_no: int(undefined, { req: true, def: "0" }),
+      is_public: bool(),
+    },
+  },
+  sync_runs: {
+    group: "web",
+    doc: "GitHub sync log: one row per run (cron, Sync now, Claude, secret header).",
+    idx: ["started_at"],
+    cols: {
+      triggered_by: txt("cron | manual | claude | secret", {
+        req: true,
+        check: "triggered_by in ('cron','manual','claude','secret')",
+      }),
+      started_at: ts(undefined, { req: true, def: "now()" }),
+      finished_at: ts(),
+      status: txt("running | ok | partial | error", {
+        req: true,
+        def: "'running'",
+        check: "status in ('running','ok','partial','error')",
+      }),
+      source: txt("graphql | rest (no GITHUB_TOKEN)"),
+      repos_seen: int(undefined, { req: true, def: "0" }),
+      manifests_found: int(undefined, { req: true, def: "0" }),
+      projects_upserted: int(undefined, { req: true, def: "0" }),
+      stats_upserted: int(undefined, { req: true, def: "0" }),
+      revalidate: txt("ok | skipped | not_configured | error text"),
+      dispatch: txt("ok | skipped | not_configured | not_found | error text"),
+      errors: { t: "jsonb", req: true, def: "'[]'::jsonb", doc: "[{repo?, step, message}]" },
     },
   },
 } satisfies Record<string, TableDef>;

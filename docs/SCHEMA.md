@@ -50,6 +50,19 @@ One row. Who Dharma is and when the lock-in started.
 | `photo_url` | text | Avatar URL or storage path |
 | `lock_in_start_date` | date | Day 1 of the lock-in |
 | `timezone` | text | required; default `'Asia/Kolkata'`; IANA timezone |
+| `handle` | text | GitHub handle, e.g. dhrma-tech |
+| `legal_name` | text | Full legal name (JSON-LD) |
+| `role` | text | Public role, e.g. AI Product Engineer |
+| `headline` | text | Public one-line headline |
+| `positioning` | text | Public short bio paragraph |
+| `location` | text | Public location |
+| `availability` | text | e.g. Open to internships |
+| `public_email` | text | Contact email shown publicly |
+| `socials` | jsonb | required; default `'{}'::jsonb`; {github, linkedin, x} URLs |
+| `site_url` | text | Portfolio URL |
+| `now_building` | jsonb | required; default `'[]'::jsonb`; [{slug, name, note}] shown as Now building |
+| `skills` | jsonb | required; default `'[]'::jsonb`; [{label, items[]}] stack groups |
+| `is_public` | boolean | required; default `false`; Serve the public fields to the portfolio |
 
 #### `settings`
 One row. App preferences, usernames, targets and flags.
@@ -327,15 +340,34 @@ Practice problems with stuck minutes.
 | `notes` | text |  |
 
 #### `projects`
-Build board: idea | building | shipped | paused.
+Build board + public project facts. Owners: .one/project.json (facts, once source = manifest), GitHub sync (repo, hash, github_synced_at), ONE (status, progress, notes, order_no, is_public).
 
 | Column | Type | Notes |
 |---|---|---|
 | `name` | text | required |
-| `repo` | text |  |
-| `status` | text | required; default `'idea'` |
-| `notes` | text |  |
+| `repo` | text | GitHub repo URL |
+| `status` | text | required; default `'idea'`; Board column: idea / building / shipped / paused (ONE-owned) |
+| `notes` | text | Private notes (ONE-owned, never public) |
 | `order_no` | integer | required; default `0` |
+| `slug` | text | URL slug, matches the manifest and the portfolio's content/projects/<slug>.mdx |
+| `one_liner` | text | Public one-line summary |
+| `description` | text | Public description |
+| `stack` | text[] | required; default `'{}'`; Tech stack |
+| `category` | text | AI / Web / Hardware / Tool / Other |
+| `public_status` | text | Public status from the manifest: In progress / Shipped / Archived |
+| `live_url` | text | Live site (https) |
+| `screenshot_url` | text | Screenshot image (https) |
+| `featured` | boolean | required; default `false`; Featured on the portfolio |
+| `featured_order` | integer | Order among featured/listed projects |
+| `dates` | text | Display dates, e.g. Nov 2026 – Present |
+| `facts` | text[] | required; default `'{}'`; Up to 6 public proof points |
+| `progress` | integer | required; default `0`; 0-100 (ONE-owned) |
+| `is_public` | boolean | required; default `false`; Served by /api/public/projects (ONE-owned) |
+| `source` | text | required; default `'manual'`; manual / seed / manifest |
+| `manifest_hash` | text | sha256 of the last applied manifest (GitHub sync) |
+| `github_synced_at` | timestamptz | Last time the GitHub sync changed this row |
+
+Unique per user: (slug).
 
 #### `github_snapshots`
 Daily GitHub contributions and pushes.
@@ -911,6 +943,84 @@ Daily presence ticks.
 | `done` | boolean | required; default `true` |
 
 Unique per user: (date, item_id).
+
+### Web
+
+#### `repo_stats`
+GitHub stats per repo, written only by the GitHub sync. Private repos are never public.
+
+| Column | Type | Notes |
+|---|---|---|
+| `repo` | text | required; owner/name |
+| `stars` | integer | required; default `0` |
+| `last_push` | timestamptz | pushed_at |
+| `commits_7d` | integer | required; default `0` |
+| `commits_30d` | integer | required; default `0` |
+| `is_private` | boolean | required; default `false` |
+| `archived` | boolean | required; default `false` |
+| `description` | text |  |
+| `homepage` | text |  |
+| `primary_language` | text |  |
+| `is_public` | boolean | required; default `false`; False for private repos, always |
+
+Unique per user: (repo).
+
+#### `experience`
+Work and club roles for the portfolio (ONE-owned).
+
+| Column | Type | Notes |
+|---|---|---|
+| `org` | text | required |
+| `title` | text | required |
+| `start_date` | date | First of the start month |
+| `end_date` | date | Empty = Present |
+| `bullets` | text[] | required; default `'{}'` |
+| `order_no` | integer | required; default `0` |
+| `is_public` | boolean | required; default `false` |
+
+#### `education`
+Education for the portfolio (ONE-owned).
+
+| Column | Type | Notes |
+|---|---|---|
+| `school` | text | required |
+| `degree` | text |  |
+| `start_date` | date |  |
+| `end_date` | date | Empty = Present |
+| `detail` | text |  |
+| `order_no` | integer | required; default `0` |
+| `is_public` | boolean | required; default `false` |
+
+#### `certifications`
+Certifications for the portfolio (ONE-owned).
+
+| Column | Type | Notes |
+|---|---|---|
+| `name` | text | required |
+| `issuer` | text |  |
+| `issued_on` | date | First of the month |
+| `credential_id` | text |  |
+| `url` | text | Verification link |
+| `order_no` | integer | required; default `0` |
+| `is_public` | boolean | required; default `false` |
+
+#### `sync_runs`
+GitHub sync log: one row per run (cron, Sync now, Claude, secret header).
+
+| Column | Type | Notes |
+|---|---|---|
+| `triggered_by` | text | required; cron / manual / claude / secret |
+| `started_at` | timestamptz | required; default `now()` |
+| `finished_at` | timestamptz |  |
+| `status` | text | required; default `'running'`; running / ok / partial / error |
+| `source` | text | graphql / rest (no GITHUB_TOKEN) |
+| `repos_seen` | integer | required; default `0` |
+| `manifests_found` | integer | required; default `0` |
+| `projects_upserted` | integer | required; default `0` |
+| `stats_upserted` | integer | required; default `0` |
+| `revalidate` | text | ok / skipped / not_configured / error text |
+| `dispatch` | text | ok / skipped / not_configured / not_found / error text |
+| `errors` | jsonb | required; default `'[]'::jsonb`; [{repo?, step, message}] |
 
 ### Server
 

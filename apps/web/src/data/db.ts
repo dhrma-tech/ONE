@@ -47,8 +47,8 @@ export class OneDB extends Dexie {
       sync_log: "++id, at",
     };
     for (const t of SYNC_TABLES) stores[t] = dexieStore(t);
-    // Bump when tables or indexes change (Dexie upgrades in place, data kept). v2: notifications.
-    this.version(2).stores(stores);
+    // Bump when tables or indexes change (Dexie upgrades in place, data kept). v2: notifications. v3: web tables + projects.slug.
+    this.version(3).stores(stores);
   }
 
   /** Typed table accessor. */

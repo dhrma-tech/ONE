@@ -7,71 +7,87 @@ begin
   end if;
 end $$;
 
-alter publication supabase_realtime add table public.profile;
-alter publication supabase_realtime add table public.settings;
-alter publication supabase_realtime add table public.tasks;
-alter publication supabase_realtime add table public.habits;
-alter publication supabase_realtime add table public.path_stages;
-alter publication supabase_realtime add table public.path_items;
-alter publication supabase_realtime add table public.xp_events;
-alter publication supabase_realtime add table public.achievement_unlocks;
-alter publication supabase_realtime add table public.daily_reviews;
-alter publication supabase_realtime add table public.focus_sessions;
-alter publication supabase_realtime add table public.weekly_grades;
-alter publication supabase_realtime add table public.calendar_links;
-alter publication supabase_realtime add table public.integration_status;
-alter publication supabase_realtime add table public.notifications;
-alter publication supabase_realtime add table public.videos;
-alter publication supabase_realtime add table public.video_progress;
-alter publication supabase_realtime add table public.video_notes;
-alter publication supabase_realtime add table public.leetcode_snapshots;
-alter publication supabase_realtime add table public.problem_log;
-alter publication supabase_realtime add table public.projects;
-alter publication supabase_realtime add table public.github_snapshots;
-alter publication supabase_realtime add table public.website_ideas;
-alter publication supabase_realtime add table public.hackathons;
-alter publication supabase_realtime add table public.news_items;
-alter publication supabase_realtime add table public.reading_list;
-alter publication supabase_realtime add table public.notes;
-alter publication supabase_realtime add table public.semesters;
-alter publication supabase_realtime add table public.subjects;
-alter publication supabase_realtime add table public.units;
-alter publication supabase_realtime add table public.exams;
-alter publication supabase_realtime add table public.milestones;
-alter publication supabase_realtime add table public.pyq_papers;
-alter publication supabase_realtime add table public.pyq_questions;
-alter publication supabase_realtime add table public.submissions;
-alter publication supabase_realtime add table public.marks;
-alter publication supabase_realtime add table public.grade_scale;
-alter publication supabase_realtime add table public.chess_snapshots;
-alter publication supabase_realtime add table public.chess_games;
-alter publication supabase_realtime add table public.chess_events;
-alter publication supabase_realtime add table public.meditation_sessions;
-alter publication supabase_realtime add table public.flashcard_decks;
-alter publication supabase_realtime add table public.flashcards;
-alter publication supabase_realtime add table public.flashcard_reviews;
-alter publication supabase_realtime add table public.books;
-alter publication supabase_realtime add table public.reading_sessions;
-alter publication supabase_realtime add table public.stuck_ladder;
-alter publication supabase_realtime add table public.cube_solves;
-alter publication supabase_realtime add table public.math_drills;
-alter publication supabase_realtime add table public.memory_palaces;
-alter publication supabase_realtime add table public.exercise_templates;
-alter publication supabase_realtime add table public.workouts;
-alter publication supabase_realtime add table public.workout_sets;
-alter publication supabase_realtime add table public.weigh_ins;
-alter publication supabase_realtime add table public.body_targets;
-alter publication supabase_realtime add table public.diet_logs;
-alter publication supabase_realtime add table public.meal_templates;
-alter publication supabase_realtime add table public.water_logs;
-alter publication supabase_realtime add table public.measurements;
-alter publication supabase_realtime add table public.progress_photos;
-alter publication supabase_realtime add table public.speaking_recordings;
-alter publication supabase_realtime add table public.persona_daily;
-alter publication supabase_realtime add table public.contacts;
-alter publication supabase_realtime add table public.posts;
-alter publication supabase_realtime add table public.post_ideas;
-alter publication supabase_realtime add table public.x_follows;
-alter publication supabase_realtime add table public.market_intel;
-alter publication supabase_realtime add table public.presence_items;
-alter publication supabase_realtime add table public.presence_ticks;
+-- Safe to re-run: each table is added only if it is not in the publication yet.
+do $$
+declare t text;
+begin
+  foreach t in array array[
+    'profile',
+    'settings',
+    'tasks',
+    'habits',
+    'path_stages',
+    'path_items',
+    'xp_events',
+    'achievement_unlocks',
+    'daily_reviews',
+    'focus_sessions',
+    'weekly_grades',
+    'calendar_links',
+    'integration_status',
+    'notifications',
+    'videos',
+    'video_progress',
+    'video_notes',
+    'leetcode_snapshots',
+    'problem_log',
+    'projects',
+    'github_snapshots',
+    'website_ideas',
+    'hackathons',
+    'news_items',
+    'reading_list',
+    'notes',
+    'semesters',
+    'subjects',
+    'units',
+    'exams',
+    'milestones',
+    'pyq_papers',
+    'pyq_questions',
+    'submissions',
+    'marks',
+    'grade_scale',
+    'chess_snapshots',
+    'chess_games',
+    'chess_events',
+    'meditation_sessions',
+    'flashcard_decks',
+    'flashcards',
+    'flashcard_reviews',
+    'books',
+    'reading_sessions',
+    'stuck_ladder',
+    'cube_solves',
+    'math_drills',
+    'memory_palaces',
+    'exercise_templates',
+    'workouts',
+    'workout_sets',
+    'weigh_ins',
+    'body_targets',
+    'diet_logs',
+    'meal_templates',
+    'water_logs',
+    'measurements',
+    'progress_photos',
+    'speaking_recordings',
+    'persona_daily',
+    'contacts',
+    'posts',
+    'post_ideas',
+    'x_follows',
+    'market_intel',
+    'presence_items',
+    'presence_ticks',
+    'repo_stats',
+    'experience',
+    'education',
+    'certifications',
+    'sync_runs'
+  ] loop
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then
+      execute format('alter publication supabase_realtime add table public.%I', t);
+    end if;
+  end loop;
+end $$;

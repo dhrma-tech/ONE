@@ -62,6 +62,15 @@ for (const t of topoOrder()) {
   );
   out(cols.join(",\n"));
   out(");");
+  // Upgrade path: re-running this file on an existing database adds columns introduced later.
+  for (const [name, c] of Object.entries(d.cols) as [string, Col][]) {
+    let s = `alter table public.${t} add column if not exists ${name} ${SQLT[c.t]}`;
+    if (c.req) s += " not null";
+    if (c.def) s += ` default ${c.def}`;
+    if (c.ref) s += ` references public.${c.ref}(id) on delete cascade`;
+    if (c.check) s += ` check (${c.check})`;
+    out(`${s};`);
+  }
   out(`create index if not exists ${t}_user_synced on public.${t} (user_id, synced_at);`);
   for (const i of d.idx ?? []) out(`create index if not exists ${t}_${i} on public.${t} (user_id, ${i});`);
   (d.unique ?? []).forEach((u, n) =>
@@ -93,7 +102,7 @@ writeFileSync(join(root, "supabase", "migrations", "0001_init.sql"), lines.join(
 
 // SCHEMA.md tables section
 const md: string[] = [];
-const groups = ["core", "library", "career", "college", "mind", "body", "persona", "server"] as const;
+const groups = ["core", "library", "career", "college", "mind", "body", "persona", "web", "server"] as const;
 for (const g of groups) {
   md.push(`### ${g[0].toUpperCase()}${g.slice(1)}`);
   for (const t of TABLE_NAMES.filter((x) => (TABLES[x] as TableDef).group === g) as TableName[]) {
@@ -182,9 +191,20 @@ const realtime = [
   "  end if;",
   "end $$;",
   "",
-  ...TABLE_NAMES.filter((t) => !(TABLES[t] as TableDef).serverOnly).map(
-    (t) => `alter publication supabase_realtime add table public.${t};`,
-  ),
+  "-- Safe to re-run: each table is added only if it is not in the publication yet.",
+  "do $$",
+  "declare t text;",
+  "begin",
+  "  foreach t in array array[",
+  TABLE_NAMES.filter((t) => !(TABLES[t] as TableDef).serverOnly)
+    .map((t) => `    '${t}'`)
+    .join(",\n"),
+  "  ] loop",
+  "    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t) then",
+  "      execute format('alter publication supabase_realtime add table public.%I', t);",
+  "    end if;",
+  "  end loop;",
+  "end $$;",
   "",
 ];
 writeFileSync(join(root, "supabase", "migrations", "0004_realtime.sql"), realtime.join("\n"));

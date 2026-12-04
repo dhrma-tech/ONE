@@ -35,7 +35,9 @@
     "import:notion": "tsx scripts/import/notion/index.ts",
     "db:gen": "tsx scripts/db/gen.ts",
     "desktop:dev": "pnpm --filter @one/desktop dev",
-    "desktop:build": "pnpm build && pnpm --filter @one/desktop build"
+    "desktop:build": "pnpm build && pnpm --filter @one/desktop build",
+    "seed:web": "tsx scripts/seed/web.ts",
+    "manifest:schema": "tsx scripts/manifest/schema.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
