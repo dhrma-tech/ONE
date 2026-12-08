@@ -1,5 +1,5 @@
 import { describe as describeCmd, fuzzy, parseCommand } from "@/domain/command";
-import { frameCandidates, youtubeId, fmtDuration } from "@/domain/thumbs";
+import { frameCandidates, pickFrame, youtubeId, fmtDuration } from "@/domain/thumbs";
 import { sortQueue, type QueueVideo } from "@/services/library";
 import { appleMusicEmbed } from "./music";
 import { parseBulk } from "./library/actions";
@@ -45,9 +45,18 @@ describe("command parser", () => {
 describe("thumbnails", () => {
   it("prefers the chosen frame and falls back through the others", () => {
     const c = frameCandidates("abcdefghijk", 2, "card");
-    expect(c[0]).toBe("https://i.ytimg.com/vi/abcdefghijk/mq2.jpg");
-    expect(c.slice(0, 3)).toEqual(["mq2", "mq1", "mq3"].map((f) => `https://i.ytimg.com/vi/abcdefghijk/${f}.jpg`));
+    expect(c[0]).toBe("https://i.ytimg.com/vi/abcdefghijk/hq2.jpg");
+    expect(c.slice(0, 3)).toEqual(["hq2", "hq1", "hq3"].map((f) => `https://i.ytimg.com/vi/abcdefghijk/${f}.jpg`));
+    expect(c.slice(3, 6)).toEqual(["mq2", "mq1", "mq3"].map((f) => `https://i.ytimg.com/vi/abcdefghijk/${f}.jpg`));
     expect(frameCandidates("abcdefghijk", 3, "poster")[0]).toContain("/hq3.jpg");
+  });
+  it("picks a random frame per video that stays the same", () => {
+    const ids = ["otbnC2zE2rw", "RCNgknc7Qv8", "hAzcIfyo34g", "S6l3aRsecuE", "n_yHZ_vKjno", "xZi4kTJG-LE"];
+    const frames = ids.map(pickFrame);
+    expect(frames.every((f) => f >= 1 && f <= 3)).toBe(true);
+    expect(new Set(frames).size).toBeGreaterThan(1);
+    expect(ids.map(pickFrame)).toEqual(frames);
+    expect(frameCandidates("otbnC2zE2rw")[0]).toContain(`/hq${pickFrame("otbnC2zE2rw")}.jpg`);
   });
   it("extracts ids from any YouTube URL", () => {
     expect(youtubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10")).toBe("dQw4w9WgXcQ");

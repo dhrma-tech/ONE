@@ -61,13 +61,13 @@ function useLibrary(section: string) {
   }, [section]);
 }
 
-function VideoGrid({ list, section }: { list: QueueVideo[]; section: string }) {
+function VideoGrid({ list, section, perPage = 12 }: { list: QueueVideo[]; section: string; perPage?: number }) {
   const [page, setPage] = useState(0);
-  const { slice, pages } = paginate(list, page, 12);
+  const { slice, pages } = paginate(list, page, perPage);
   if (!list.length) return <Empty />;
   return (
     <>
-      <div className="cols-4 video-grid">
+      <div className="video-grid">
         {slice.map((v) => (
           <VideoCard
             key={v.id}
@@ -78,6 +78,30 @@ function VideoGrid({ list, section }: { list: QueueVideo[]; section: string }) {
       </div>
       <Pager page={page} pages={pages} onPage={setPage} total={list.length} />
     </>
+  );
+}
+
+/** Next up: the queue's top 8 as a grid, the first one marked. The full queue is one tab away. */
+function NextUp({ queue, section, onQueue }: { queue: QueueVideo[]; section: string; onQueue: () => void }) {
+  if (!queue[0]) return <Empty glyph="▶">Nothing approved yet. Check the Inbox.</Empty>;
+  const top = queue.slice(0, 8);
+  return (
+    <div className="stack">
+      <div className="video-grid">
+        {top.map((v, i) => (
+          <VideoCard
+            key={v.id}
+            v={{ ...v, status: v.progress?.status, position_s: v.progress?.position_s }}
+            to={`/${section}/library/watch/${v.id}`}
+            badge={i === 0 ? "Up next" : undefined}
+          />
+        ))}
+      </div>
+      <div className="row wrap between">
+        <p className="xs muted">Sorted by path order, priority, your rating, then shortest. No browsing needed.</p>
+        {queue.length > top.length ? <Button onClick={onQueue}>Full queue · {queue.length}</Button> : null}
+      </div>
+    </div>
   );
 }
 
@@ -92,7 +116,7 @@ function Inbox({ list, section }: { list: Rows["videos"][]; section: string }) {
       {v ? (
         <Card title={`${list.length} waiting`} eyebrow="Inbox · one at a time" rise={false}>
           <div className="cols-2">
-            <FrameThumb v={{ ...v, frame: v.frame }} size="poster" />
+            <FrameThumb v={v} size="poster" />
             <div className="stack">
               <span className="micro accent">{v.topic}</span>
               <h3 style={{ fontSize: "var(--fs-lg)" }}>{v.title}</h3>
@@ -416,32 +440,7 @@ export function Library({ section, suggestedTopics = [] }: { section: string; su
           ))}
         </div>
       ) : null}
-      {tab === "next" ? (
-        queue[0] ? (
-          <div className="cols-2">
-            <VideoCard
-              v={{ ...queue[0], status: queue[0].progress?.status, position_s: queue[0].progress?.position_s }}
-              to={`/${section}/library/watch/${queue[0].id}`}
-            />
-            <div className="stack">
-              <span className="micro">Then</span>
-              <ul className="list">
-                {queue.slice(1, 4).map((v) => (
-                  <li key={v.id} className="small">
-                    <span className="truncate grow">{v.title}</span>
-                    <span className="xs muted">{v.topic}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="xs muted">
-                Sorted by path order, priority, your rating, then shortest. No browsing needed.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <Empty glyph="▶">Nothing approved yet. Check the Inbox.</Empty>
-        )
-      ) : null}
+      {tab === "next" ? <NextUp queue={queue} section={section} onQueue={() => setTab("queue")} /> : null}
       {tab === "queue" ? <VideoGrid list={queue} section={section} /> : null}
       {tab === "done" ? <VideoGrid list={filt(lib.done)} section={section} /> : null}
       {tab === "inbox" ? <Inbox list={lib.inbox} section={section} /> : null}

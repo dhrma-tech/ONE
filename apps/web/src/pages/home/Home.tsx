@@ -329,7 +329,7 @@ function NextUpCard() {
       {v ? (
         <div style={{ maxWidth: 420 }}>
           <VideoCard
-            v={{ ...v, frame: v.frame, status: v.progress?.status, position_s: v.progress?.position_s }}
+            v={{ ...v, status: v.progress?.status, position_s: v.progress?.position_s }}
             to={`/${v.section}/library/watch/${v.id}`}
           />
         </div>

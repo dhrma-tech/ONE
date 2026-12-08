@@ -3,13 +3,25 @@
 
 export type ThumbSize = "card" | "poster";
 
-/** Ordered candidates for a video: preferred frame first, then the other frames, at the right size. */
-export function frameCandidates(id: string, frame = 2, size: ThumbSize = "card"): string[] {
+/**
+ * A random in-video frame (1-3) for a video, picked once per video: a hash of its id, so each card
+ * shows a different moment but the same card never flickers between renders or visits.
+ */
+export function pickFrame(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 3) + 1;
+}
+
+/**
+ * Ordered candidates for a video: the chosen frame first, then the other frames. Both sizes start at
+ * hq (480x360, letterboxed; the 16:9 crop removes the bars) so grid cards stay sharp, then fall back to mq.
+ */
+export function frameCandidates(id: string, frame = pickFrame(id), size: ThumbSize = "card"): string[] {
   const order = [frame, ...[2, 1, 3].filter((f) => f !== frame)];
-  const prefix = size === "card" ? "mq" : "hq";
-  const fallbackPrefix = size === "card" ? "" : "mq";
+  const prefixes = size === "card" ? ["hq", "mq"] : ["hq", "mq", ""];
   const base = `https://i.ytimg.com/vi/${encodeURIComponent(id)}/`;
-  return [...order.map((f) => `${base}${prefix}${f}.jpg`), ...order.map((f) => `${base}${fallbackPrefix}${f}.jpg`)];
+  return prefixes.flatMap((p) => order.map((f) => `${base}${p}${f}.jpg`));
 }
 
 /** Extract an 11-char video id from any common YouTube URL (or a bare id). */
