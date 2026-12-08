@@ -1,4 +1,4 @@
-// Shared Library: Next up / Queue / Done / Inbox, topic chips, add video, bulk import. Every list paginates.
+// Shared Library: Next up / Queue / Done / Inbox, add video, bulk import. Every list paginates.
 import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "@/data/db";
@@ -7,22 +7,7 @@ import type { Rows } from "@/data/types.gen";
 import { loadQueue, sortQueue, type QueueVideo } from "@/services/library";
 import { youtubeId } from "@/domain/thumbs";
 import { normalizeVideoRef, platformLabel, videoHref } from "@/domain/videos";
-import {
-  Button,
-  Card,
-  Chip,
-  Empty,
-  Field,
-  Input,
-  Modal,
-  Pager,
-  paginate,
-  Select,
-  Stars,
-  Tabs,
-  Textarea,
-  toast,
-} from "@/ui";
+import { Button, Card, Empty, Field, Input, Modal, Pager, paginate, Select, Stars, Tabs, Textarea, toast } from "@/ui";
 import { FrameThumb, VideoCard } from "@/ui/video";
 import { addVideo, fetchMeta, importPack, parseBulk } from "./actions";
 
@@ -401,15 +386,13 @@ export function AddVideo({
 export function Library({ section, suggestedTopics = [] }: { section: string; suggestedTopics?: string[] }) {
   const lib = useLibrary(section);
   const [tab, setTab] = useState<Tab>("next");
-  const [topic, setTopic] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const topics = useMemo(
     () => [...new Set([...(lib?.topics ?? []), ...suggestedTopics])],
     [lib?.topics, suggestedTopics],
   );
   if (!lib) return <p className="micro">Loading…</p>;
-  const filt = <T extends { topic?: string | null }>(l: T[]) => (topic ? l.filter((v) => v.topic === topic) : l);
-  const queue = sortQueue(filt(lib.queue));
+  const queue = sortQueue(lib.queue);
   return (
     <div className="stack loose">
       <div className="row wrap between">
@@ -428,21 +411,9 @@ export function Library({ section, suggestedTopics = [] }: { section: string; su
           Add video
         </Button>
       </div>
-      {tab !== "inbox" && topics.length ? (
-        <div className="row wrap">
-          <Chip on={!topic} onClick={() => setTopic(null)}>
-            All
-          </Chip>
-          {topics.map((t) => (
-            <Chip key={t} on={topic === t} onClick={() => setTopic(topic === t ? null : t)}>
-              {t}
-            </Chip>
-          ))}
-        </div>
-      ) : null}
       {tab === "next" ? <NextUp queue={queue} section={section} onQueue={() => setTab("queue")} /> : null}
       {tab === "queue" ? <VideoGrid list={queue} section={section} /> : null}
-      {tab === "done" ? <VideoGrid list={filt(lib.done)} section={section} /> : null}
+      {tab === "done" ? <VideoGrid list={lib.done} section={section} /> : null}
       {tab === "inbox" ? <Inbox list={lib.inbox} section={section} /> : null}
       <AddVideo section={section} open={adding} onClose={() => setAdding(false)} topics={topics} />
     </div>
