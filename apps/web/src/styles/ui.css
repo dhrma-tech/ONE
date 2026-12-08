@@ -1178,23 +1178,62 @@ button.chip:hover {
 }
 
 /* ---------- Video ---------- */
+/* YouTube-style card: bare thumbnail, no box; channel mark beside a two-line title. */
 .video-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 0;
-  overflow: hidden;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--r-md);
+}
+.video-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
 }
 .video-thumb {
   position: relative;
   aspect-ratio: 16 / 9;
   background: var(--muted);
+  border-radius: var(--r-md);
   overflow: hidden;
 }
 .video-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 300ms var(--ease-std);
+}
+.video-card .video-thumb {
+  outline: 1px solid transparent;
+  transition: outline-color var(--t-fast) var(--ease-std);
+}
+.video-card:hover .video-thumb {
+  outline-color: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.video-card:hover .video-thumb img {
+  transform: scale(1.03);
+}
+:root[data-motion="reduced"] .video-card:hover .video-thumb img {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) .video-card:hover .video-thumb img {
+    transform: none;
+  }
+}
+.video-thumb .badge-tl {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 3px 7px;
+  border-radius: var(--r-xs);
+  background: var(--accent);
+  color: var(--background);
+  font: 500 var(--fs-micro) / 1.2 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 .video-thumb .dur {
   position: absolute;
@@ -1238,18 +1277,41 @@ button.chip:hover {
   background: var(--accent);
 }
 .video-meta {
-  padding: 0 12px 12px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.video-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--accent) 22%, var(--card));
+  color: var(--accent);
+  font: 500 var(--fs-sm) / 1 var(--font-mono);
+}
+.video-text {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
-.video-meta .title {
+.video-text .title {
+  color: var(--foreground);
   font-size: var(--fs-sm);
+  font-weight: 500;
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+.video-details {
+  gap: 8px;
+  min-width: 0;
 }
 .player {
   position: relative;

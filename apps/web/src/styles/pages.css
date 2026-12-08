@@ -401,8 +401,17 @@
 .page:has(.watch-focus) :is(.section-hero, .tabs):hover {
   opacity: 1;
 }
+/* Library grid: YouTube-like columns that fill the width, one card per row on a phone. */
 .video-grid {
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s-8) var(--s-4);
+}
+@media (max-width: 560px) {
+  .video-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
 }
 .notes-panel .list li {
   align-items: flex-start;
