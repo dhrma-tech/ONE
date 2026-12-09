@@ -58,6 +58,14 @@ describe("ONE connector query building", () => {
     expect(clean("tasks", { title: "x", user_id: "someone-else", deleted_at: null })).toEqual({ title: "x" });
     expect(() => clean("tasks", { colour: "red" })).toThrow(/Unknown column/);
   });
+
+  it("pet_commands: Claude writes only the command, the pet writes the status", () => {
+    const cmd = { type: "say", payload: { text: "hi" }, not_before: null, expires_at: null, source: "claude" };
+    expect(clean("pet_commands", cmd)).toEqual(cmd);
+    for (const k of ["status", "claimed_at", "done_at", "result", "error"])
+      expect(() => clean("pet_commands", { [k]: "x" })).toThrow(/read-only/);
+    expect(() => clean("pet_commands", { colour: "red" })).toThrow(/Unknown column/);
+  });
 });
 
 describe("ONE connector videos", () => {

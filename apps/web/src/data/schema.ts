@@ -278,6 +278,29 @@ export const TABLES = {
       read_at: ts("When opened in ONE"),
     },
   },
+  pet_commands: {
+    group: "core",
+    doc: "Commands to the Rocky & Noodle desktop pet. Insert one row per command; the pet executes pending rows in real time. Types: say, remind, celebrate, focus, play, mood, clean, brief.",
+    cols: {
+      type: txt("say | remind | celebrate | focus | play | mood | clean | brief", {
+        req: true,
+        check: "type in ('say','remind','celebrate','focus','play','mood','clean','brief')",
+      }),
+      payload: json("Command arguments, e.g. {text} for say"),
+      status: txt("pending | claimed | done | failed | expired (set by the pet)", {
+        req: true,
+        def: "'pending'",
+        check: "status in ('pending','claimed','done','failed','expired')",
+      }),
+      not_before: ts("Run no earlier than this"),
+      expires_at: ts("Skipped after this (default 24 h)", { def: "(now() + '24:00:00'::interval)" }),
+      claimed_at: ts("When the pet picked it up"),
+      done_at: ts("When the pet finished it"),
+      result: { t: "jsonb", doc: "What the pet reports back" },
+      error: txt("Why it failed"),
+      source: txt("Who sent it, e.g. claude", { req: true, def: "'claude'" }),
+    },
+  },
   push_subscriptions: {
     group: "server",
     serverOnly: true,

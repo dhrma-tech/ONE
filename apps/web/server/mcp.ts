@@ -102,10 +102,15 @@ export function filters(table: string, where: unknown): string[] {
   });
 }
 
+/** Tables where Claude may write only some columns (the rest are written by another app). All columns stay readable. */
+export const WRITE_COLS: Record<string, string[]> = {
+  pet_commands: ["type", "payload", "not_before", "expires_at", "source"],
+};
+
 /** Keep only real, writable columns. */
 export function clean(table: string, values: unknown, opts: { allowId?: boolean } = {}): Row {
   if (!values || typeof values !== "object" || Array.isArray(values)) throw new ToolError("values must be an object.");
-  const allowed = Object.keys(DEFS[table].cols);
+  const allowed = WRITE_COLS[table] ?? Object.keys(DEFS[table].cols);
   const out: Row = {};
   for (const [k, v] of Object.entries(values as Row)) {
     if (k === "id" && opts.allowId) {
@@ -113,7 +118,12 @@ export function clean(table: string, values: unknown, opts: { allowId?: boolean 
       continue;
     }
     if (BASE_COLS.includes(k)) continue;
-    if (!allowed.includes(k)) throw new ToolError(`Unknown column "${k}" on ${table}. Columns: ${allowed.join(", ")}.`);
+    if (!allowed.includes(k))
+      throw new ToolError(
+        k in DEFS[table].cols
+          ? `"${k}" on ${table} is read-only. Writable: ${allowed.join(", ")}.`
+          : `Unknown column "${k}" on ${table}. Columns: ${allowed.join(", ")}.`,
+      );
     out[k] = v;
   }
   return out;
@@ -257,6 +267,7 @@ export const TOOLS: Tool[] = [
             ]),
           ),
           always: "id (uuid), created_at, updated_at, deleted_at (soft delete)",
+          ...(WRITE_COLS[t] ? { writable: WRITE_COLS[t] } : {}),
         };
       }
       return SYNC_TABLES.map((t) => ({ table: t, group: DEFS[t].group, doc: DEFS[t].doc }));

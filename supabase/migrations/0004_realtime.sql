@@ -26,6 +26,7 @@ begin
     'calendar_links',
     'integration_status',
     'notifications',
+    'pet_commands',
     'videos',
     'video_progress',
     'video_notes',

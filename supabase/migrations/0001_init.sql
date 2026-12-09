@@ -637,6 +637,54 @@ comment on column public.notifications.dedupe_key is 'Same key = sent once (e.g.
 comment on column public.notifications.pushed_at is 'When web push was sent';
 comment on column public.notifications.read_at is 'When opened in ONE';
 
+-- pet_commands: Commands to the Rocky & Noodle desktop pet. Insert one row per command; the pet executes pending rows in real time. Types: say, remind, celebrate, focus, play, mood, clean, brief.
+create table if not exists public.pet_commands (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  type text not null check (type in ('say','remind','celebrate','focus','play','mood','clean','brief')),
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'pending' check (status in ('pending','claimed','done','failed','expired')),
+  not_before timestamptz,
+  expires_at timestamptz default (now() + '24:00:00'::interval),
+  claimed_at timestamptz,
+  done_at timestamptz,
+  result jsonb,
+  error text,
+  source text not null default 'claude',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  synced_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+alter table public.pet_commands add column if not exists type text not null check (type in ('say','remind','celebrate','focus','play','mood','clean','brief'));
+alter table public.pet_commands add column if not exists payload jsonb not null default '{}'::jsonb;
+alter table public.pet_commands add column if not exists status text not null default 'pending' check (status in ('pending','claimed','done','failed','expired'));
+alter table public.pet_commands add column if not exists not_before timestamptz;
+alter table public.pet_commands add column if not exists expires_at timestamptz default (now() + '24:00:00'::interval);
+alter table public.pet_commands add column if not exists claimed_at timestamptz;
+alter table public.pet_commands add column if not exists done_at timestamptz;
+alter table public.pet_commands add column if not exists result jsonb;
+alter table public.pet_commands add column if not exists error text;
+alter table public.pet_commands add column if not exists source text not null default 'claude';
+create index if not exists pet_commands_user_synced on public.pet_commands (user_id, synced_at);
+drop trigger if exists pet_commands_touch on public.pet_commands;
+create trigger pet_commands_touch before insert or update on public.pet_commands for each row execute function public.one_touch();
+alter table public.pet_commands enable row level security;
+drop policy if exists "pet_commands_owner" on public.pet_commands;
+create policy "pet_commands_owner" on public.pet_commands for all to authenticated using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+revoke all on public.pet_commands from anon;
+comment on table public.pet_commands is 'Commands to the Rocky & Noodle desktop pet. Insert one row per command; the pet executes pending rows in real time. Types: say, remind, celebrate, focus, play, mood, clean, brief.';
+comment on column public.pet_commands.type is 'say | remind | celebrate | focus | play | mood | clean | brief';
+comment on column public.pet_commands.payload is 'Command arguments, e.g. {text} for say';
+comment on column public.pet_commands.status is 'pending | claimed | done | failed | expired (set by the pet)';
+comment on column public.pet_commands.not_before is 'Run no earlier than this';
+comment on column public.pet_commands.expires_at is 'Skipped after this (default 24 h)';
+comment on column public.pet_commands.claimed_at is 'When the pet picked it up';
+comment on column public.pet_commands.done_at is 'When the pet finished it';
+comment on column public.pet_commands.result is 'What the pet reports back';
+comment on column public.pet_commands.error is 'Why it failed';
+comment on column public.pet_commands.source is 'Who sent it, e.g. claude';
+
 -- push_subscriptions: Web Push endpoints per device. Service role only.
 create table if not exists public.push_subscriptions (
   id uuid primary key default gen_random_uuid(),

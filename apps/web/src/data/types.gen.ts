@@ -197,6 +197,20 @@ export interface NotificationsRow extends BaseRow {
   read_at?: string | null;
 }
 
+/** Commands to the Rocky & Noodle desktop pet. Insert one row per command; the pet executes pending rows in real time. Types: say, remind, celebrate, focus, play, mood, clean, brief. */
+export interface PetCommandsRow extends BaseRow {
+  type: string;
+  payload: any;
+  status: string;
+  not_before?: string | null;
+  expires_at: string;
+  claimed_at?: string | null;
+  done_at?: string | null;
+  result?: any | null;
+  error?: string | null;
+  source: string;
+}
+
 /** Web Push endpoints per device. Service role only. */
 export interface PushSubscriptionsRow extends BaseRow {
   endpoint: string;
@@ -830,6 +844,7 @@ export interface Rows {
   integration_status: IntegrationStatusRow;
   integration_secrets: IntegrationSecretsRow;
   notifications: NotificationsRow;
+  pet_commands: PetCommandsRow;
   push_subscriptions: PushSubscriptionsRow;
   api_cache: ApiCacheRow;
   videos: VideosRow;

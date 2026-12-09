@@ -261,6 +261,22 @@ Notifications sent by Claude (notify tool) or ONE's reminders. Pushed to devices
 
 Unique per user: (dedupe_key).
 
+#### `pet_commands`
+Commands to the Rocky & Noodle desktop pet. Insert one row per command; the pet executes pending rows in real time. Types: say, remind, celebrate, focus, play, mood, clean, brief.
+
+| Column | Type | Notes |
+|---|---|---|
+| `type` | text | required; say / remind / celebrate / focus / play / mood / clean / brief |
+| `payload` | jsonb | required; default `'{}'::jsonb`; Command arguments, e.g. {text} for say |
+| `status` | text | required; default `'pending'`; pending / claimed / done / failed / expired (set by the pet) |
+| `not_before` | timestamptz | Run no earlier than this |
+| `expires_at` | timestamptz | default `(now() + '24:00:00'::interval)`; Skipped after this (default 24 h) |
+| `claimed_at` | timestamptz | When the pet picked it up |
+| `done_at` | timestamptz | When the pet finished it |
+| `result` | jsonb | What the pet reports back |
+| `error` | text | Why it failed |
+| `source` | text | required; default `'claude'`; Who sent it, e.g. claude |
+
 ### Library
 
 #### `videos`

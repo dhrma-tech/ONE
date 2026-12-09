@@ -201,7 +201,7 @@ export function projectFiles(projects: Rows["projects"][], stats: Rows["repo_sta
 
 /** Tables with their own dedicated files above, or not worth mirroring. */
 const DEDICATED = new Set(["daily_reviews", "weekly_grades", "notes", "reading_list", "books", "posts"]);
-const NOT_MIRRORED = new Set(["settings", "integration_status", "xp_events", "sync_runs"]);
+const NOT_MIRRORED = new Set(["settings", "integration_status", "xp_events", "sync_runs", "pet_commands"]);
 const BASE = new Set(["id", "user_id", "created_at", "updated_at", "synced_at", "deleted_at"]);
 const TITLE_KEYS = ["title", "name", "label", "exercise", "kind", "provider", "url"];
 
